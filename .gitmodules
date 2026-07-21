@@ -1,0 +1,3 @@
+[submodule "marin"]
+	path = marin
+	url = https://github.com/marin-community/marin.git
