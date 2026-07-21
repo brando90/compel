@@ -2,6 +2,13 @@
 
 **TLDR:** Drafted answers for the DMLR OpenReview submission form (https://openreview.net/group?id=DMLR), with ⚠ marking the items only Brando/Elyas can confirm.
 
+## Submit right now (5 steps)
+1. Go to https://openreview.net/group?id=DMLR → "Submit".
+2. Upload `paper_latex/DMLR_2026_Compel/00_dmlr_compel.pdf` (20 pp). If a source archive is requested: `paper_latex/DMLR_2026_Compel_source.tar.gz`.
+3. Paste title/abstract/keywords and the prior-review disclosure from the sections below (30% rule N/A — no prior publication).
+4. Add all 6 authors (each needs an OpenReview profile — ⚠ unverified ones will block the form).
+5. Fill the two remaining ⚠ fields (funding, conflicts) — everything else is pre-drafted below.
+
 ## Title
 Curating High Quality Pretraining Data for Language Models via Compression Ratios
 
