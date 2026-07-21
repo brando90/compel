@@ -11,6 +11,7 @@ The detailed benchmark results are summarized in Table~\ref{tab:results-1p4b}, w
 \centering
 \caption{\textbf{Results for 1.4B-parameter models across datasets.}
 \textsc{Compel} improves on 9 out of 13 benchmarks for FineWeb, 9 out of 13 for FineWeb-EDU, and 11 out of 13 for DCLM.
+Each model is trained on 42 billion tokens (Section~\ref{sec:training}).
 Green marks improvements over the corresponding unfiltered baseline; red marks regressions.}
 \label{tab:results-1p4b}
 \small
@@ -65,7 +66,7 @@ These results highlight that \textsc{Compel} filtering scales effectively with i
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Results on 8B models trained on FineWeb.}
+\caption{\textbf{Results on 8B models trained on FineWeb} (167 billion tokens each; Section~\ref{sec:training}).
 \textsc{Compel} preserves or slightly improves downstream accuracy (macro average $0.570 \rightarrow 0.572$, micro average $0.587 \rightarrow 0.593$).}
 \label{tab:results-8b}
 \small

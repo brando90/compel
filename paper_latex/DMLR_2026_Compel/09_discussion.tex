@@ -6,6 +6,7 @@ While individual gains from \textsc{Compel} filtering are modest (+0.4--1.1 poin
 
 Prior work shows that small, reproducible accuracy improvements can have outsize benefits at scale \citep{marion2023less, ankner2024perplexed, tirumala2023d4}.
 For example, a 1-point improvement in accuracy at trillion-token scale can eliminate the need for hundreds of thousands of additional training steps or significantly reduce reliance on larger, more costly models.
+We do not test this extrapolation ourselves; we report it as the scaling argument made by prior work, and our largest verified setting is 167 billion tokens at 8B parameters.
 
 By offering a simple, domain-agnostic filter that drops into existing pipelines, \textsc{Compel} provides a practical path toward higher-quality data at minimal cost---helping bridge the gap between dataset scale and dataset quality.
 
