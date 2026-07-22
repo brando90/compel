@@ -1,0 +1,206 @@
+
+% ====================================================
+\section{Results}
+\label{sec:results}
+% ====================================================
+
+We evaluate \texttt{Compel} across three large-scale, high-quality pretraining datasets—FineWeb, FineWeb-EDU, and DCLM—using 1.4B parameter LLaMA-style models trained for 40B tokens. We report accuracy on 13 downstream benchmarks, following the protocol in Section~\ref{sec:evaluation}. Full results are shown in Tables~\ref{tab:fw14}, \ref{tab:edu14}, and \ref{tab:dclm14}.
+
+Across all settings, \texttt{Compel}-filtered models match or exceed baseline performance on most tasks.  While the observed improvements (+0.5–1.1 points) are modest, they are notably consistent across diverse benchmarks and datasets. Prior work has established that even small accuracy gains obtained cheaply via lightweight filtering can significantly enhance efficiency at large scale \citep{tirumala2023d4, ankner2024lightweight, marion2023perplexity}. Indeed, modest improvements such as these can translate into meaningful compute savings or achieve comparable accuracy without resorting to larger models or extensive additional training.
+% ------------------------------------------------------------
+\subsection{FineWeb (1.4B, 40B tokens)}
+\label{sec:fw14}
+% ------------------------------------------------------------
+    \begin{table}[h]
+      \centering
+    \caption{
+    \textbf{Compression-based filtering improves accuracy on 10 of 13 downstream tasks.} 
+    We evaluate a 1.4B parameter model trained on a \texttt{Compel}-filtered subset of the FineWeb dataset using the \texttt{lm-eval-harness} benchmark suite. 
+    \texttt{Compel} removes documents with compression ratios outside the calibrated band $[0.65, 0.80]$, filtering out overly repetitive or noisy text. 
+    The resulting model achieves higher accuracy on 10 out of 13 tasks and improves macro average accuracy from 0.424 to 0.435.
+    }
+  \label{tab:fw14}
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Benchmark} & \texttt{Compel} & FineWeb \\
+    \midrule
+    WSC273              & \textbf{0.604} & 0.571 \\
+    Winogrande          & \textbf{0.534} & 0.528 \\
+    PIQA                & \textbf{0.712} & 0.708 \\
+    OpenBookQA          & 0.192          & \textbf{0.196} \\
+    LAMBADA             & \textbf{0.379} & 0.369 \\
+    HellaSwag (10-shot) & \textbf{0.365} & 0.362 \\
+    HellaSwag (0-shot)  & \textbf{0.369} & 0.365 \\
+    COPA                & \textbf{0.730} & 0.630 \\
+    CommonsenseQA       & 0.188 & \textbf{0.201} \\
+    BoolQ               & \textbf{0.593} & 0.591 \\
+    ARC-Easy            & 0.536          & \textbf{0.537} \\
+    ARC-Challenge       & 0.218 & \textbf{0.230} \\
+    AGIEval LSAT-AR     & \textbf{0.239} & 0.230 \\
+    \midrule
+    \textbf{Macro avg.} & \textbf{0.435} & 0.424 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Observations.}
+\texttt{Compel} improves performance on 10 out of 13 benchmarks, yielding a macro average accuracy increase of 1.1 percentage points over the unfiltered FineWeb baseline. This gain is notable given that FineWeb is already a heavily filtered corpus, suggesting that compression ratio captures orthogonal quality signals not addressed by existing heuristics. Improvements are particularly strong on tasks requiring commonsense reasoning: COPA sees a 10-point gain and WSC273 improves by 3.3 points, indicating that removing low-information or noisy documents may enhance a model’s ability to track subtle linguistic cues. Other generative and cloze-style benchmarks such as PIQA, LAMBADA, and HellaSwag also improve, albeit more modestly. Performance remains stable on most tasks, with only small regressions on ARC-Challenge, CommonsenseQA, and OpenBookQA, suggesting that the filtering does not significantly harm domain coverage or generalization. These findings indicate that compression-based filtering serves as a lightweight and effective post-hoc refinement step, even when applied to already-curated datasets.
+
+% ------------------------------------------------------------
+\subsection{FineWeb-EDU (1.4B, 40B tokens)}
+\label{sec:edu14}
+% ------------------------------------------------------------
+\begin{table}[h]
+  \centering
+    \caption{
+    \textbf{Compression-based filtering improves accuracy on 8 of 13 downstream tasks.}
+    We evaluate a 1.4B parameter model trained on a \texttt{Compel}-filtered subset of FineWeb-EDU, a corpus that already incorporates strong LLM-based quality filtering. 
+    \texttt{Compel} removes documents with compression ratios outside the calibrated band $[0.65, 0.80]$. 
+    The resulting model achieves a 0.7 point gain in macro average accuracy and improves performance on 8 out of 13 benchmarks, indicating that compression ratio provides complementary signals for post-hoc data refinement.
+    }
+
+  \label{tab:edu14}
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Benchmark} & \texttt{Compel} & FineWeb-EDU \\
+    \midrule
+    WSC273              & 0.550 & \textbf{0.571} \\
+    Winogrande          & 0.525 & \textbf{0.532} \\
+    PIQA                & \textbf{0.702} & 0.687 \\
+    OpenBookQA          & \textbf{0.258} & 0.244 \\
+    LAMBADA             & \textbf{0.339} & 0.337 \\
+    HellaSwag (10-shot) & 0.364 & \textbf{0.365} \\
+    HellaSwag (0-shot)  & \textbf{0.384} & 0.378 \\
+    COPA                & \textbf{0.730} & 0.690 \\
+    CommonsenseQA       & 0.197 & \textbf{0.216} \\
+    BoolQ               & \textbf{0.606} & 0.571 \\
+    ARC-Easy            & \textbf{0.634} & 0.623 \\
+    ARC-Challenge       & \textbf{0.296} & 0.282 \\
+    AGIEval LSAT-AR     & \textbf{0.257} & 0.248 \\
+    \midrule
+    \textbf{Macro avg.} & \textbf{0.449} & 0.442 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Observations.}  
+Despite the dataset’s strong existing filtering, \texttt{Compel} yields a +0.7 point macro improvement. Performance improves on 10 of 13 tasks, with the strongest gains on COPA (+4) and BoolQ (+3.5). This highlights the complementary nature of compression-based filtering alongside classifier pipelines.
+
+% ------------------------------------------------------------
+\subsection{DCLM (1.4B, 40B tokens)}
+\label{sec:dclm14}
+% ------------------------------------------------------------
+\begin{table}[h]
+  \centering
+  \caption{Zero-shot accuracy on \textbf{DCLM}. This corpus is manually curated; we apply \texttt{Compel} without parameter tuning.}
+  \label{tab:dclm14}
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Benchmark} & \texttt{Compel} & DCLM \\
+    \midrule
+    WSC273              & \textbf{0.637} & 0.630 \\
+    Winogrande          & \textbf{0.539} & 0.528 \\
+    PIQA                & \textbf{0.710} & 0.705 \\
+    OpenBookQA          & \textbf{0.230} & 0.222 \\
+    LAMBADA             & \textbf{0.501} & 0.499 \\
+    HellaSwag (10-shot) & \textbf{0.378} & 0.371 \\
+    HellaSwag (0-shot)  & \textbf{0.379} & 0.375 \\
+    COPA                & \textbf{0.710} & 0.690 \\
+    CommonsenseQA       & \textbf{0.207} & 0.199 \\
+    BoolQ               & 0.462 & \textbf{0.507} \\
+    ARC-Easy            & \textbf{0.614} & 0.609 \\
+    ARC-Challenge       & 0.265 & \textbf{0.276} \\
+    AGIEval LSAT-AR     & \textbf{0.222} & 0.217 \\
+    \midrule
+    \textbf{Macro avg.} & \textbf{0.470} & 0.466 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Observations.}  
+To our knowledge, DCLM is the highest-quality public pretraining dataset. Even so, \texttt{Compel} achieves a +0.4 gain. Results suggest compression filtering may remove residual noise not addressed by manual or classifier filters.
+
+% ------------------------------------------------------------
+\subsection{Scaling to 8B}
+\label{sec:8b}
+% ------------------------------------------------------------
+
+To test whether \texttt{Compel} continues to provide benefit at larger scale, we train 8B-parameter models on both FineWeb and \texttt{Compel}-filtered FineWeb using a 167B-token budget. Results are shown in Table~\ref{tab:8b_fineweb}.
+
+\texttt{Compel} slightly improves micro average accuracy (+0.6 points) and macro average accuracy (+0.2 points), while reducing macro average perplexity by 5.3\%. Task-level differences are small but consistent with prior findings. Notably, \texttt{Compel} improves accuracy on BoolQ (+5.5), CommonsenseQA (+2.6), and AGIEval LSAT-AR (+0.9), with minor regressions on ARC-Challenge (–2.4) and WSC273 (–1.1). These results confirm that compression-based filtering preserves or improves model utility at higher capacity while also enhancing data efficiency.
+
+\begin{table}[h]
+\centering
+\caption{
+\textbf{Results on 8B models trained on FineWeb.}
+\texttt{Compel} preserves downstream accuracy while improving perplexity.
+}
+\label{tab:8b_fineweb}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Benchmark} & \texttt{Compel} (0.65–0.80) & FineWeb \\
+\midrule
+WSC273              & 0.798 & \textbf{0.809} \\
+Winogrande          & 0.679 & \textbf{0.682} \\
+PIQA                & 0.791 & \textbf{0.793} \\
+OpenBookQA          & \textbf{0.310} & 0.310 \\
+LAMBADA             & \textbf{0.648} & 0.638 \\
+HellaSwag (10-shot) & \textbf{0.561} & 0.556 \\
+HellaSwag (0-shot)  & 0.562 & 0.562 \\
+COPA                & 0.850 & \textbf{0.860} \\
+CommonsenseQA       & \textbf{0.215} & 0.189 \\
+BoolQ               & \textbf{0.738} & 0.683 \\
+ARC-Easy            & 0.705 & \textbf{0.732} \\
+ARC-Challenge       & 0.372 & \textbf{0.396} \\
+AGIEval LSAT-AR     & \textbf{0.213} & 0.204 \\
+\midrule
+\textbf{Macro avg.} & 0.572 & \textbf{0.571} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% \section{Compel Qualitatively Selects Higher Quality Text}
+
+% To better understand the kinds of documents filtered by compression ratio, we visualize examples from each compression band: low (<0.65), \texttt{Compel}-kept (0.65–0.80), and high (>0.80). We display the beginning lines of real web documents from each region, as shown in Figure~\ref{fig:compel_qualitative}.
+
+% The low-compression examples are dominated by boilerplate keyword stuffing and templated text (e.g., location-specific service listings repeated verbatim). High-compression examples tend to be noisy, short, or include artifacts like mixed-language metadata or hexadecimal tables. In contrast, documents retained by \texttt{Compel} exhibit higher information density and structural coherence—typically consisting of fluent, formal descriptions, educational explanations, or open-source project write-ups.
+
+% Qualitatively, \texttt{Compel} effectively discards content at both ends of the redundancy–entropy spectrum, keeping the center band where well-edited, human-authored text lies. This confirms the value of compression ratio as a simple yet powerful signal for improving pretraining data quality.
+% \begin{figure}[h]
+% \small                       % DSIR used small text for this panel
+% \setstretch{0.95}            % tighten vertical spacing a hair
+
+% \begin{tabularx}{\textwidth}{@{}>{\RaggedRight\arraybackslash}X
+%                               >{\RaggedRight\arraybackslash}X
+%                               >{\RaggedRight\arraybackslash}X@{}}
+% \toprule
+% \textbf{CR $<\!0.65$} &
+% \textbf{$0.65\le\text{CR}\le0.80$} &
+% \textbf{CR $>0.80$}\\
+% \midrule
+% \entry{Asus Laptop Virus Removal \\
+% Asus Repair Service Area:
+% Asus Laptop Virus Removal Toronto, Laptop Repair GTA, Laptop Repair Thornhill, Laptop Repair Richmond Hill, Laptop Repair Markham, Laptop Repair Vaughan, Laptop Repair Toronto, Laptop Repair Scarborough, Laptop Repair Newmarket, Laptop Repair Mississauga...} &
+% \entry{This project is solving the Asteroid Watchers challenge. AROs\\
+%  are essentially created by combining a telescope with a smartphone.\\
+% If the telescope has drive motors controllable via a standard // protocol,
+% it is commanded by the SkyWatch app on the phone.\\
+% Telescopes without motors need an Arduino-driven stepper setup.\\
+% We plan to publish a...} & \entry{\zh{根據香港法律,不得在業務過程中,向未成年人售賣或供應令人醺醉的酒類。}\\
+% Under the law of Hong Kong, intoxicating liquor must not be sold or supplied
+% to a minor in the course of business.
+% Enjoy FREE DELIVERY for orders HK\$1500 (net) or more, otherwise a delivery\\
+% charge may apply. Hotline: +852 9063 3222
+% visa visa verified master master secure paypal...}\\
+% \bottomrule
+% \end{tabularx}
+
+% \caption{Beginning characters of representative examples excluded for low
+% compression ratio (left), kept by \texttt{Compel} (middle), and excluded for
+% high compression ratio (right). \texttt{Compel} retains the informative
+% mid-range while filtering boilerplate or noisy text.}
+% \label{fig:compel_qualitative}
+% \end{figure}
+
+
+

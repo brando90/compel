@@ -1,0 +1,26 @@
+\section{Introduction}
+
+Recent advances in language models have been driven by pretraining on massive web-scale corpora \citep{brown2020gpt3, du2022glam, Hoffmann2022Training, raffel2020exploring, xie2023dataselectionlanguagemodels}. However, the sheer size of these datasets—often comprising trillions of tokens—makes efficient data selection both crucial and challenging \citep{albalak2024surveydataselectionlanguage}.
+
+Carefully curated pretraining data improves downstream performance, as shown by corpora like FineWeb-EDU \citep{penedo2024fineweb} and DCLM \citep{li2024datacomp}. These datasets rely on multi-stage filtering pipelines—combining language identification, duplication and toxicity checks, and scoring heuristics based on LLMs or perplexity \citep{gehman2020realtoxicitypromptsevaluatingneuraltoxic, Lee2022Deduplicating, marion2023moreinvestigatingdatapruning, albalak2024surveydataselectionlanguage}. While these pipelines are effective, the notion of “high quality” remains under-defined, and existing filters often reflect implicit or task-specific assumptions \citep{longpre2023flan}. As pretraining datasets grow to tens of trillions of tokens, we need fast and interpretable signals to help identify high-quality data at scale.
+
+This raises a core question: \textit{How can we identify high quality data cheaply and quickly?}
+
+There are likely many promising answers to this question. In this work, we introduce a novel approach that is complementary to existing methods and easily integrates into current filtering pipelines. We propose \texttt{Compel}, a scalable and lightweight filtering method that uses a document’s compression ratio as a proxy for information density. In information theory, data compression involves encoding information using fewer bits than the original representation, effectively reducing redundancy without losing essential content \citep{shannon1948}. Our key insight is that data compression provides a surprisingly effective signal for identifying high-quality text. Intuitively, well-edited, information-rich documents contain meaningful content that is neither overly repetitive nor excessively noisy. These documents tend to compress moderately. In contrast, boilerplate or repetitive content compress too well (e.g., thousands of identical HTML tags), while noisy or synthetic data compress poorly due to its lack of structure. By discarding documents with extremely low or high compression ratios, \texttt{Compel} improves the overall information density of a corpus. We calibrate filtering thresholds using high-quality reference datasets and show that this lightweight filter can further enhance performance—even when applied on top of state-of-the-art heuristic or model-based filtering.
+
+We validate our method on three leading pretraining corpora—FineWeb, FineWeb-EDU, and DCLM—each of which employs a distinct filtering strategy. Across 13 downstream tasks, models trained on \texttt{Compel}-filtered data consistently outperform those trained on the original corpora. These improvements are robust and achieved at negligible computational cost. While the resulting accuracy gains are relatively modest (+0.5–1.1 points), recent studies have shown that even small consistent gains from lightweight filters can be substantial at scale, offering considerable efficiency benefits when applied to trillion-token datasets \citep{raffel2020exploring, wenzek2020ccnet, ankner2024lightweight}.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{Styles/Images/compel_diagram.png}
+    \caption{
+        \textbf{Figure 1: \texttt{Compel} filters low-quality documents using compression ratio.}
+        (1) Start with a web-scale input corpus. 
+        (2) Compute the compression ratio (CR) of each document using LZ4 compression. 
+        (3) Discard documents with CR outside a calibrated quality band (e.g., $[0.65, 0.80]$). 
+        (4) Retain the filtered corpus for pretraining. 
+        (5) Pretrain Language Models with improved dataset.
+        \texttt{Compel} improves data quality using a fast, model-free signal that requires no training, inference, or supervision.
+    }
+    \label{fig:compel_pipeline}
+\end{figure}

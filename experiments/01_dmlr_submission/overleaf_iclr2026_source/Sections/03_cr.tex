@@ -1,0 +1,91 @@
+\section{Compression Ratio as a Signal of Data Quality}
+\label{sec:cr}
+
+\begin{figure}[t]
+\small                       % DSIR used small text for this panel
+\setstretch{0.95}            % tighten vertical spacing a hair
+
+\begin{tabularx}{\textwidth}{@{}>{\RaggedRight\arraybackslash}X
+                              >{\RaggedRight\arraybackslash}X
+                              >{\RaggedRight\arraybackslash}X@{}}
+\toprule
+\textbf{CR $<\!0.65$} &
+\textbf{$0.65\le\text{CR}\le0.80$} &
+\textbf{CR $>0.80$}\\
+\midrule
+\entry{Asus Laptop Virus Removal \\
+Asus Repair Service Area:
+Asus Laptop Virus Removal Toronto, Laptop Repair GTA, Laptop Repair Thornhill, Laptop Repair Richmond Hill, Laptop Repair Markham, Laptop Repair Vaughan, Laptop Repair Toronto, Laptop Repair Scarborough, Laptop Repair Newmarket, Laptop Repair Mississauga...} &
+\entry{This project is solving the Asteroid Watchers challenge. AROs\\
+ are essentially created by combining a telescope with a smartphone.\\
+If the telescope has drive motors controllable via a standard // protocol,
+it is commanded by the SkyWatch app on the phone.\\
+Telescopes without motors need an Arduino-driven stepper setup.\\
+We plan to publish a...} & \entry{\zh{根據香港法律,不得在業務過程中,向未成年人售賣或供應令人醺醉的酒類。}\\
+Under the law of Hong Kong, intoxicating liquor must not be sold or supplied
+to a minor in the course of business.
+Enjoy FREE DELIVERY for orders HK\$1500 (net) or more, otherwise a delivery\\
+charge may apply. Hotline: +852 9063 3222
+visa visa verified master master secure paypal...}\\
+\bottomrule
+\end{tabularx}
+
+\caption{Beginning characters of representative examples excluded for low
+compression ratio (left), kept by \texttt{Compel} (middle), and excluded for
+high compression ratio (right). \texttt{Compel} retains the informative
+mid-range while filtering boilerplate or noisy text.}
+\label{fig:compel_qualitative}
+\end{figure}
+
+We propose compression ratio as a lightweight, model-free proxy for textual data quality. Let $x$ be a document and $c(x)$ its compressed representation using a lossless compression algorithm $c$. We define the \textit{compression ratio} of a string $x$ as:
+\[
+\text{CR}(x) = \frac{\mathrm{num\_bytes}(c(x))}{\mathrm{num\_bytes}(x)}
+\]
+where $\mathrm{num\_bytes}(\cdot)$ denotes the number of bytes.
+ In this work, we use the LZ4 compressor \footnote{\url{https://lz4.github.io/lz4/}}, selected for its speed and streaming compatibility. While we would like to try more compressors, and while using different compressors is cheap and fast, pretraining LMs is not. Thus, due to a limited compute budget, we chose to prioritize a single compressor on multiple datasets and multiple language models, over multiple compressors on fewer datasets and LMs because strong evidence for 1 compressor is better than weak evidence for multiple compressors. To the best of our knowledge, our results do not rely on any specifics of LZ4, and so we conjecture that other compressors would work equally well; however, experiments would necessary to test this and we sadly lacked the compute required.
+\begin{figure}[t]
+    \centering
+\includegraphics[width=0.45\linewidth]{Styles/Plots/twitter.png}
+\includegraphics[width=0.45\linewidth]{Styles/Plots/c4.png} \\
+\includegraphics[width=0.45\linewidth]{Styles/Plots/fineweb.png}
+\includegraphics[width=0.45\linewidth]{Styles/Plots/dclm.png} 
+    \caption{
+    \textbf{Compression ratio distributions across datasets.} High-quality datasets like DCLM exhibit tight compression ratio distributions, while noisier corpora like C4 and Twitter show broader or skewed distributions. Each plot represents compression ratio distributions across 1 million samples from the respective dataset, computed using LZ4. 
+    \textbf{Top left:} C4 (minimally filtered) skews lower with heavy tails. 
+    \textbf{Top right:} FineWeb-Edu shows a more centralized distribution. 
+    \textbf{Bottom left:} DCLM (highly curated) peaks sharply near 0.75. 
+    \textbf{Bottom right:} Twitter (noisy, informal) skews high, reflecting structural noise and short, unstructured content.}
+    \label{fig:cr_distributions}
+\end{figure}
+
+Figure~\ref{fig:compel_qualitative} shows examples of documents across different compression ratio bands. Manual examination suggests that documents with compression ratios in a Goldilocks zone seem to correspond with higher quality text. Low compression ratio documents frequently exhibit repetitive, templated text or keyword stuffing, while those with high compression ratios often feature noise, mixed-language content, or irregular formatting. The intermediate range consistently contains structured, coherent, and informative text.
+
+While these qualitative insights are compelling, we seek a more rigorous quantitative assessment. To do this, we propose examining how compression ratio distributions change across datasets known to vary widely in quality. Specifically, we ask: \textit{Do higher-quality datasets systematically exclude documents at the extremes of compression ratio distributions?}
+
+To quantitatively investigate this, we analyze compression ratios over a random sample of 1 million documents from each of four corpora: C4, FineWeb-Edu, DCLM, and Twitter. These datasets span a broad spectrum of curation strategies and observed downstream quality. C4 is a minimally filtered Common Crawl dataset \citep{dodge2021documenting}; FineWeb-Edu applies heuristic and classifier-based filtering \citep{penedo2024fineweb}; DCLM undergoes model-based filtering\citep{li2024datacomp}; and Twitter consists of informal, noisy, and unstructured web content\citep{mohammad2018semeval, barbieri2018semeval}. Figure~\ref{fig:cr_distributions} clearly illustrates that as perceived dataset quality improves, compression ratio distributions become narrower and more centralized. Lower-quality datasets like C4 have broader distributions with substantial tails, whereas higher-quality datasets such as DCLM exhibit tight, centralized distributions, effectively dropping documents with extreme compression ratios.
+
+These correlational observations strongly motivate a causal exploration: whether actively filtering documents based on compression ratio can concretely enhance downstream language model performance. This causal hypothesis is explored further in Section~\ref{sec:cr_corr}.
+
+%% -------------------------------------------------------------------
+%% 6.2  Alignment with Existing Quality Signals
+%% -------------------------------------------------------------------
+\subsection{Alignment with Existing Quality Signals}
+\label{sec:cr_corr}
+
+
+Figure~\ref{fig:cr_vs_classifier} provides compelling evidence that compression ratio aligns closely with decisions made by the FineWeb-EDU quality classifier. Documents accepted by this classifier predominantly occupy an intermediate compression ratio range (approximately 0.65–0.80), reflecting text that is sufficiently informative yet neither overly repetitive nor excessively noisy. Conversely, documents discarded by the classifier display a broader compression ratio distribution, encompassing both highly repetitive (low compression) and noisy or irregular (high compression) extremes.
+
+This alignment underscores compression ratio's utility as an intuitive, distributional proxy for textual quality, capturing much of the information implicitly leveraged by more computationally demanding, model-based classifiers. Nevertheless, the notable overlap between the "kept" and "discarded" distributions indicates inherent limitations of rigid thresholding strategies. Many documents near the decision boundaries remain challenging to classify accurately via compression ratio alone.
+
+\begin{figure}[t]
+  \centering
+  % Replace the path with the PDF/PNG produced by your plotting script
+  \includegraphics[width=0.75\linewidth]{Styles/Images/quality.png}
+  \caption{\textbf{Compression ratio mirrors many decisions made by the
+  FineWeb--EDU quality classifier.}  We plot kernel–density estimates of the
+  LZ4 compression ratio for one million randomly-sampled documents that the
+  classifier \emph{keeps} (blue) versus \emph{discards} (red).  Lower ratios
+  indicate text that is highly compressible (repetitive/boiler-plate), whereas
+  very high ratios often correspond to noisy or degenerate content.}
+  \label{fig:cr_vs_classifier}
+\end{figure}

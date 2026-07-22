@@ -25,7 +25,7 @@ latexmk -pdf 00_dmlr_compel.tex     # 20 pages; 0 errors / 0 undefined / 0 overf
 - New for the DMLR version: §4 theoretical grounding (Shannon / Kolmogorov / MDL), contributions
   list, repaired citations, corrected figure captions.
 - A copy of this package also exists on `eobbad/Compel` branch `dmlr-2026-submission` (historical).
-- Overleaf from Elyas: link TBD — diff against `paper_latex/DMLR_2026_Compel/` when it arrives.
+- **Overleaf (canonical original source, from Elyas 2026-07-22)**: https://www.overleaf.com/project/68d45f22cd5b999f572fd8c6 — archived verbatim at `experiments/01_dmlr_submission/overleaf_iclr2026_source/` (with zip + `PROVENANCE.md`). Diffed same day: the DMLR version strictly contains it (no PDF re-upload needed).
 
 ## Working with the Marin submodule
 
