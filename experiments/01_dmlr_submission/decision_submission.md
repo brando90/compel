@@ -11,7 +11,7 @@ Joint decision doc (both papers, full context): [`ZIP-FIT/experiments/03_tmlr_su
 | Venue | **DMLR** — https://openreview.net/group?id=DMLR (single-blind, open review) |
 | Package | `paper_latex/DMLR_2026_Compel/00_dmlr_compel.pdf` (20 pp) — Mega QA #2 FINAL GATE PASS, merged PR #1 |
 | Fallback | TMLR (convert mechanically by mirroring `ZIP-FIT/paper_latex/TMLR_2026_ZipFit/`'s wrapper; content is parity-tracked) |
-| Rule | One venue at a time — attested clean 2026-07-21 (nothing under review anywhere) |
+| Rule | One ARCHIVAL venue at a time — 2026-07-22 update: a NON-archival workshop record is pending (Sci-FM@COLM 2026, `g2FrQxOpg7`, decision ~Jul 24) which is permitted concurrency; see [`../02_openreview_records/`](../02_openreview_records/) |
 
 ## Why DMLR, in detail
 

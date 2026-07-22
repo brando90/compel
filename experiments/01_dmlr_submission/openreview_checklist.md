@@ -27,8 +27,10 @@ Use the abstract from `paper_latex/DMLR_2026_Compel/00_dmlr_compel.tex` verbatim
 Compel is a pretraining-data curation method: it filters web-scale corpora using a model-free compression-ratio band as an information-density signal, improving downstream accuracy on FineWeb, FineWeb-EDU, and DCLM at negligible cost. The contribution is entirely data-centric — a quality signal, its distributional analysis across corpora, its theoretical grounding, and its causal validation via pretraining runs.
 
 ## Prior publication disclosure
-- **Not an extension of a published conference/workshop paper** → the ≥30%-new-content rule does not apply.
-- The manuscript went through one double-blind review round (Dec 2025 version). ✅ Confirmed by Brando (2026-07-21): that round is concluded and Compel is not under review anywhere, so DMLR's no-concurrent-submission policy is satisfied. ⚠ If the form asks for prior-review history, Elyas/Brando should name the venue of that Dec-2025 round. No arXiv record exists yet (posting to arXiv is allowed and non-archival).
+- **Not an extension of a published conference/workshop paper** (as of 2026-07-22) → the ≥30%-new-content rule does not currently apply.
+- Concluded review history: ICLR 2026 (`KFafeqE5fe`), rejected — concluded ✅ (that was the Dec-2025 double-blind round).
+- **Update 2026-07-22 — pending NON-archival workshop record:** Compel is under review at the COLM 2026 Sci-FM workshop ([`g2FrQxOpg7`](https://openreview.net/forum?id=g2FrQxOpg7)), decision ~Jul 24. Sci-FM is explicitly **non-archival** ("authors are free to submit their work to other venues"), and DMLR prohibits concurrency only with **archival** venues — so this is permitted, like arXiv. Disclose it on the form. **If Sci-FM accepts before the DMLR submission:** list it as the prior workshop version with the ≥30%-new-content justification (DMLR 20 pp incl. theory §4 + full results vs. ≤9 pp workshop cut — trivially satisfied). See `../02_openreview_records/scifm_colm2026_record.md`.
+- No arXiv record exists yet (posting to arXiv is allowed and non-archival).
 
 ## IRB / human subjects
 N/A — no human-subjects research; all corpora and benchmarks are pre-existing public resources.
