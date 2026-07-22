@@ -10,6 +10,7 @@ LOGIN MODEL: you drive my real browser, which is likely ALREADY logged into open
 INTERACTION CONTRACT — be maximally automatic, ask NOTHING until one final checkpoint:
 - Do not ask me questions mid-run. Accumulate every open item (login wall, missing profiles, funding, conflicts, consent) into a list.
 - Front-load everything automatable: pre-flight PDF check, open the form, fill every field verbatim from the checklist, attach the uploads.
+- File uploads are YOURS: drive the picker or set the file input yourself — never hand me a "click Choose File" step (ac Trigger Rule 34).
 - FINAL CHECKPOINT (the only interaction): show me a compact summary — filled fields + the accumulated items only I can do. I complete those, review, and click Submit. Then resume fully automatic for the closeout (record, push, verify, email).
 - Note: a folder-access dialog for ~/compel (and ~/ZIP-FIT if referenced) at session start is expected — that grant is the session's, not a question for the run.
 
