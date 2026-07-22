@@ -3,7 +3,9 @@
 **TLDR:** Paste the fenced prompt below into a fresh Claude session (cowork mode, Brando at the browser) to execute the Compel→DMLR OpenReview submission from the already-QA'd package: it pre-verifies the correct single-blind PDF, walks the form field-by-field from the drafted checklist, hands identity-bound steps to Brando, then records the forum link, pushes, and emails confirmation.
 
 ```
-We are submitting Compel to DMLR on OpenReview TODAY, coworking: you drive, I (Brando) handle logins and final clicks. The package is QA-gated (Mega QA #2 FINAL GATE PASS) — your job is faithful execution, recording, and verification. Do NOT edit any paper content.
+We are submitting Compel to DMLR on OpenReview TODAY, coworking: you drive, I (Brando) handle credentials and final clicks. The package is QA-gated (Mega QA #2 FINAL GATE PASS) — your job is faithful execution, recording, and verification. Do NOT edit any paper content.
+
+LOGIN MODEL: you drive my real browser, which is likely ALREADY logged into openreview.net — check first and proceed directly if so (no login needed). Only if you hit a login wall: stop and hand me the keyboard (never type/read my passwords; 2FA is mine). After I sign in, resume driving.
 
 READ FIRST (ground truth, in this order):
 1. ~/compel/experiments/01_dmlr_submission/decision_submission.md   (venue rationale + fallback rule)
