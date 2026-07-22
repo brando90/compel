@@ -38,3 +38,12 @@ agent) → clauded (fresh clean-eyes)**, all Claude Fable 5. Optionally re-run a
 3. Confirm author order/emails (from Brando's CV); all 6 authors need OpenReview profiles + consent.
 4. Resolve the flagged 8B learning-rate value (2e-3 vs. LLaMA-3's ~3e-4) — `% TODO(internal-review)` in `06_experiments.tex`.
 5. Fill Funding and Conflicts; submit at https://openreview.net/group?id=DMLR.
+
+## Mega QA #2 — pre-upload gate (2026-07-21)
+
+Chain (Codex quota-blocked until Jul 22 21:15, Antigravity absent → **clauded fresh → CC → clauded clean-eyes**, disclosed per Hard Rule 8):
+- Stage 1: **PASS 8/8** incl. delta checks (42B/167B token counts in captions, at-scale hedge, 0.4--1.1 range everywhere, or_reviews vs raw JSON).
+- Stage 2 (CC): no fixes needed.
+- Stage 3 clean-eyes: **FINAL GATE PASS** — from-scratch 0 errors / 0 undefined / 0 overfull (20 pp), page-1 author block (6 authors), dmlr2e-only, artifacts current, ARC-Easy 0.609 spot-checked (Table 1, p. 11).
+
+**Verdict: READY TO UPLOAD** (openreview.net/group?id=DMLR; see checklist "Submit right now").
