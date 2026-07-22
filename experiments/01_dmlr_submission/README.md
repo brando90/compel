@@ -49,3 +49,5 @@ latexmk -pdf 00_dmlr_compel.tex   # output: 00_dmlr_compel.pdf (20 pages)
 - **No new dataset/benchmark introduced** → no datasheet supplement required.
 - **Authors (single-blind, from Brando's CV)**: Elyas Obbad, Brando Miranda, David L. W. Hall,
   Rylan Schaeffer, Sanmi Koyejo, Percy Liang — Stanford. ⚠ Confirm order + emails with Elyas.
+
+> **Venue decision (2026-07-21):** Compel → **DMLR** and ZIP-FIT → **TMLR** — full rationale in the joint decision doc: [`ZIP-FIT/experiments/03_tmlr_submission/decision_submission.md`](https://github.com/stair-lab/ZIP-FIT/blob/main/experiments/03_tmlr_submission/decision_submission.md).
