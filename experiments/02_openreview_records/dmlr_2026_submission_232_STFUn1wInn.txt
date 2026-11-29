@@ -1,0 +1,196 @@
+Source: https://openreview.net/forum?id=STFUn1wInn&referrer=%5BAuthor%20Console%5D(%2Fgroup%3Fid%3DDMLR%2FAuthors%23your-submissions)
+Captured: 2026-11-29 14:55 PT
+
+OpenReview.net
+
+Notificationsunread (https://openreview.net/notifications)Activity (https://openreview.net/activity)Tasks (https://openreview.net/tasks)Brando Miranda
+
+Back to Author Console (https://openreview.net/group?id=DMLR/Authors#your-submissions)
+
+Curating High Quality Pretraining Data for Language Models via Compression Ratios
+
+Elyas Obbad (https://openreview.net/profile?id=~Elyas_Obbad1), Brando Miranda (https://openreview.net/profile?id=~Brando_Miranda1), David Leo Wright Hall (https://openreview.net/profile?id=~David_Leo_Wright_Hall1), Rylan Schaeffer (https://openreview.net/profile?id=~Rylan_Schaeffer2), Sanmi Koyejo (https://openreview.net/profile?id=~Sanmi_Koyejo1), Percy Liang (https://openreview.net/profile?id=~Percy_Liang1)
+
+22 Jul 2026 (modified: 13 Aug 2026)Under review for DMLRDMLR, Action Editors, Reviewers, AuthorsRevisions (https://openreview.net/revisions?id=STFUn1wInn)BibTeX (https://openreview.net/forum?id=STFUn1wInn&referrer=%5BAuthor%20Console%5D(%2Fgroup%3Fid%3DDMLR%2FAuthors%23your-submissions)#)CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+
+Abstract: The quality of pretraining data determines the capabilities of language models, yet identifying high-quality data among billions of web documents remains computationally prohibitive. We introduce Compel, a simple and scalable data processing step that isolates high-quality text using lightweight, compression-based signals. Our key insight is that the compression ratio of text serves as a robust, model-free proxy for information density: low compression ratios typically reflect repetitive or boilerplate content, whereas high ratios may indicate noisy or unnatural text (e.g., HTML spam or phone numbers). Compel improves dataset quality by retaining only those documents whose compression ratios fall within a chosen range, determined empirically from high-quality reference datasets, without relying on additional model training or heuristic classifiers. Compel improves benchmark performance by 0.4–1.1 points across leading open web-scale datasets—DCLM, FineWeb, and FineWeb-EDU—while requiring only a fraction of the computational resources of traditional filtering methods. These results show that compression-based filtering is a practical, compute-efficient complement to prevailing quality controls, capable of boosting pretraining data quality at trillion-token scale.
+
+Keywords: pretraining data curation, data quality, data filtering, compression ratio, LZ4, information density, minimum description length, large language models, data-centric machine learning
+
+Competing Interests: N/A
+
+Human Subjects Reporting: N/A
+
+Assigned Action Editor:  Yi Liu (https://openreview.net/profile?id=~Yi_Liu12)
+
+Submission Number: 232
+
+Filter by reply type...
+
+Filter by author...
+
+Sort: Newest FirstSort: Oldest First
+
+3 / 3 replies shown
+
+Add:
+
+Review of Paper232 by Reviewer Jv3B
+
+Reviewby Reviewer Jv3B02 Nov 2026, 23:22Editors In Chief, Action Editors, Reviewer Jv3B, Authors
+
+Summary Of Contributions:
+
+Compel filters training data by compressing each document with LZ4 and keeping those that shrink to 65-80% of their original size. The authors chose this range based on existing filtered datasets. They report small average gains with 1.4B models on FineWeb, FineWeb-EDU, and DCLM, and with an 8B model on FineWeb.
+
+Strengths And Weaknesses:
+
+The method is simple and could be useful in practice, even if the gains are small. My main concerns are:
+
+1. Some reported averages don't match the task scores. For example, for 1.4B DCLM, averaging the listed scores gives 0.4483 and 0.4503, not 0.466 and 0.470. Can the authors check all the lists?
+2. It's unclear how much the results vary across training runs. For 1.4B FineWeb, COPA accounts for about 0.77 percentage points of the 1.08-point average gain.
+3. There's no comparison with filtering by document length, so it's hard to tell what compression adds. The paper also doesn't report how much data Compel keeps.
+4. The speed claim needs a direct comparison with other filters, with clear hardware and timing details.
+
+Strengths:
+
+The method is easy to understand and needs no extra model to score documents. Simplicity is a strength here. The authors also test Compel on datasets that have already been filtered, with the same number of training tokens in each comparison.
+
+Requested Changes:
+
+Before I could support acceptance, I'd like the authors to:
+
+1. Check the averages against the original evaluation results and correct any errors.
+2. Repeat a 1.4B comparison with different random seeds and report how much the results vary. Include a document-length filter, using the same number of training tokens.
+3. Report how many documents and tokens Compel keeps, and share the code and settings needed to repeat the work.
+4. Support the speedup claim with a fair comparison, or remove it.
+
+Testing a few nearby cutoffs would also help. I don't think a full new set of 8B experiments is needed.
+
+Limitations:
+
+The authors discuss why one fixed range may not work for every kind of text. They should also note that the reported 8B results cover only FineWeb, and that variation across training runs is still unclear.
+
+Broader Impact Concerns:
+
+The paper already notes that Compel may remove useful non-English text. The claim about avoiding bias in Section 2 should also be revised, since the chosen cutoffs may reflect biases in the reference datasets.
+
+Claims And Evidence:
+
+I'd consider supporting acceptance if the authors resolve the differences in the averages, show that the gains hold up across runs, and compare against filtering by document length. They should also share code and report filtering costs. Small gains are fine if they are reliable and useful.
+
+Extended Submissions:
+
+The paper isn't presented as an extension of an earlier publication.
+
+Audience: Yes
+
+Datasets And Benchmarks:
+
+The model and optimizer settings are provided. Please also report the dataset versions, training tokenizer, random seeds, LZ4 settings, and lm-eval-harness version and configuration. Section 6.4 describes zero-shot evaluation but also includes 10-shot HellaSwag. Please clarify this and why both HellaSwag scores enter the average. Also explain how the micro-average was calculated and whether the training data was checked for benchmark examples.
+
+Recommendation: 3: Leaning to Reject
+
+Confidence: 2: You are fairly confident in your assessment.
+
+Add:
+
+Review of Paper232 by Reviewer vbNY
+
+Reviewby Reviewer vbNY27 Sept 2026, 15:51Editors In Chief, Action Editors, Reviewer vbNY, Authors
+
+Summary Of Contributions:
+
+This paper introduces Compel, a lightweight, model-free approach to pretraining data filtering using LZ4 compression ratios. The proposed method removes repetitive or noisy documents by retaining text within a calibrated compression range. Experiments across multiple large-scale pretraining datasets and model sizes demonstrate improvements in downstream performance. The main contribution is a simple, computationally efficient filtering strategy that complements existing data-curation pipelines without requiring additional model training or supervision.
+
+Strengths And Weaknesses:
+
+Strengths
+
+1. This paper introduces a simple, lightweight, and model-free filtering strategy that is computationally efficient and easy to integrate into existing pretraining data-curation pipelines.
+
+2. The manuscript is well organized and clearly written, with intuitive explanations of the proposed method supported by empirical observations and theoretical motivation.
+
+3. The authors conduct extensive experiments across multiple large-scale pretraining datasets and model sizes, demonstrating consistent average improvements in downstream performance.
+
+4. The results show that compression-based filtering can complement existing data-curation methods and provide additional benefits even for datasets that have already undergone quality filtering.
+
+Weaknesses
+
+1. The filtering thresholds (0.65 and 0.80) are just manually selected based on the reference dataset, but their sensitivity has not been systematically evaluated. Since these thresholds are central to Compel, the authors should investigate how different threshold combinations affect downstream performance to demonstrate the robustness of the proposed method.
+
+2. Section 4 provides an intuitive theoretical motivation for Compel, but the connection between LZ4 compression ratios, information density, and language-model learnability needs further justification. LZ4 primarily measures byte-level compressibility, which does not necessarily reflect semantic quality. For example, highly compressible documents may still contain valuable domain-specific knowledge, while poorly compressible documents may contain meaningful but uncommon information rather than noise. The authors should clarify these assumptions, distinguish theoretical results from empirical intuition, and revise the claims accordingly.
+
+3. Although Compel improves average downstream performance, the gains are relatively small, particularly at the larger model scale. The manuscript does not provide sufficient statistical analysis, such as multiple training runs or uncertainty estimates, to establish the reliability of these improvements.
+
+4. Although the authors use compression ratios and existing quality-filtered datasets to characterize high-quality and low-quality documents, this paper lacks systematic human evaluation to validate these assumptions. Figure 4 provides qualitative examples, but these alone are insufficient to prove that discarded documents are consistently low-quality. The authors could strengthen the analysis by conducting a human evaluation on randomly sampled retained and rejected documents to assess their actual textual quality.
+
+5. The experiments primarily focus on English web corpora using LZ4. It remains unclear whether the proposed filtering strategy generalizes across different compressors, document lengths, and languages. The authors should further evaluate the robustness of Compel across different settings and examine whether the fixed compression-ratio thresholds may unintentionally filter out valuable multilingual content.
+
+Strengths:
+
+1. This paper introduces a simple, lightweight, and model-free filtering strategy that is computationally efficient and easy to integrate into existing pretraining data-curation pipelines.
+
+2. The manuscript is well organized and clearly written, with intuitive explanations of the proposed method supported by empirical observations and theoretical motivation.
+
+3. The authors conduct extensive experiments across multiple large-scale pretraining datasets and model sizes, demonstrating consistent average improvements in downstream performance.
+
+4. The results show that compression-based filtering can complement existing data-curation methods and provide additional benefits even for datasets that have already undergone quality filtering.
+
+Requested Changes:
+
+Critical Changes
+
+1. Conduct a sensitivity analysis of the compression-ratio thresholds by comparing the current range [0.65, 0.80] with alternative settings (e.g., [0.60, 0.80], [0.70, 0.80], and [0.65, 0.85]). Evaluate their effects on downstream performance to demonstrate that Compel's effectiveness is not overly dependent on the manually selected thresholds.
+
+2. Clarify the theoretical motivation in Section 4. In particular, explain why LZ4 compression ratios can be used to indicate data quality and useful information for language-model pretraining, given that compressibility does not necessarily reflect semantic quality. The authors should clearly distinguish established theoretical relationships from their own assumptions and revise any claims that are not sufficiently supported.
+
+3. Provide additional statistical evidence to establish the reliability of the reported improvements, such as multiple training runs or uncertainty estimates, because the reported gains are relatively small at the larger model scale.
+
+4. Conduct a small-scale human evaluation using randomly sampled retained and rejected documents to assess their textual quality and provide additional evidence beyond the qualitative examples in Figure 4.
+
+Non-critical Changes
+
+1. Extend the robustness analysis across different compressors, document lengths, and languages, and examine whether fixed thresholds may unintentionally exclude valuable multilingual content.
+
+Limitations:
+
+1. The filtering thresholds (0.65 and 0.80) are just manually selected based on the reference dataset, but their sensitivity has not been systematically evaluated. Since these thresholds are central to Compel, the authors should investigate how different threshold combinations affect downstream performance to demonstrate the robustness of the proposed method.
+
+2. Section 4 provides an intuitive theoretical motivation for Compel, but the connection between LZ4 compression ratios, information density, and language-model learnability needs further justification. LZ4 primarily measures byte-level compressibility, which does not necessarily reflect semantic quality. For example, highly compressible documents may still contain valuable domain-specific knowledge, while poorly compressible documents may contain meaningful but uncommon information rather than noise. The authors should clarify these assumptions, distinguish theoretical results from empirical intuition, and revise the claims accordingly.
+
+3. Although Compel improves average downstream performance, the gains are relatively small, particularly at the larger model scale. The manuscript does not provide sufficient statistical analysis, such as multiple training runs or uncertainty estimates, to establish the reliability of these improvements.
+
+4. Although the authors use compression ratios and existing quality-filtered datasets to characterize high-quality and low-quality documents, this paper lacks systematic human evaluation to validate these assumptions. Figure 4 provides qualitative examples, but these alone are insufficient to prove that discarded documents are consistently low-quality. The authors could strengthen the analysis by conducting a human evaluation on randomly sampled retained and rejected documents to assess their actual textual quality.
+
+5. The experiments primarily focus on English web corpora using LZ4. It remains unclear whether the proposed filtering strategy generalizes across different compressors, document lengths, and languages. The authors should further evaluate the robustness of Compel across different settings and examine whether the fixed compression-ratio thresholds may unintentionally filter out valuable multilingual content.
+
+Broader Impact Concerns:
+
+The manuscript has already included a Broader Impact Statement that appropriately acknowledges potential biases introduced by fixed compression-ratio thresholds.
+
+Claims And Evidence:
+
+The main claims are generally supported by the experimental results. However, as discussed in the weaknesses above, additional evidence and clarification would further strengthen the manuscript. I am willing to reconsider the manuscript if the authors adequately address the concerns raised above and make the corresponding revisions.
+
+Extended Submissions:
+
+N/A
+
+Audience: Yes
+
+Datasets And Benchmarks:
+
+The submission proposes a data-filtering method rather than introducing a new dataset or benchmark, so the dataset-specific requirements are not directly applicable.
+
+Recommendation: 4: Leaning to Accept
+
+Confidence: 2: You are fairly confident in your assessment.
+
+Add:
+
+Review Approval of Paper232 by Action Editor 99x5
+
+Review Approvalby Action Editor 99x5 (Yi Liu (https://openreview.net/profile?id=~Yi_Liu12))13 Aug 2026, 13:49 (modified: 13 Aug 2026, 13:49)Editors In Chief, Action Editors, AuthorsRevisions (https://openreview.net/revisions?id=H6qMfwMOFo)
+
+Under Review: Appropriate for Review
