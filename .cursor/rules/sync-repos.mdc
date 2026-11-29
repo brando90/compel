@@ -1,0 +1,17 @@
+---
+description: Keep brando90/compel and stair-lab/compel in sync on every push and merge
+alwaysApply: true
+---
+
+# Dual-repo sync
+
+Brando Miranda (`brando90`) is the sole owner of both Compel repositories:
+
+- Personal mirror / working repo: https://github.com/brando90/compel
+- Lab org repo: https://github.com/stair-lab/compel
+
+On every push and every merge, update both remotes when this environment has write permission on both. Push the same branch names and the same commit SHAs so the histories stay identical.
+
+If this environment cannot write to the `stair-lab` org, push to `brando90/compel` and remind Brando Miranda to mirror those commits to https://github.com/stair-lab/compel. Do not leave the lab repo silently behind.
+
+Full instructions: `AGENTS.md` (also referenced from `CLAUDE.md`).
