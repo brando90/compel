@@ -1,0 +1,136 @@
+{
+  "sources": {
+    "dmlr_results_tex": "paper_latex/DMLR_2026_Compel/07_results.tex",
+    "overleaf_old_results_tex": "experiments/01_dmlr_submission/overleaf_iclr2026_source/Sections/06_results_old.tex"
+  },
+  "table1_1p4b": {
+    "1.4B_FineWeb": {
+      "n_tasks": 13,
+      "reported_base_macro": 0.424,
+      "reported_compel_macro": 0.435,
+      "reported_delta": 0.011,
+      "computed_base_macro": 0.424462,
+      "computed_compel_macro": 0.435308,
+      "computed_delta": 0.010846,
+      "base_diff_computed_minus_reported": 0.000462,
+      "compel_diff_computed_minus_reported": 0.000308,
+      "wins": 9,
+      "ties": 0,
+      "losses": 4,
+      "sign_test_p_two_sided": 0.266845703125,
+      "cross_task_bootstrap_95ci": {
+        "mean_delta": 0.010846153846153846,
+        "ci95_low": -0.001000000000000003,
+        "ci95_high": 0.027846153846153847
+      },
+      "without_copa_delta": 0.003417,
+      "without_hellaswag10_delta": 0.0115,
+      "without_hellaswag10_base_macro": 0.429667,
+      "without_hellaswag10_compel_macro": 0.441167
+    },
+    "1.4B_FineWebEDU": {
+      "n_tasks": 13,
+      "reported_base_macro": 0.442,
+      "reported_compel_macro": 0.449,
+      "reported_delta": 0.007,
+      "computed_base_macro": 0.441846,
+      "computed_compel_macro": 0.449385,
+      "computed_delta": 0.007538,
+      "base_diff_computed_minus_reported": -0.000154,
+      "compel_diff_computed_minus_reported": 0.000385,
+      "wins": 9,
+      "ties": 0,
+      "losses": 4,
+      "sign_test_p_two_sided": 0.266845703125,
+      "cross_task_bootstrap_95ci": {
+        "mean_delta": 0.007538461538461548,
+        "ci95_low": -0.0016153846153846043,
+        "ci95_high": 0.01676923076923078
+      },
+      "without_copa_delta": 0.004833,
+      "without_hellaswag10_delta": 0.00825,
+      "without_hellaswag10_base_macro": 0.44825,
+      "without_hellaswag10_compel_macro": 0.4565
+    },
+    "1.4B_DCLM": {
+      "n_tasks": 13,
+      "reported_base_macro": 0.466,
+      "reported_compel_macro": 0.47,
+      "reported_delta": 0.004,
+      "computed_base_macro": 0.448308,
+      "computed_compel_macro": 0.450308,
+      "computed_delta": 0.002,
+      "base_diff_computed_minus_reported": -0.017692,
+      "compel_diff_computed_minus_reported": -0.019692,
+      "wins": 11,
+      "ties": 0,
+      "losses": 2,
+      "sign_test_p_two_sided": 0.0224609375,
+      "cross_task_bootstrap_95ci": {
+        "mean_delta": 0.002000000000000004,
+        "ci95_low": -0.007153846153846151,
+        "ci95_high": 0.008463461538461517
+      },
+      "without_copa_delta": 0.0005,
+      "without_hellaswag10_delta": 0.001583,
+      "without_hellaswag10_base_macro": 0.45475,
+      "without_hellaswag10_compel_macro": 0.456333
+    }
+  },
+  "table1_pooled_sign_test": {
+    "wins": 29,
+    "non_ties": 39,
+    "p_two_sided": 0.0033778479119064286
+  },
+  "table2_8b_fineweb": {
+    "reported_macro": {
+      "fw_base": 0.57,
+      "fw_compel": 0.572
+    },
+    "reported_micro": {
+      "fw_base": 0.587,
+      "fw_compel": 0.593
+    },
+    "current_table_computed": {
+      "base_macro": 0.568231,
+      "compel_macro": 0.574538,
+      "delta": 0.006308,
+      "wins": 6,
+      "ties": 2,
+      "losses": 5,
+      "sign_test_p_two_sided": 1.0,
+      "cross_task_bootstrap_95ci": {
+        "mean_delta": 0.006307692307692302,
+        "ci95_low": -0.0034615384615384647,
+        "ci95_high": 0.017538461538461527
+      }
+    },
+    "old_table_column_order_computed": {
+      "base_macro": 0.570308,
+      "compel_macro": 0.572462,
+      "delta": 0.002154,
+      "wins": 5,
+      "ties": 2,
+      "losses": 6,
+      "sign_test_p_two_sided": 1.0,
+      "cross_task_bootstrap_95ci": {
+        "mean_delta": 0.002153846153846145,
+        "ci95_low": -0.008000000000000007,
+        "ci95_high": 0.013692307692307682
+      }
+    },
+    "row_diffs_vs_old_table": [
+      {
+        "task": "ARC-Easy",
+        "current_table": [
+          0.705,
+          0.732
+        ],
+        "old_table_unswapped": [
+          0.732,
+          0.705
+        ]
+      }
+    ]
+  }
+}

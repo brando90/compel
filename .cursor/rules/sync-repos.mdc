@@ -1,17 +1,21 @@
 ---
-description: Keep brando90/compel and stair-lab/compel in sync on every push and merge
+description: Keep brando90/compel (origin) and stair-lab/compel (stair-lab) in two-way sync on every fetch, push, and merge; never overwrite frozen/archive files
 alwaysApply: true
 ---
 
-# Dual-repo sync
+# Dual-repo sync (Brando, 2026-11-29)
 
-Brando Miranda (`brando90`) is the sole owner of both Compel repositories:
+**Doc links:** <https://github.com/brando90/compel/blob/main/.cursor/rules/sync-repos.mdc> · <https://github.com/stair-lab/compel/blob/main/.cursor/rules/sync-repos.mdc>
 
-- Personal mirror / working repo: https://github.com/brando90/compel
-- Lab org repo: https://github.com/stair-lab/compel
+Read and follow the repository-root [`AGENTS.md`](../../AGENTS.md) before working in this project (`CLAUDE.md` is byte-identical).
 
-On every push and every merge, update both remotes when this environment has write permission on both. Push the same branch names and the same commit SHAs so the histories stay identical.
+1. **Sole-owner dual remotes (`origin` & `stair-lab`):**
+   - Brando Miranda (`brando90`) is the sole owner of both `https://github.com/brando90/compel` (`origin`) and `https://github.com/stair-lab/compel` (`stair-lab`). Both remotes are push-enabled and must stay identical on `main` (same branch, same commit SHAs).
+2. **Always sync before and after work:**
+   - Before starting any task or experiment, run `git fetch origin && git fetch stair-lab`, merge/fast-forward any newer commits on either remote into `main`, and push `main` to both `origin` and `stair-lab`. Never start work on a stale `main`.
+   - After finishing any commit or merge, push `main` to **both** `origin` and `stair-lab` and verify matching `refs/heads/main` SHAs (`git ls-remote origin` vs `git ls-remote stair-lab`).
+   - If a cloud/sandboxed environment lacks org write permission on `stair-lab/compel`, push to `brando90/compel` (`origin`) and explicitly tell Brando the exact branch and commit SHAs to mirror to `stair-lab/compel`. Never leave `stair-lab/compel` silently behind, and never force-push.
+3. **Mandatory pre-prompt / experiment non-interference check & archive protection:**
+   - Whenever new commits arrive from either remote, inspect `git diff --stat <prev>..HEAD` before running any prompt or experiment. If anything under `experiments/`, `paper_latex/DMLR_2026_Compel/`, `experiments/02_openreview_records/dmlr_2026_submission_232_STFUn1wInn.txt`, or `marin/` changed unexpectedly, **STOP and report the exact diff to Brando** before running or continuing that experiment.
 
-If this environment cannot write to the `stair-lab` org, push to `brando90/compel` and remind Brando Miranda to mirror those commits to https://github.com/stair-lab/compel. Do not leave the lab repo silently behind.
-
-Full instructions: `AGENTS.md` (also referenced from `CLAUDE.md`).
+@AGENTS.md

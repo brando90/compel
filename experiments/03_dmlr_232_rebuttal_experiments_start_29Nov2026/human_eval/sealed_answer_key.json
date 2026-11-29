@@ -1,0 +1,1061 @@
+{
+  "dataset": "HuggingFaceFW/fineweb (sample-10BT, train stream, first 20,000 docs)",
+  "seed": 20261129,
+  "counts": {
+    "low_lt_0.65": 50,
+    "kept_0.65_0.80": 50,
+    "high_gt_0.80": 50
+  },
+  "items": [
+    {
+      "item_id": "item_001",
+      "stratum": "high_gt_0.80",
+      "source_index": 10845,
+      "lz4_cr": 0.800442,
+      "utf8_bytes": 2716
+    },
+    {
+      "item_id": "item_002",
+      "stratum": "low_lt_0.65",
+      "source_index": 8257,
+      "lz4_cr": 0.594604,
+      "utf8_bytes": 2928
+    },
+    {
+      "item_id": "item_003",
+      "stratum": "low_lt_0.65",
+      "source_index": 18819,
+      "lz4_cr": 0.581755,
+      "utf8_bytes": 5174
+    },
+    {
+      "item_id": "item_004",
+      "stratum": "low_lt_0.65",
+      "source_index": 19657,
+      "lz4_cr": 0.559728,
+      "utf8_bytes": 23088
+    },
+    {
+      "item_id": "item_005",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 6472,
+      "lz4_cr": 0.671859,
+      "utf8_bytes": 2953
+    },
+    {
+      "item_id": "item_006",
+      "stratum": "high_gt_0.80",
+      "source_index": 11256,
+      "lz4_cr": 0.966833,
+      "utf8_bytes": 603
+    },
+    {
+      "item_id": "item_007",
+      "stratum": "high_gt_0.80",
+      "source_index": 11369,
+      "lz4_cr": 0.9375,
+      "utf8_bytes": 736
+    },
+    {
+      "item_id": "item_008",
+      "stratum": "low_lt_0.65",
+      "source_index": 16114,
+      "lz4_cr": 0.649612,
+      "utf8_bytes": 5922
+    },
+    {
+      "item_id": "item_009",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 9667,
+      "lz4_cr": 0.76888,
+      "utf8_bytes": 1536
+    },
+    {
+      "item_id": "item_010",
+      "stratum": "low_lt_0.65",
+      "source_index": 16118,
+      "lz4_cr": 0.634685,
+      "utf8_bytes": 7421
+    },
+    {
+      "item_id": "item_011",
+      "stratum": "low_lt_0.65",
+      "source_index": 9970,
+      "lz4_cr": 0.616914,
+      "utf8_bytes": 4576
+    },
+    {
+      "item_id": "item_012",
+      "stratum": "high_gt_0.80",
+      "source_index": 973,
+      "lz4_cr": 0.80493,
+      "utf8_bytes": 3286
+    },
+    {
+      "item_id": "item_013",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 211,
+      "lz4_cr": 0.783103,
+      "utf8_bytes": 4048
+    },
+    {
+      "item_id": "item_014",
+      "stratum": "high_gt_0.80",
+      "source_index": 1928,
+      "lz4_cr": 0.951654,
+      "utf8_bytes": 393
+    },
+    {
+      "item_id": "item_015",
+      "stratum": "low_lt_0.65",
+      "source_index": 18635,
+      "lz4_cr": 0.602889,
+      "utf8_bytes": 15507
+    },
+    {
+      "item_id": "item_016",
+      "stratum": "low_lt_0.65",
+      "source_index": 7428,
+      "lz4_cr": 0.643529,
+      "utf8_bytes": 4250
+    },
+    {
+      "item_id": "item_017",
+      "stratum": "high_gt_0.80",
+      "source_index": 9987,
+      "lz4_cr": 0.853503,
+      "utf8_bytes": 942
+    },
+    {
+      "item_id": "item_018",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 14709,
+      "lz4_cr": 0.675127,
+      "utf8_bytes": 3546
+    },
+    {
+      "item_id": "item_019",
+      "stratum": "low_lt_0.65",
+      "source_index": 15771,
+      "lz4_cr": 0.645546,
+      "utf8_bytes": 3693
+    },
+    {
+      "item_id": "item_020",
+      "stratum": "low_lt_0.65",
+      "source_index": 635,
+      "lz4_cr": 0.635468,
+      "utf8_bytes": 3654
+    },
+    {
+      "item_id": "item_021",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 19484,
+      "lz4_cr": 0.681286,
+      "utf8_bytes": 4697
+    },
+    {
+      "item_id": "item_022",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 11377,
+      "lz4_cr": 0.720057,
+      "utf8_bytes": 4926
+    },
+    {
+      "item_id": "item_023",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 9575,
+      "lz4_cr": 0.785909,
+      "utf8_bytes": 2569
+    },
+    {
+      "item_id": "item_024",
+      "stratum": "high_gt_0.80",
+      "source_index": 1466,
+      "lz4_cr": 0.968675,
+      "utf8_bytes": 415
+    },
+    {
+      "item_id": "item_025",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 4285,
+      "lz4_cr": 0.68899,
+      "utf8_bytes": 12752
+    },
+    {
+      "item_id": "item_026",
+      "stratum": "low_lt_0.65",
+      "source_index": 12821,
+      "lz4_cr": 0.631525,
+      "utf8_bytes": 3889
+    },
+    {
+      "item_id": "item_027",
+      "stratum": "low_lt_0.65",
+      "source_index": 204,
+      "lz4_cr": 0.64949,
+      "utf8_bytes": 7258
+    },
+    {
+      "item_id": "item_028",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 19124,
+      "lz4_cr": 0.776654,
+      "utf8_bytes": 1088
+    },
+    {
+      "item_id": "item_029",
+      "stratum": "high_gt_0.80",
+      "source_index": 14286,
+      "lz4_cr": 0.942356,
+      "utf8_bytes": 399
+    },
+    {
+      "item_id": "item_030",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 7426,
+      "lz4_cr": 0.762677,
+      "utf8_bytes": 3451
+    },
+    {
+      "item_id": "item_031",
+      "stratum": "low_lt_0.65",
+      "source_index": 16852,
+      "lz4_cr": 0.619834,
+      "utf8_bytes": 14178
+    },
+    {
+      "item_id": "item_032",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 15575,
+      "lz4_cr": 0.704357,
+      "utf8_bytes": 8791
+    },
+    {
+      "item_id": "item_033",
+      "stratum": "low_lt_0.65",
+      "source_index": 774,
+      "lz4_cr": 0.616818,
+      "utf8_bytes": 6600
+    },
+    {
+      "item_id": "item_034",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 7767,
+      "lz4_cr": 0.797116,
+      "utf8_bytes": 2982
+    },
+    {
+      "item_id": "item_035",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 3244,
+      "lz4_cr": 0.741196,
+      "utf8_bytes": 1789
+    },
+    {
+      "item_id": "item_036",
+      "stratum": "high_gt_0.80",
+      "source_index": 12011,
+      "lz4_cr": 0.831782,
+      "utf8_bytes": 1611
+    },
+    {
+      "item_id": "item_037",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 11007,
+      "lz4_cr": 0.689057,
+      "utf8_bytes": 5017
+    },
+    {
+      "item_id": "item_038",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 7262,
+      "lz4_cr": 0.67033,
+      "utf8_bytes": 2821
+    },
+    {
+      "item_id": "item_039",
+      "stratum": "high_gt_0.80",
+      "source_index": 4863,
+      "lz4_cr": 0.820293,
+      "utf8_bytes": 818
+    },
+    {
+      "item_id": "item_040",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 1274,
+      "lz4_cr": 0.773465,
+      "utf8_bytes": 1417
+    },
+    {
+      "item_id": "item_041",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 12584,
+      "lz4_cr": 0.751249,
+      "utf8_bytes": 2002
+    },
+    {
+      "item_id": "item_042",
+      "stratum": "high_gt_0.80",
+      "source_index": 16387,
+      "lz4_cr": 0.873582,
+      "utf8_bytes": 1234
+    },
+    {
+      "item_id": "item_043",
+      "stratum": "high_gt_0.80",
+      "source_index": 16748,
+      "lz4_cr": 0.840179,
+      "utf8_bytes": 1120
+    },
+    {
+      "item_id": "item_044",
+      "stratum": "low_lt_0.65",
+      "source_index": 14243,
+      "lz4_cr": 0.553641,
+      "utf8_bytes": 15557
+    },
+    {
+      "item_id": "item_045",
+      "stratum": "high_gt_0.80",
+      "source_index": 15624,
+      "lz4_cr": 0.970845,
+      "utf8_bytes": 343
+    },
+    {
+      "item_id": "item_046",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 17246,
+      "lz4_cr": 0.77971,
+      "utf8_bytes": 690
+    },
+    {
+      "item_id": "item_047",
+      "stratum": "low_lt_0.65",
+      "source_index": 6485,
+      "lz4_cr": 0.628931,
+      "utf8_bytes": 6519
+    },
+    {
+      "item_id": "item_048",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 10213,
+      "lz4_cr": 0.716477,
+      "utf8_bytes": 2543
+    },
+    {
+      "item_id": "item_049",
+      "stratum": "high_gt_0.80",
+      "source_index": 10431,
+      "lz4_cr": 0.89434,
+      "utf8_bytes": 795
+    },
+    {
+      "item_id": "item_050",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 7738,
+      "lz4_cr": 0.761024,
+      "utf8_bytes": 4218
+    },
+    {
+      "item_id": "item_051",
+      "stratum": "high_gt_0.80",
+      "source_index": 13935,
+      "lz4_cr": 0.919236,
+      "utf8_bytes": 681
+    },
+    {
+      "item_id": "item_052",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 8708,
+      "lz4_cr": 0.72587,
+      "utf8_bytes": 3305
+    },
+    {
+      "item_id": "item_053",
+      "stratum": "high_gt_0.80",
+      "source_index": 16121,
+      "lz4_cr": 0.873918,
+      "utf8_bytes": 809
+    },
+    {
+      "item_id": "item_054",
+      "stratum": "low_lt_0.65",
+      "source_index": 8141,
+      "lz4_cr": 0.555311,
+      "utf8_bytes": 39965
+    },
+    {
+      "item_id": "item_055",
+      "stratum": "low_lt_0.65",
+      "source_index": 19770,
+      "lz4_cr": 0.636229,
+      "utf8_bytes": 6078
+    },
+    {
+      "item_id": "item_056",
+      "stratum": "low_lt_0.65",
+      "source_index": 14467,
+      "lz4_cr": 0.465441,
+      "utf8_bytes": 28386
+    },
+    {
+      "item_id": "item_057",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 4707,
+      "lz4_cr": 0.686919,
+      "utf8_bytes": 4839
+    },
+    {
+      "item_id": "item_058",
+      "stratum": "high_gt_0.80",
+      "source_index": 9272,
+      "lz4_cr": 1.052941,
+      "utf8_bytes": 340
+    },
+    {
+      "item_id": "item_059",
+      "stratum": "low_lt_0.65",
+      "source_index": 7497,
+      "lz4_cr": 0.551056,
+      "utf8_bytes": 36940
+    },
+    {
+      "item_id": "item_060",
+      "stratum": "low_lt_0.65",
+      "source_index": 5010,
+      "lz4_cr": 0.621685,
+      "utf8_bytes": 20134
+    },
+    {
+      "item_id": "item_061",
+      "stratum": "high_gt_0.80",
+      "source_index": 16676,
+      "lz4_cr": 0.917647,
+      "utf8_bytes": 680
+    },
+    {
+      "item_id": "item_062",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 11422,
+      "lz4_cr": 0.760778,
+      "utf8_bytes": 2621
+    },
+    {
+      "item_id": "item_063",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 10451,
+      "lz4_cr": 0.753384,
+      "utf8_bytes": 5393
+    },
+    {
+      "item_id": "item_064",
+      "stratum": "high_gt_0.80",
+      "source_index": 15494,
+      "lz4_cr": 0.996732,
+      "utf8_bytes": 306
+    },
+    {
+      "item_id": "item_065",
+      "stratum": "low_lt_0.65",
+      "source_index": 1316,
+      "lz4_cr": 0.617082,
+      "utf8_bytes": 21391
+    },
+    {
+      "item_id": "item_066",
+      "stratum": "low_lt_0.65",
+      "source_index": 19255,
+      "lz4_cr": 0.622411,
+      "utf8_bytes": 3186
+    },
+    {
+      "item_id": "item_067",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 11551,
+      "lz4_cr": 0.739266,
+      "utf8_bytes": 3214
+    },
+    {
+      "item_id": "item_068",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 9422,
+      "lz4_cr": 0.715111,
+      "utf8_bytes": 3461
+    },
+    {
+      "item_id": "item_069",
+      "stratum": "low_lt_0.65",
+      "source_index": 5306,
+      "lz4_cr": 0.644896,
+      "utf8_bytes": 10473
+    },
+    {
+      "item_id": "item_070",
+      "stratum": "low_lt_0.65",
+      "source_index": 10318,
+      "lz4_cr": 0.615308,
+      "utf8_bytes": 1006
+    },
+    {
+      "item_id": "item_071",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 7199,
+      "lz4_cr": 0.726609,
+      "utf8_bytes": 4521
+    },
+    {
+      "item_id": "item_072",
+      "stratum": "low_lt_0.65",
+      "source_index": 11529,
+      "lz4_cr": 0.637125,
+      "utf8_bytes": 16587
+    },
+    {
+      "item_id": "item_073",
+      "stratum": "high_gt_0.80",
+      "source_index": 4445,
+      "lz4_cr": 0.988399,
+      "utf8_bytes": 431
+    },
+    {
+      "item_id": "item_074",
+      "stratum": "high_gt_0.80",
+      "source_index": 9484,
+      "lz4_cr": 0.926694,
+      "utf8_bytes": 723
+    },
+    {
+      "item_id": "item_075",
+      "stratum": "high_gt_0.80",
+      "source_index": 10734,
+      "lz4_cr": 0.826712,
+      "utf8_bytes": 1460
+    },
+    {
+      "item_id": "item_076",
+      "stratum": "low_lt_0.65",
+      "source_index": 12493,
+      "lz4_cr": 0.523626,
+      "utf8_bytes": 10624
+    },
+    {
+      "item_id": "item_077",
+      "stratum": "high_gt_0.80",
+      "source_index": 6637,
+      "lz4_cr": 0.928,
+      "utf8_bytes": 625
+    },
+    {
+      "item_id": "item_078",
+      "stratum": "high_gt_0.80",
+      "source_index": 15167,
+      "lz4_cr": 0.891505,
+      "utf8_bytes": 977
+    },
+    {
+      "item_id": "item_079",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 623,
+      "lz4_cr": 0.721277,
+      "utf8_bytes": 2881
+    },
+    {
+      "item_id": "item_080",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 6181,
+      "lz4_cr": 0.747425,
+      "utf8_bytes": 4272
+    },
+    {
+      "item_id": "item_081",
+      "stratum": "high_gt_0.80",
+      "source_index": 4454,
+      "lz4_cr": 0.890909,
+      "utf8_bytes": 550
+    },
+    {
+      "item_id": "item_082",
+      "stratum": "high_gt_0.80",
+      "source_index": 15327,
+      "lz4_cr": 0.810256,
+      "utf8_bytes": 1950
+    },
+    {
+      "item_id": "item_083",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 865,
+      "lz4_cr": 0.727852,
+      "utf8_bytes": 1569
+    },
+    {
+      "item_id": "item_084",
+      "stratum": "low_lt_0.65",
+      "source_index": 1557,
+      "lz4_cr": 0.648058,
+      "utf8_bytes": 5356
+    },
+    {
+      "item_id": "item_085",
+      "stratum": "low_lt_0.65",
+      "source_index": 5362,
+      "lz4_cr": 0.606537,
+      "utf8_bytes": 23039
+    },
+    {
+      "item_id": "item_086",
+      "stratum": "low_lt_0.65",
+      "source_index": 15940,
+      "lz4_cr": 0.599655,
+      "utf8_bytes": 3482
+    },
+    {
+      "item_id": "item_087",
+      "stratum": "high_gt_0.80",
+      "source_index": 12183,
+      "lz4_cr": 0.838741,
+      "utf8_bytes": 1017
+    },
+    {
+      "item_id": "item_088",
+      "stratum": "high_gt_0.80",
+      "source_index": 4770,
+      "lz4_cr": 0.865569,
+      "utf8_bytes": 729
+    },
+    {
+      "item_id": "item_089",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 8345,
+      "lz4_cr": 0.797345,
+      "utf8_bytes": 1130
+    },
+    {
+      "item_id": "item_090",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 15779,
+      "lz4_cr": 0.786408,
+      "utf8_bytes": 1854
+    },
+    {
+      "item_id": "item_091",
+      "stratum": "high_gt_0.80",
+      "source_index": 4587,
+      "lz4_cr": 0.984914,
+      "utf8_bytes": 464
+    },
+    {
+      "item_id": "item_092",
+      "stratum": "high_gt_0.80",
+      "source_index": 14722,
+      "lz4_cr": 0.850123,
+      "utf8_bytes": 814
+    },
+    {
+      "item_id": "item_093",
+      "stratum": "low_lt_0.65",
+      "source_index": 2656,
+      "lz4_cr": 0.589631,
+      "utf8_bytes": 13444
+    },
+    {
+      "item_id": "item_094",
+      "stratum": "high_gt_0.80",
+      "source_index": 5702,
+      "lz4_cr": 0.843943,
+      "utf8_bytes": 487
+    },
+    {
+      "item_id": "item_095",
+      "stratum": "low_lt_0.65",
+      "source_index": 17370,
+      "lz4_cr": 0.580438,
+      "utf8_bytes": 3425
+    },
+    {
+      "item_id": "item_096",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 388,
+      "lz4_cr": 0.710002,
+      "utf8_bytes": 6569
+    },
+    {
+      "item_id": "item_097",
+      "stratum": "low_lt_0.65",
+      "source_index": 17968,
+      "lz4_cr": 0.648542,
+      "utf8_bytes": 15504
+    },
+    {
+      "item_id": "item_098",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 16784,
+      "lz4_cr": 0.772689,
+      "utf8_bytes": 3559
+    },
+    {
+      "item_id": "item_099",
+      "stratum": "high_gt_0.80",
+      "source_index": 4057,
+      "lz4_cr": 0.96729,
+      "utf8_bytes": 428
+    },
+    {
+      "item_id": "item_100",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 6291,
+      "lz4_cr": 0.652282,
+      "utf8_bytes": 4426
+    },
+    {
+      "item_id": "item_101",
+      "stratum": "low_lt_0.65",
+      "source_index": 8117,
+      "lz4_cr": 0.570688,
+      "utf8_bytes": 2122
+    },
+    {
+      "item_id": "item_102",
+      "stratum": "low_lt_0.65",
+      "source_index": 12964,
+      "lz4_cr": 0.649632,
+      "utf8_bytes": 4481
+    },
+    {
+      "item_id": "item_103",
+      "stratum": "high_gt_0.80",
+      "source_index": 10751,
+      "lz4_cr": 0.882904,
+      "utf8_bytes": 427
+    },
+    {
+      "item_id": "item_104",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 16578,
+      "lz4_cr": 0.77738,
+      "utf8_bytes": 1397
+    },
+    {
+      "item_id": "item_105",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 6887,
+      "lz4_cr": 0.689539,
+      "utf8_bytes": 5917
+    },
+    {
+      "item_id": "item_106",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 12115,
+      "lz4_cr": 0.792528,
+      "utf8_bytes": 1499
+    },
+    {
+      "item_id": "item_107",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 5489,
+      "lz4_cr": 0.769135,
+      "utf8_bytes": 3227
+    },
+    {
+      "item_id": "item_108",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 17223,
+      "lz4_cr": 0.699177,
+      "utf8_bytes": 3886
+    },
+    {
+      "item_id": "item_109",
+      "stratum": "high_gt_0.80",
+      "source_index": 9095,
+      "lz4_cr": 0.919565,
+      "utf8_bytes": 920
+    },
+    {
+      "item_id": "item_110",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 14356,
+      "lz4_cr": 0.762597,
+      "utf8_bytes": 1032
+    },
+    {
+      "item_id": "item_111",
+      "stratum": "low_lt_0.65",
+      "source_index": 3021,
+      "lz4_cr": 0.629324,
+      "utf8_bytes": 5088
+    },
+    {
+      "item_id": "item_112",
+      "stratum": "high_gt_0.80",
+      "source_index": 9386,
+      "lz4_cr": 0.866325,
+      "utf8_bytes": 1758
+    },
+    {
+      "item_id": "item_113",
+      "stratum": "high_gt_0.80",
+      "source_index": 4617,
+      "lz4_cr": 0.837653,
+      "utf8_bytes": 2199
+    },
+    {
+      "item_id": "item_114",
+      "stratum": "high_gt_0.80",
+      "source_index": 17969,
+      "lz4_cr": 0.866711,
+      "utf8_bytes": 1508
+    },
+    {
+      "item_id": "item_115",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 10974,
+      "lz4_cr": 0.764111,
+      "utf8_bytes": 2870
+    },
+    {
+      "item_id": "item_116",
+      "stratum": "low_lt_0.65",
+      "source_index": 297,
+      "lz4_cr": 0.436652,
+      "utf8_bytes": 114487
+    },
+    {
+      "item_id": "item_117",
+      "stratum": "low_lt_0.65",
+      "source_index": 784,
+      "lz4_cr": 0.571448,
+      "utf8_bytes": 7180
+    },
+    {
+      "item_id": "item_118",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 15385,
+      "lz4_cr": 0.771751,
+      "utf8_bytes": 1862
+    },
+    {
+      "item_id": "item_119",
+      "stratum": "high_gt_0.80",
+      "source_index": 6168,
+      "lz4_cr": 0.869822,
+      "utf8_bytes": 845
+    },
+    {
+      "item_id": "item_120",
+      "stratum": "low_lt_0.65",
+      "source_index": 16417,
+      "lz4_cr": 0.574179,
+      "utf8_bytes": 13764
+    },
+    {
+      "item_id": "item_121",
+      "stratum": "high_gt_0.80",
+      "source_index": 12062,
+      "lz4_cr": 0.868984,
+      "utf8_bytes": 374
+    },
+    {
+      "item_id": "item_122",
+      "stratum": "high_gt_0.80",
+      "source_index": 15226,
+      "lz4_cr": 0.930626,
+      "utf8_bytes": 591
+    },
+    {
+      "item_id": "item_123",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 18910,
+      "lz4_cr": 0.670222,
+      "utf8_bytes": 7875
+    },
+    {
+      "item_id": "item_124",
+      "stratum": "low_lt_0.65",
+      "source_index": 1684,
+      "lz4_cr": 0.612162,
+      "utf8_bytes": 9094
+    },
+    {
+      "item_id": "item_125",
+      "stratum": "low_lt_0.65",
+      "source_index": 18690,
+      "lz4_cr": 0.619757,
+      "utf8_bytes": 30612
+    },
+    {
+      "item_id": "item_126",
+      "stratum": "high_gt_0.80",
+      "source_index": 13892,
+      "lz4_cr": 0.926509,
+      "utf8_bytes": 381
+    },
+    {
+      "item_id": "item_127",
+      "stratum": "low_lt_0.65",
+      "source_index": 53,
+      "lz4_cr": 0.603376,
+      "utf8_bytes": 1896
+    },
+    {
+      "item_id": "item_128",
+      "stratum": "low_lt_0.65",
+      "source_index": 14321,
+      "lz4_cr": 0.596807,
+      "utf8_bytes": 12716
+    },
+    {
+      "item_id": "item_129",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 9712,
+      "lz4_cr": 0.697428,
+      "utf8_bytes": 8788
+    },
+    {
+      "item_id": "item_130",
+      "stratum": "high_gt_0.80",
+      "source_index": 9335,
+      "lz4_cr": 0.955556,
+      "utf8_bytes": 495
+    },
+    {
+      "item_id": "item_131",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 19737,
+      "lz4_cr": 0.753679,
+      "utf8_bytes": 4145
+    },
+    {
+      "item_id": "item_132",
+      "stratum": "low_lt_0.65",
+      "source_index": 900,
+      "lz4_cr": 0.625171,
+      "utf8_bytes": 25521
+    },
+    {
+      "item_id": "item_133",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 17642,
+      "lz4_cr": 0.695713,
+      "utf8_bytes": 11430
+    },
+    {
+      "item_id": "item_134",
+      "stratum": "low_lt_0.65",
+      "source_index": 1458,
+      "lz4_cr": 0.635787,
+      "utf8_bytes": 4415
+    },
+    {
+      "item_id": "item_135",
+      "stratum": "high_gt_0.80",
+      "source_index": 6135,
+      "lz4_cr": 0.865832,
+      "utf8_bytes": 559
+    },
+    {
+      "item_id": "item_136",
+      "stratum": "low_lt_0.65",
+      "source_index": 9815,
+      "lz4_cr": 0.523527,
+      "utf8_bytes": 9606
+    },
+    {
+      "item_id": "item_137",
+      "stratum": "high_gt_0.80",
+      "source_index": 14294,
+      "lz4_cr": 0.993072,
+      "utf8_bytes": 433
+    },
+    {
+      "item_id": "item_138",
+      "stratum": "high_gt_0.80",
+      "source_index": 10926,
+      "lz4_cr": 0.839939,
+      "utf8_bytes": 1312
+    },
+    {
+      "item_id": "item_139",
+      "stratum": "high_gt_0.80",
+      "source_index": 12091,
+      "lz4_cr": 0.845621,
+      "utf8_bytes": 1587
+    },
+    {
+      "item_id": "item_140",
+      "stratum": "high_gt_0.80",
+      "source_index": 9611,
+      "lz4_cr": 0.893519,
+      "utf8_bytes": 648
+    },
+    {
+      "item_id": "item_141",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 13546,
+      "lz4_cr": 0.712236,
+      "utf8_bytes": 5157
+    },
+    {
+      "item_id": "item_142",
+      "stratum": "high_gt_0.80",
+      "source_index": 15372,
+      "lz4_cr": 0.847222,
+      "utf8_bytes": 1296
+    },
+    {
+      "item_id": "item_143",
+      "stratum": "low_lt_0.65",
+      "source_index": 778,
+      "lz4_cr": 0.633712,
+      "utf8_bytes": 7303
+    },
+    {
+      "item_id": "item_144",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 14477,
+      "lz4_cr": 0.78953,
+      "utf8_bytes": 2808
+    },
+    {
+      "item_id": "item_145",
+      "stratum": "kept_0.65_0.80",
+      "source_index": 1670,
+      "lz4_cr": 0.736434,
+      "utf8_bytes": 5160
+    },
+    {
+      "item_id": "item_146",
+      "stratum": "low_lt_0.65",
+      "source_index": 1388,
+      "lz4_cr": 0.618739,
+      "utf8_bytes": 15732
+    },
+    {
+      "item_id": "item_147",
+      "stratum": "low_lt_0.65",
+      "source_index": 14059,
+      "lz4_cr": 0.593135,
+      "utf8_bytes": 16197
+    },
+    {
+      "item_id": "item_148",
+      "stratum": "low_lt_0.65",
+      "source_index": 19683,
+      "lz4_cr": 0.646725,
+      "utf8_bytes": 13907
+    },
+    {
+      "item_id": "item_149",
+      "stratum": "high_gt_0.80",
+      "source_index": 6523,
+      "lz4_cr": 0.894869,
+      "utf8_bytes": 799
+    },
+    {
+      "item_id": "item_150",
+      "stratum": "high_gt_0.80",
+      "source_index": 17134,
+      "lz4_cr": 0.838542,
+      "utf8_bytes": 768
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+---
+description: Every reported number, table, and plot states corpus/split, metric, difference order, uncertainty, and hardware/model/harness
+alwaysApply: true
+---
+
+# Result clarity
+
+**Doc links:** <https://github.com/brando90/compel/blob/main/.cursor/rules/result-clarity.mdc> · <https://github.com/stair-lab/compel/blob/main/.cursor/rules/result-clarity.mdc>
+
+**TLDR:** A reader must know, without opening code, which corpus/split a number was computed on, which metric it is, what was subtracted from what, its uncertainty, and which hardware/software/model + effort + harness produced it.
+
+1. **Data & split:** state corpus/dataset ID, split (`train`, `validation`, or held-out `test`), exact `n`, and prior exposure; label in-sample numbers explicitly.
+2. **Metric:** name, one-line definition, range/units, better direction, and baseline/reference scale; spell out acronyms on first use (e.g., compression ratio (CR), area under the receiver operating characteristic curve (AUROC)).
+3. **Differences:** always subtract the same metric on the same data and write the subtraction order and sign meaning in words.
+4. **Uncertainty:** interval type and level, resampling unit, >= 1,000 bootstrap draws, and Holm-Bonferroni correction where applicable (distinguish cross-task/cross-document uncertainty from multi-seed training variance).
+5. **Hardware, software & model/harness:** record exact CPU/GPU/TPU hardware, Python/package/compressor/tokenizer versions, or exact pinned model ID, effort/thinking mode, prompt, and harness (`single-call LLM` vs coding/agent harness).
+6. **Plots, live `results.md`, Google Docs & replies:** call `ax.grid(True)` on every Matplotlib data subplot with metric/split/order on axis labels; add `HOW_TO_READ_RESULTS.md` in each experiment folder when results land without rewriting frozen files; keep `results.md` live at launch (Rule 37) and `CKPT_<task>.md` for long runs (Rule 44); mirror finished results to one dated Google Doc (Rule 92); close replies with `TLDR-end: [compel: task] ...`.
