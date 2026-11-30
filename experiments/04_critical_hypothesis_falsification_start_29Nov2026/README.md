@@ -1,7 +1,7 @@
 # Experiment 04: Critical Hypothesis Falsification (`start_29Nov2026`)
 
 **Date (`America/Los_Angeles`):** `2026-11-29`
-**Status:** `RUNNING` (pre-registered before execution)
+**Status:** `COMPLETE` (pre-registered before execution at `83c472d`; overall verdict: `FALSE` as formulated)
 **Base Commit:** `d9daaee29ff8dc32fd59026319be1d66d55a556b`
 
 ## Purpose
