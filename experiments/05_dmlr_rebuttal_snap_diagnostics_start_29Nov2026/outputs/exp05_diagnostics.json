@@ -1,0 +1,1034 @@
+{
+  "experiment": "05_dmlr_rebuttal_snap_diagnostics_start_29Nov2026",
+  "started_local": "2026-11-29 21:15:27 ",
+  "started_utc": "2026-11-30T05:15:27.679727+00:00",
+  "host": {
+    "hostname": "skampere2.stanford.edu",
+    "cpu_model": "Intel(R) Xeon(R) Platinum 8480+",
+    "nproc": 224,
+    "platform": "Linux-6.8.0-117-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "lz4_version": "4.4.5",
+    "pid": 857444
+  },
+  "paths": {
+    "root": "/lfs/skampere2/0/brando9/compel_dmlr",
+    "log": "/lfs/skampere2/0/brando9/compel_dmlr/logs/exp05_diagnostics_20261129.log",
+    "outputs": "/lfs/skampere2/0/brando9/compel_dmlr/outputs"
+  },
+  "definition": {
+    "formula": "len(lz4.frame.compress(text.encode(\"utf-8\"))) / len(text.encode(\"utf-8\"))",
+    "api": "lz4.frame.compress",
+    "compression_level": "default (0)",
+    "encoding": "utf-8",
+    "keep_rule": "closed interval tau_min <= CR <= tau_max",
+    "source": "DMLR Compel Eq. 1; marin PR #634 CompressionClassifier; compel_filter.py"
+  },
+  "request": {
+    "n_docs": 100000,
+    "n_fallback": 50000
+  },
+  "corpora": {
+    "fineweb": {
+      "name": "fineweb",
+      "n_docs": 100000,
+      "n_valid": 100000,
+      "n_empty": 0,
+      "stream": {
+        "n_requested": 100000,
+        "n_fallback": 50000,
+        "n_collected": 100000,
+        "n_empty": 0,
+        "n_stream_rows_seen": 100000,
+        "stream_seconds": 15.136613514274359,
+        "seconds_to_10k": 9.858732923865318,
+        "target_after_adaptive": 100000,
+        "docs_per_sec_stream": 6606.497543568546
+      },
+      "cr_compute_seconds": 1.1149897128343582,
+      "cr_summary": {
+        "n": 100000,
+        "mean": 0.7973761142908482,
+        "std": 0.1005475423250293,
+        "p10": 0.6743296304869463,
+        "p25": 0.726806597146645,
+        "median": 0.7900788623433941,
+        "p75": 0.8656716417910447,
+        "p90": 0.9356244422725536,
+        "min": 0.41217263531372356,
+        "max": 1.167883211678832
+      },
+      "byte_len_summary": {
+        "n": 100000,
+        "mean": 3092.03678,
+        "std": 6346.13234559954,
+        "p10": 531.0,
+        "p25": 896.0,
+        "median": 1795.0,
+        "p75": 3467.0,
+        "p90": 6075.0,
+        "min": 137.0,
+        "max": 528828.0
+      },
+      "word_len_summary": {
+        "n": 100000,
+        "mean": 516.89716,
+        "std": 1068.588036227173,
+        "p10": 89.0,
+        "p25": 149.0,
+        "median": 298.0,
+        "p75": 579.0,
+        "p90": 1020.0,
+        "min": 24.0,
+        "max": 93587.0
+      },
+      "bands": {
+        "0.65-0.80": {
+          "tau_min": 0.65,
+          "tau_max": 0.8,
+          "n_docs_kept": 47722,
+          "doc_retention": {
+            "point": 0.47722,
+            "ci95_low": 0.47406975,
+            "ci95_high": 0.48024,
+            "n_boot": 2000
+          },
+          "bytes_total": 309203678,
+          "bytes_kept": 180855227,
+          "byte_retention": {
+            "point": 0.5849064544439216,
+            "ci95_low": 0.5770118597872593,
+            "ci95_high": 0.5925494839878545,
+            "n_boot": 2000
+          },
+          "words_total": 51689716,
+          "words_kept": 30406435,
+          "word_retention": {
+            "point": 0.5882492176973849,
+            "ci95_low": 0.5802574599879922,
+            "ci95_high": 0.5958636797259426,
+            "n_boot": 2000
+          }
+        },
+        "0.60-0.80": {
+          "tau_min": 0.6,
+          "tau_max": 0.8,
+          "n_docs_kept": 51830,
+          "doc_retention": {
+            "point": 0.5183,
+            "ci95_low": 0.51528,
+            "ci95_high": 0.52145025,
+            "n_boot": 2000
+          },
+          "bytes_total": 309203678,
+          "bytes_kept": 225557453,
+          "byte_retention": {
+            "point": 0.729478557496331,
+            "ci95_low": 0.722401405832305,
+            "ci95_high": 0.7362650790160188,
+            "n_boot": 2000
+          },
+          "words_total": 51689716,
+          "words_kept": 37845570,
+          "word_retention": {
+            "point": 0.7321682711508803,
+            "ci95_low": 0.7251823142996445,
+            "ci95_high": 0.738766347765903,
+            "n_boot": 2000
+          }
+        },
+        "0.70-0.80": {
+          "tau_min": 0.7,
+          "tau_max": 0.8,
+          "n_docs_kept": 37592,
+          "doc_retention": {
+            "point": 0.37592,
+            "ci95_low": 0.37287,
+            "ci95_high": 0.37884,
+            "n_boot": 2000
+          },
+          "bytes_total": 309203678,
+          "bytes_kept": 118380327,
+          "byte_retention": {
+            "point": 0.38285549436446226,
+            "ci95_low": 0.3770542298997687,
+            "ci95_high": 0.3889226496078665,
+            "n_boot": 2000
+          },
+          "words_total": 51689716,
+          "words_kept": 19947227,
+          "word_retention": {
+            "point": 0.3859032036469305,
+            "ci95_low": 0.3800230251935223,
+            "ci95_high": 0.3921306630921362,
+            "n_boot": 2000
+          }
+        },
+        "0.65-0.85": {
+          "tau_min": 0.65,
+          "tau_max": 0.85,
+          "n_docs_kept": 64468,
+          "doc_retention": {
+            "point": 0.64468,
+            "ci95_low": 0.64179,
+            "ci95_high": 0.64769,
+            "n_boot": 2000
+          },
+          "bytes_total": 309203678,
+          "bytes_kept": 206750734,
+          "byte_retention": {
+            "point": 0.6686554808704442,
+            "ci95_low": 0.6600970411609861,
+            "ci95_high": 0.6770217578421447,
+            "n_boot": 2000
+          },
+          "words_total": 51689716,
+          "words_kept": 34784576,
+          "word_retention": {
+            "point": 0.6729496443741343,
+            "ci95_low": 0.6643294209849744,
+            "ci95_high": 0.6812428019167208,
+            "n_boot": 2000
+          }
+        }
+      },
+      "length_confound": {
+        "bytes_vs_cr": {
+          "pearson_r": -0.42475965495436807,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8675962092076273,
+          "spearman_p": 0.0
+        },
+        "log_bytes_vs_cr": {
+          "pearson_r": -0.859713860763713,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8675962092076273,
+          "spearman_p": 0.0
+        },
+        "words_vs_cr": {
+          "pearson_r": -0.415642014546344,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8546245855066972,
+          "spearman_p": 0.0
+        },
+        "log_words_vs_cr": {
+          "pearson_r": -0.8467801808671545,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8546245855066972,
+          "spearman_p": 0.0
+        },
+        "length_inside_band_065_080_bytes": {
+          "n": 47722,
+          "mean": 3789.766292276099,
+          "std": 4015.4747563390147,
+          "p10": 1408.0,
+          "p25": 2039.0,
+          "median": 3023.0,
+          "p75": 4549.75,
+          "p90": 6730.9000000000015,
+          "min": 300.0,
+          "max": 528828.0
+        },
+        "length_outside_band_065_080_bytes": {
+          "n": 52278,
+          "mean": 2455.114025020085,
+          "std": 7840.203675227901,
+          "p10": 422.0,
+          "p25": 609.0,
+          "median": 972.0,
+          "p75": 1621.0,
+          "p90": 3721.300000000003,
+          "min": 137.0,
+          "max": 521389.0
+        },
+        "length_inside_band_065_080_words": {
+          "n": 47722,
+          "mean": 637.1576002682201,
+          "std": 688.1851620035316,
+          "p10": 228.0,
+          "p25": 335.0,
+          "median": 506.0,
+          "p75": 767.0,
+          "p90": 1140.9000000000015,
+          "min": 48.0,
+          "max": 89835.0
+        },
+        "length_outside_band_065_080_words": {
+          "n": 52278,
+          "mean": 407.1173533800069,
+          "std": 1314.035026920459,
+          "p10": 71.0,
+          "p25": 102.0,
+          "median": 163.0,
+          "p75": 275.0,
+          "p90": 609.0,
+          "min": 24.0,
+          "max": 93587.0
+        },
+        "matched_central_byte_band": {
+          "lo": 928,
+          "hi": 3346,
+          "target_doc_retention": 0.47722,
+          "tp": 25882,
+          "fp": 21841,
+          "fn": 21840,
+          "tn": 30437,
+          "precision": 0.5423380759801354,
+          "recall": 0.5423494405096182,
+          "f1": 0.5423437581853423,
+          "jaccard": 0.37206560959130575,
+          "compared_keep_rate": 0.47723
+        },
+        "matched_central_word_band": {
+          "lo": 154,
+          "hi": 561,
+          "target_doc_retention": 0.47722,
+          "tp": 25650,
+          "fp": 22300,
+          "fn": 22072,
+          "tn": 29978,
+          "precision": 0.5349322210636079,
+          "recall": 0.5374879510498303,
+          "f1": 0.5362070407224684,
+          "jaccard": 0.36631344434606267,
+          "compared_keep_rate": 0.4795
+        },
+        "keep_rate_by_byte_quartile": [
+          {
+            "quartile": "Q1",
+            "byte_range": [
+              137.0,
+              896.0
+            ],
+            "n": 24992,
+            "cr_median": 0.9180697580236914,
+            "keep_rate_065_080": 0.04677496798975672
+          },
+          {
+            "quartile": "Q2",
+            "byte_range": [
+              896.0,
+              1795.0
+            ],
+            "n": 24994,
+            "cr_median": 0.8258681136071171,
+            "keep_rate_065_080": 0.3090341682003681
+          },
+          {
+            "quartile": "Q3",
+            "byte_range": [
+              1795.0,
+              3467.0
+            ],
+            "n": 25011,
+            "cr_median": 0.7624847746650426,
+            "keep_rate_065_080": 0.7719003638399105
+          },
+          {
+            "quartile": "Q4",
+            "byte_range": [
+              3467.0,
+              528828.0
+            ],
+            "n": 25003,
+            "cr_median": 0.7000953608517505,
+            "keep_rate_065_080": 0.7808263008438987
+          }
+        ]
+      }
+    },
+    "fineweb_edu": {
+      "name": "fineweb_edu",
+      "n_docs": 100000,
+      "n_valid": 100000,
+      "n_empty": 0,
+      "stream": {
+        "n_requested": 100000,
+        "n_fallback": 50000,
+        "n_collected": 100000,
+        "n_empty": 0,
+        "n_stream_rows_seen": 100000,
+        "stream_seconds": 8.98164820112288,
+        "seconds_to_10k": 3.3255624547600746,
+        "target_after_adaptive": 100000,
+        "docs_per_sec_stream": 11133.813946030314
+      },
+      "cr_compute_seconds": 1.5172125324606895,
+      "cr_summary": {
+        "n": 100000,
+        "mean": 0.7357135697267956,
+        "std": 0.08346512618832114,
+        "p10": 0.6329470683273674,
+        "p25": 0.6796672464599354,
+        "median": 0.7311230444302623,
+        "p75": 0.7887166201673974,
+        "p90": 0.8470372151040548,
+        "min": 0.4199257488684331,
+        "max": 1.0796812749003983
+      },
+      "byte_len_summary": {
+        "n": 100000,
+        "mean": 4823.95719,
+        "std": 8333.868640012415,
+        "p10": 981.0,
+        "p25": 1620.0,
+        "median": 2945.0,
+        "p75": 5169.0,
+        "p90": 9092.0,
+        "min": 241.0,
+        "max": 485853.0
+      },
+      "word_len_summary": {
+        "n": 100000,
+        "mean": 780.27967,
+        "std": 1349.0499289766112,
+        "p10": 157.0,
+        "p25": 261.0,
+        "median": 479.0,
+        "p75": 839.0,
+        "p90": 1480.0,
+        "min": 39.0,
+        "max": 88917.0
+      },
+      "bands": {
+        "0.65-0.80": {
+          "tau_min": 0.65,
+          "tau_max": 0.8,
+          "n_docs_kept": 64256,
+          "doc_retention": {
+            "point": 0.64256,
+            "ci95_low": 0.63967,
+            "ci95_high": 0.64557,
+            "n_boot": 2000
+          },
+          "bytes_total": 482395719,
+          "bytes_kept": 250956897,
+          "byte_retention": {
+            "point": 0.5202303567706412,
+            "ci95_low": 0.5137662794172725,
+            "ci95_high": 0.5266243018652489,
+            "n_boot": 2000
+          },
+          "words_total": 78027967,
+          "words_kept": 40923696,
+          "word_retention": {
+            "point": 0.5244747181481737,
+            "ci95_low": 0.5179589368805736,
+            "ci95_high": 0.5308717765072468,
+            "n_boot": 2000
+          }
+        },
+        "0.60-0.80": {
+          "tau_min": 0.6,
+          "tau_max": 0.8,
+          "n_docs_kept": 74131,
+          "doc_retention": {
+            "point": 0.74131,
+            "ci95_low": 0.7386995000000001,
+            "ci95_high": 0.7440402500000001,
+            "n_boot": 2000
+          },
+          "bytes_total": 482395719,
+          "bytes_kept": 356440924,
+          "byte_retention": {
+            "point": 0.7388973615663451,
+            "ci95_low": 0.731818004631296,
+            "ci95_high": 0.746038802552495,
+            "n_boot": 2000
+          },
+          "words_total": 78027967,
+          "words_kept": 58011897,
+          "word_retention": {
+            "point": 0.743475695067129,
+            "ci95_low": 0.7363279247763062,
+            "ci95_high": 0.75048771430555,
+            "n_boot": 2000
+          }
+        },
+        "0.70-0.80": {
+          "tau_min": 0.7,
+          "tau_max": 0.8,
+          "n_docs_kept": 44485,
+          "doc_retention": {
+            "point": 0.44485,
+            "ci95_low": 0.44171975,
+            "ci95_high": 0.44785,
+            "n_boot": 2000
+          },
+          "bytes_total": 482395719,
+          "bytes_kept": 135528807,
+          "byte_retention": {
+            "point": 0.2809494397689711,
+            "ci95_low": 0.2769027018705684,
+            "ci95_high": 0.28505613123251117,
+            "n_boot": 2000
+          },
+          "words_total": 78027967,
+          "words_kept": 22138613,
+          "word_retention": {
+            "point": 0.2837266412439017,
+            "ci95_low": 0.27956516137445375,
+            "ci95_high": 0.2878536960886749,
+            "n_boot": 2000
+          }
+        },
+        "0.65-0.85": {
+          "tau_min": 0.65,
+          "tau_max": 0.85,
+          "n_docs_kept": 76123,
+          "doc_retention": {
+            "point": 0.76123,
+            "ci95_low": 0.7586895,
+            "ci95_high": 0.7638805,
+            "n_boot": 2000
+          },
+          "bytes_total": 482395719,
+          "bytes_kept": 267986306,
+          "byte_retention": {
+            "point": 0.555532098326934,
+            "ci95_low": 0.548745664106751,
+            "ci95_high": 0.5622332417947749,
+            "n_boot": 2000
+          },
+          "words_total": 78027967,
+          "words_kept": 43694655,
+          "word_retention": {
+            "point": 0.5599871005225601,
+            "ci95_low": 0.5531512067079812,
+            "ci95_high": 0.5666922707820391,
+            "n_boot": 2000
+          }
+        }
+      },
+      "length_confound": {
+        "bytes_vs_cr": {
+          "pearson_r": -0.4759546913174906,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8315525095330479,
+          "spearman_p": 0.0
+        },
+        "log_bytes_vs_cr": {
+          "pearson_r": -0.8313181238555148,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8315525095330479,
+          "spearman_p": 0.0
+        },
+        "words_vs_cr": {
+          "pearson_r": -0.46969630781987215,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8233443067968413,
+          "spearman_p": 0.0
+        },
+        "log_words_vs_cr": {
+          "pearson_r": -0.8242942083408014,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8233443067968413,
+          "spearman_p": 0.0
+        },
+        "length_inside_band_065_080_bytes": {
+          "n": 64256,
+          "mean": 3905.5791988296814,
+          "std": 2918.6848689549724,
+          "p10": 1547.0,
+          "p25": 2192.0,
+          "median": 3222.0,
+          "p75": 4805.0,
+          "p90": 6899.0,
+          "min": 262.0,
+          "max": 165203.0
+        },
+        "length_outside_band_065_080_bytes": {
+          "n": 35744,
+          "mean": 6474.899899283796,
+          "std": 13219.503601769919,
+          "p10": 679.0,
+          "p25": 990.0,
+          "median": 1656.0,
+          "p75": 7267.25,
+          "p90": 16179.0,
+          "min": 241.0,
+          "max": 485853.0
+        },
+        "length_inside_band_065_080_words": {
+          "n": 64256,
+          "mean": 636.8852091633466,
+          "std": 484.49893698635094,
+          "p10": 247.0,
+          "p25": 354.0,
+          "median": 524.0,
+          "p75": 782.0,
+          "p90": 1129.0,
+          "min": 39.0,
+          "max": 26164.0
+        },
+        "length_outside_band_065_080_words": {
+          "n": 35744,
+          "mean": 1038.055925470009,
+          "std": 2136.883409630444,
+          "p10": 110.0,
+          "p25": 159.0,
+          "median": 270.0,
+          "p75": 1156.25,
+          "p90": 2603.0,
+          "min": 41.0,
+          "max": 88917.0
+        },
+        "matched_central_byte_band": {
+          "lo": 1311,
+          "hi": 6389,
+          "target_doc_retention": 0.64256,
+          "tp": 52561,
+          "fp": 11704,
+          "fn": 11695,
+          "tn": 24040,
+          "precision": 0.8178790943748541,
+          "recall": 0.8179936503984063,
+          "f1": 0.8179363683755962,
+          "jaccard": 0.6919562927856767,
+          "compared_keep_rate": 0.64265
+        },
+        "matched_central_word_band": {
+          "lo": 211,
+          "hi": 1039,
+          "target_doc_retention": 0.64256,
+          "tp": 52286,
+          "fp": 12029,
+          "fn": 11970,
+          "tn": 23715,
+          "precision": 0.8129674259504004,
+          "recall": 0.8137138944223108,
+          "f1": 0.8133404889127409,
+          "jaccard": 0.68540342138035,
+          "compared_keep_rate": 0.64315
+        },
+        "keep_rate_by_byte_quartile": [
+          {
+            "quartile": "Q1",
+            "byte_range": [
+              241.0,
+              1620.0
+            ],
+            "n": 24999,
+            "cr_median": 0.8299930891499654,
+            "keep_rate_065_080": 0.296611864474579
+          },
+          {
+            "quartile": "Q2",
+            "byte_range": [
+              1620.0,
+              2945.0
+            ],
+            "n": 24990,
+            "cr_median": 0.7565678936030285,
+            "keep_rate_065_080": 0.8232092837134853
+          },
+          {
+            "quartile": "Q3",
+            "byte_range": [
+              2945.0,
+              5169.0
+            ],
+            "n": 25006,
+            "cr_median": 0.7124550462264375,
+            "keep_rate_065_080": 0.9035831400463888
+          },
+          {
+            "quartile": "Q4",
+            "byte_range": [
+              5169.0,
+              485853.0
+            ],
+            "n": 25005,
+            "cr_median": 0.6560495938435229,
+            "keep_rate_065_080": 0.5468506298740252
+          }
+        ]
+      }
+    },
+    "dclm": {
+      "name": "dclm",
+      "n_docs": 100000,
+      "n_valid": 100000,
+      "n_empty": 0,
+      "stream": {
+        "n_requested": 100000,
+        "n_fallback": 50000,
+        "n_collected": 100000,
+        "n_empty": 0,
+        "n_stream_rows_seen": 100000,
+        "stream_seconds": 37.62011420726776,
+        "seconds_to_10k": 13.01237277686596,
+        "target_after_adaptive": 100000,
+        "docs_per_sec_stream": 2658.1524832447526
+      },
+      "cr_compute_seconds": 1.7550535760819912,
+      "cr_summary": {
+        "n": 100000,
+        "mean": 0.7684801346745844,
+        "std": 0.09845118547860027,
+        "p10": 0.6525096157416889,
+        "p25": 0.700867176469748,
+        "median": 0.7571636777013941,
+        "p75": 0.8268710550045085,
+        "p90": 0.9056358093696194,
+        "min": 0.11720852265207993,
+        "max": 1.3150684931506849
+      },
+      "byte_len_summary": {
+        "n": 100000,
+        "mean": 5332.06941,
+        "std": 10849.144577485955,
+        "p10": 663.0,
+        "p25": 1319.0,
+        "median": 2831.0,
+        "p75": 5481.0,
+        "p90": 10756.100000000006,
+        "min": 73.0,
+        "max": 475492.0
+      },
+      "word_len_summary": {
+        "n": 100000,
+        "mean": 901.64676,
+        "std": 1850.7724439238593,
+        "p10": 110.0,
+        "p25": 220.0,
+        "median": 475.0,
+        "p75": 924.0,
+        "p90": 1830.0,
+        "min": 2.0,
+        "max": 79450.0
+      },
+      "bands": {
+        "0.65-0.80": {
+          "tau_min": 0.65,
+          "tau_max": 0.8,
+          "n_docs_kept": 57510,
+          "doc_retention": {
+            "point": 0.5751,
+            "ci95_low": 0.57212,
+            "ci95_high": 0.57821025,
+            "n_boot": 2000
+          },
+          "bytes_total": 533206941,
+          "bytes_kept": 290322060,
+          "byte_retention": {
+            "point": 0.5444828971196757,
+            "ci95_low": 0.5371552654916405,
+            "ci95_high": 0.5515303609467728,
+            "n_boot": 2000
+          },
+          "words_total": 90164676,
+          "words_kept": 49490558,
+          "word_retention": {
+            "point": 0.5488907651595177,
+            "ci95_low": 0.5415738392963908,
+            "ci95_high": 0.5560771394968566,
+            "n_boot": 2000
+          }
+        },
+        "0.60-0.80": {
+          "tau_min": 0.6,
+          "tau_max": 0.8,
+          "n_docs_kept": 64471,
+          "doc_retention": {
+            "point": 0.64471,
+            "ci95_low": 0.64182,
+            "ci95_high": 0.64772,
+            "n_boot": 2000
+          },
+          "bytes_total": 533206941,
+          "bytes_kept": 417579458,
+          "byte_retention": {
+            "point": 0.7831470783498297,
+            "ci95_low": 0.7757275590358256,
+            "ci95_high": 0.790427561727072,
+            "n_boot": 2000
+          },
+          "words_total": 90164676,
+          "words_kept": 71178646,
+          "word_retention": {
+            "point": 0.7894293991584909,
+            "ci95_low": 0.7820712862803466,
+            "ci95_high": 0.7966048259693812,
+            "n_boot": 2000
+          }
+        },
+        "0.70-0.80": {
+          "tau_min": 0.7,
+          "tau_max": 0.8,
+          "n_docs_kept": 42317,
+          "doc_retention": {
+            "point": 0.42317,
+            "ci95_low": 0.42005975,
+            "ci95_high": 0.42615,
+            "n_boot": 2000
+          },
+          "bytes_total": 533206941,
+          "bytes_kept": 159020940,
+          "byte_retention": {
+            "point": 0.29823493989362754,
+            "ci95_low": 0.29363347350065516,
+            "ci95_high": 0.30274691596094183,
+            "n_boot": 2000
+          },
+          "words_total": 90164676,
+          "words_kept": 27021599,
+          "word_retention": {
+            "point": 0.2996916331180517,
+            "ci95_low": 0.2950371676001224,
+            "ci95_high": 0.3043206491916478,
+            "n_boot": 2000
+          }
+        },
+        "0.65-0.85": {
+          "tau_min": 0.65,
+          "tau_max": 0.85,
+          "n_docs_kept": 71108,
+          "doc_retention": {
+            "point": 0.71108,
+            "ci95_low": 0.70835,
+            "ci95_high": 0.71392,
+            "n_boot": 2000
+          },
+          "bytes_total": 533206941,
+          "bytes_kept": 313472704,
+          "byte_retention": {
+            "point": 0.5879006440015566,
+            "ci95_low": 0.580200566602311,
+            "ci95_high": 0.5954308045736326,
+            "n_boot": 2000
+          },
+          "words_total": 90164676,
+          "words_kept": 53412774,
+          "word_retention": {
+            "point": 0.5923913484699929,
+            "ci95_low": 0.5847272536839652,
+            "ci95_high": 0.6001340748721289,
+            "n_boot": 2000
+          }
+        }
+      },
+      "length_confound": {
+        "bytes_vs_cr": {
+          "pearson_r": -0.44514741293478577,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8684702802348792,
+          "spearman_p": 0.0
+        },
+        "log_bytes_vs_cr": {
+          "pearson_r": -0.8699217604661003,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8684702802348792,
+          "spearman_p": 0.0
+        },
+        "words_vs_cr": {
+          "pearson_r": -0.436753345723508,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8578905891760203,
+          "spearman_p": 0.0
+        },
+        "log_words_vs_cr": {
+          "pearson_r": -0.8593763913896031,
+          "pearson_p": 0.0,
+          "spearman_rho": -0.8578905891760203,
+          "spearman_p": 0.0
+        },
+        "length_inside_band_065_080_bytes": {
+          "n": 57510,
+          "mean": 5048.201356285864,
+          "std": 5117.40268365532,
+          "p10": 1716.0,
+          "p25": 2520.0,
+          "median": 3881.0,
+          "p75": 5968.0,
+          "p90": 9316.0,
+          "min": 102.0,
+          "max": 343359.0
+        },
+        "length_outside_band_065_080_bytes": {
+          "n": 42490,
+          "mean": 5716.283384325724,
+          "std": 15534.393877169468,
+          "p10": 435.0,
+          "p25": 699.0,
+          "median": 1233.0,
+          "p75": 2723.0,
+          "p90": 15808.299999999996,
+          "min": 73.0,
+          "max": 475492.0
+        },
+        "length_inside_band_065_080_words": {
+          "n": 57510,
+          "mean": 860.5556946617979,
+          "std": 895.5856788739463,
+          "p10": 283.0,
+          "p25": 422.0,
+          "median": 656.0,
+          "p75": 1016.0,
+          "p90": 1606.0,
+          "min": 5.0,
+          "max": 62511.0
+        },
+        "length_outside_band_065_080_words": {
+          "n": 42490,
+          "mean": 957.2633090138856,
+          "std": 2640.205539629355,
+          "p10": 72.0,
+          "p25": 116.0,
+          "median": 209.0,
+          "p75": 456.0,
+          "p90": 2627.0999999999985,
+          "min": 2.0,
+          "max": 79450.0
+        },
+        "matched_central_byte_band": {
+          "lo": 1141,
+          "hi": 6176,
+          "target_doc_retention": 0.5751,
+          "tp": 42540,
+          "fp": 14978,
+          "fn": 14970,
+          "tn": 27512,
+          "precision": 0.7395945617024235,
+          "recall": 0.739697443922796,
+          "f1": 0.7396459992349689,
+          "jaccard": 0.5868557554353824,
+          "compared_keep_rate": 0.57518
+        },
+        "matched_central_word_band": {
+          "lo": 190,
+          "hi": 1045,
+          "target_doc_retention": 0.5751,
+          "tp": 42177,
+          "fp": 15398,
+          "fn": 15333,
+          "tn": 27092,
+          "precision": 0.7325575336517586,
+          "recall": 0.7333854981742306,
+          "f1": 0.7329712820958422,
+          "jaccard": 0.5784961869753662,
+          "compared_keep_rate": 0.57575
+        },
+        "keep_rate_by_byte_quartile": [
+          {
+            "quartile": "Q1",
+            "byte_range": [
+              73.0,
+              1319.0
+            ],
+            "n": 24989,
+            "cr_median": 0.8868258178603006,
+            "keep_rate_065_080": 0.100324142622754
+          },
+          {
+            "quartile": "Q2",
+            "byte_range": [
+              1319.0,
+              2831.0
+            ],
+            "n": 25003,
+            "cr_median": 0.7848623853211009,
+            "keep_rate_065_080": 0.614006319241691
+          },
+          {
+            "quartile": "Q3",
+            "byte_range": [
+              2831.0,
+              5481.0
+            ],
+            "n": 25006,
+            "cr_median": 0.735912831773626,
+            "keep_rate_065_080": 0.9097416620011197
+          },
+          {
+            "quartile": "Q4",
+            "byte_range": [
+              5481.0,
+              475492.0
+            ],
+            "n": 25002,
+            "cr_median": 0.6736239922186757,
+            "keep_rate_065_080": 0.6760259179265659
+          }
+        ]
+      }
+    }
+  },
+  "benchmark": {
+    "model": {
+      "repo": "mlfoundations/fasttext-oh-eli5",
+      "filename": "openhermes_reddit_eli5_vs_rw_v2_bigram_200k_train.bin",
+      "path": "/lfs/skampere2/0/brando9/compel_dmlr/models/openhermes_reddit_eli5_vs_rw_v2_bigram_200k_train.bin",
+      "label": "Official DCLM-Baseline quality classifier (OH-ELI5 vs RefinedWeb / Common Crawl), P(__label__hq); DCLM-Baseline threshold=0.018112 (reported, not used as a keep rule in this speed test).",
+      "load_seconds": 3.932613106444478
+    },
+    "hardware_threads_for_timing": 1,
+    "lz4_frame_default": {
+      "n_docs": 20000,
+      "n_bytes": 62397377,
+      "n_repeats": 3,
+      "times_sec": [
+        0.19297095388174057,
+        0.19015049934387207,
+        0.19090407341718674
+      ],
+      "median_sec": 0.19090407341718674,
+      "p25_sec": 0.1905272863805294,
+      "p75_sec": 0.19193751364946365,
+      "median_docs_per_sec_per_cpu": 104764.65819717516,
+      "iqr_docs_per_sec_per_cpu": [
+        104203.59959988983,
+        104972.251473263
+      ],
+      "median_mb_per_sec_per_cpu": 326.8519936902639,
+      "iqr_mb_per_sec_per_cpu": [
+        325.10156444956874,
+        327.4996574857998
+      ],
+      "threads": 1,
+      "note": "Single-thread wall clock on identical in-memory documents; I/O excluded; /CPU equals raw throughput at 1 thread."
+    },
+    "dclm_fasttext_oh_eli5": {
+      "n_docs": 20000,
+      "n_bytes": 62397377,
+      "n_repeats": 3,
+      "times_sec": [
+        4.528858695179224,
+        4.531859625130892,
+        4.546032659709454
+      ],
+      "median_sec": 4.531859625130892,
+      "p25_sec": 4.530359160155058,
+      "p75_sec": 4.538946142420173,
+      "median_docs_per_sec_per_cpu": 4413.199360609575,
+      "iqr_docs_per_sec_per_cpu": [
+        4406.319908588215,
+        4414.661506266497
+      ],
+      "median_mb_per_sec_per_cpu": 13.76860321400573,
+      "iqr_mb_per_sec_per_cpu": [
+        13.747140225939221,
+        13.77316491669492
+      ],
+      "threads": 1,
+      "note": "Single-thread wall clock on identical in-memory documents; I/O excluded; /CPU equals raw throughput at 1 thread."
+    },
+    "lz4_speedup_vs_fasttext_median": 23.738936231220812,
+    "fasttext_hq_prob_summary_on_timed_docs": {
+      "n": 20000,
+      "mean": 0.03253105040586879,
+      "std": 0.11448397008305239,
+      "p10": 1.6766679254942574e-05,
+      "p25": 0.00011754340084735304,
+      "median": 0.0012602409115061164,
+      "p75": 0.009920947253704071,
+      "p90": 0.05999148488044741,
+      "min": 1.0000003385357559e-05,
+      "max": 1.0000100135803223
+    },
+    "fasttext_frac_ge_dclm_threshold_0_018112": 0.18875,
+    "source_corpus": "fineweb first 20000 streamed documents (identical set for LZ4 and fastText)"
+  },
+  "finished_local": "2026-11-29 21:18:19 ",
+  "finished_utc": "2026-11-30T05:18:19.071447+00:00"
+}
