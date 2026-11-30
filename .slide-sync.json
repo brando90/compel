@@ -1,0 +1,22 @@
+{
+  "decks": {
+    "slides/compel_dmlr26_phd_defense_style_11-29-2026/compel-slides-with-backup-11-29-2026.pptx": {
+      "derivatives": {
+        "slides/compel_dmlr26_phd_defense_style_11-29-2026/compel-slides-with-backup-11-29-2026.pptx.md": {
+          "bytes": 114403,
+          "kind": "md",
+          "sha256": "77b2dadf5a824cd18cf191d8ee71bb8aaa054f647356750e3aa03f0cf887d665"
+        },
+        "slides/compel_dmlr26_phd_defense_style_11-29-2026/compel-slides-with-backup-11-29-2026.pptx.pdf": {
+          "bytes": 3214615,
+          "kind": "pdf",
+          "renderer": "LibreOffice 26.8.3.1 861effc5289d539f15c4c18d1ba8579ffd78728b",
+          "sha256": "7182924a83542b06d32502504a90bf83255598170b7c7ba09ceb943762109beb"
+        }
+      },
+      "source_sha256": "1c1c9d581f24919d505bafebc32321f06a300ab6bf61f1c30784a5e72be318ae"
+    }
+  },
+  "generator": "sync_slide_decks.py",
+  "version": 1
+}
