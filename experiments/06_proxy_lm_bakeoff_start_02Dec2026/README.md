@@ -1,6 +1,6 @@
 # Experiment 06: Token-matched proxy-LM bake-off for Compel (FineWeb), 12-02-2026
 
-**Date:** 12-02-2026 (America/Los_Angeles, PT). **Status:** PRE-REGISTERED, launching (no results yet).
+**Date:** 12-02-2026 (America/Los_Angeles, PT). **Status:** COMPLETE (12-03-2026 06:15 PT). Results and verdict: [`results.md`](results.md). Hypothesis NOT supported: Compel is worse than the length-matched control on FineWeb-EDU val loss (+0.0115 nats, 4/4 seeds, CI excludes 0) and fails the win rule on FineWeb. The pre-registration below is unchanged.
 **Owner:** Compel (Grok Bot). Claim: `brando90/agent-sync` `assistants/experiment-claims.md` (commit `c53f4be`).
 **Why:** Exp 04/05 found the Compel hypothesis ("LZ4-frame CR in [0.65, 0.80] selects quality beyond length") false as formulated on CPU diagnostics, but no multi-seed, token-matched training test existed. This experiment is the decisive test the audit (`/workspace/compel_audit/verdict_2026-12-01.md`) asked for.
 

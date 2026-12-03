@@ -1,0 +1,32 @@
+{
+ "data": "/lfs/mercury2/0/brando9/compel_exp06/data/arm_lenmatch.bin",
+ "val": [
+  "fineweb=/lfs/mercury2/0/brando9/compel_exp06/data/val_fineweb.bin",
+  "fineweb_edu=/lfs/mercury2/0/brando9/compel_exp06/data/val_fineweb_edu.bin"
+ ],
+ "out": "/lfs/mercury2/0/brando9/compel_exp06/runs/lenmatch_s1",
+ "seed": 1,
+ "tokens": 300000000,
+ "ctx": 1024,
+ "micro_bs": 16,
+ "accum": 8,
+ "n_layer": 8,
+ "n_embd": 512,
+ "n_head": 8,
+ "lr": 0.001,
+ "min_lr_frac": 0.1,
+ "warmup_frac": 0.02,
+ "wd": 0.1,
+ "eval_every": 500,
+ "eval_bs": 4,
+ "val_tokens": 5000000,
+ "compile": 1,
+ "bench_steps": 0,
+ "n_params": 51475968,
+ "steps": 2288,
+ "tok_per_step": 131072,
+ "train_tokens": 299892736,
+ "arm_windows": 297561,
+ "windows_used": 292864,
+ "order_sha": "-2408179998157030198"
+}

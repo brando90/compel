@@ -1,0 +1,14 @@
+{
+ "final_val": {
+  "fineweb": 4.196204541209094,
+  "fineweb_noeos": 4.196893814186512,
+  "fineweb_ntargets_noeos": 4991849,
+  "fineweb_edu": 4.170375866364475,
+  "fineweb_edu_noeos": 4.170814081594622,
+  "fineweb_edu_ntargets_noeos": 4994371
+ },
+ "train_tokens": 299892736,
+ "windows_used": 292864,
+ "elapsed_s": 6649.099704027176,
+ "n_params": 51475968
+}
