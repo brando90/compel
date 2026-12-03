@@ -1,0 +1,53 @@
+Reading additional input from stdin...
+OpenAI Codex v0.173.0
+--------
+workdir: /Users/brandomiranda/exp06_compel/qa
+model: gpt-6.2-astra
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a23a8a-f72c-7130-99a8-1aeadf02ab02
+--------
+user
+You are a critical ML-methods reviewer. Answer tersely. For each decision D1-D7 below, reply with exactly one line "Dk: AGREE" or "Dk: CHANGE -> <specific alternative, one sentence>". Then at most 5 lines of the most important risks. Do not run tools.
+
+Context: Hypothesis under test ("Compel"): keeping pretraining docs whose LZ4 frame compression ratio CR=len(lz4.frame.compress(utf8))/len(utf8) lies in [0.65,0.80] selects higher-quality data beyond a length filter. Prior audit: CR correlates -0.87 (Spearman) with log length; on FineWeb Compel keeps 47.7% of docs, 58.5% of bytes; a retention-matched min-length filter is bytes>=1,865. Goal tonight: a decisive, token-matched proxy-LM bake-off, 4 arms x >=3 seeds, finishing in ~6-7h. Only free GPUs on our cluster: 10x RTX A4000 16GB on one host, but host RAM only ~36GB free (another job holds 427GB), so at most ~6 concurrent training processes. All bigger GPUs (A100/H200/B200) are occupied by others.
+
+D1 Host: use the A4000 host now (6 concurrent procs, 12 runs in 2 waves) rather than waiting for B200/A100s.
+D2 Model/budget: GPT-2 architecture (HF GPT2LMHeadModel, GPT-2 tokenizer), 8 layers, d_model 512, 8 heads, ctx 1024, tied embeddings (~51M params total, ~25M non-embedding), bf16, AdamW lr 1e-3 cosine, warmup 2%, global batch 256K tokens, exactly 500M training tokens per run (about 20x Chinchilla for non-emb params), no data repetition.
+D3 Arm construction: one streamed FineWeb sample-10BT pool in fixed stream order; a hash split (md5(id)%200==0) is held out as unfiltered validation and never trained on. Arms fill to the same 500M-token budget in stream order: unfiltered = all non-val docs; compel = CR in [0.65,0.80]; minlen = utf8 bytes >= 1865; random = hash-Bernoulli keep with p=0.477 (doc-retention-matched). Docs concatenated with EOS and cut into 1024-token windows.
+D4 Seeds: 3 seeds per arm; seed controls init and window shuffling; the arm's token set is fixed across seeds. Seed s for all arms uses the same seed value (paired by seed).
+D5 Primary metric: loss (nats/token) on a fixed 5M-token unfiltered FineWeb validation set. Secondary: loss on a FineWeb-EDU held-out set (quality proxy), and lm-eval-harness zero-shot hellaswag(acc_norm), piqa(acc_norm), arc_easy(acc_norm), copa(acc), lambada_openai(acc).
+D6 Stats: per-arm mean +/- sd over seeds; paired-by-seed differences Compel-minus-{unfiltered,minlen,random} with t-based 95% CI (df=2) and also a non-parametric sign summary; "beats beyond seed noise" iff the 95% CI excludes 0 in Compel's favor. Report per-task breakdown. Pre-registered before results.
+D7 Random arm note: with token-matched no-repetition training, random is distributionally identical to unfiltered; keep it anyway as a seed/sample-noise control.
+hook: SessionStart
+hook: SessionStart Completed
+codex
+D1: AGREE
+D2: CHANGE -> Time six concurrent runs at the intended settings, reserve wall time for evaluation, and set the largest common token budget that two waves can finish within seven hours.
+D3: CHANGE -> Hash-shuffle one common candidate pool, replace random thinning with a control sampled to match Compel’s byte-length distribution, and pack all arms to the same exact token count.
+D4: AGREE
+D5: CHANGE -> Keep unfiltered FineWeb loss primary and deduplicate both validation sets against the full candidate training pool, since FineWeb-EDU derives from FineWeb.
+D6: CHANGE -> Preregister Compel minus the length-matched control as the sole primary paired loss contrast, report its 95% t interval as conditional on the sampled corpora, and treat other comparisons as exploratory.
+D7: CHANGE -> Use the fourth arm for the length-matched control because a single random corpus fixed across seeds cannot estimate corpus-sampling variance.
+
+At six-way concurrency, 500M tokens per run across two waves requires 40–46K tokens/s per GPU before evaluation or startup overhead.
+With three seed pairs, even three wins give a two-sided exact sign-test p-value of 0.25, and the t interval is sensitive to one unusual pair.
+Verify length balance after tokenization and packing, including the share of training tokens contributed by each byte-length bin.
+A primary loss win supports better prediction on held-out FineWeb at the tested budget. Broader claims about data quality need separate evidence.
+tokens used
+11,215
+D1: AGREE
+D2: CHANGE -> Time six concurrent runs at the intended settings, reserve wall time for evaluation, and set the largest common token budget that two waves can finish within seven hours.
+D3: CHANGE -> Hash-shuffle one common candidate pool, replace random thinning with a control sampled to match Compel’s byte-length distribution, and pack all arms to the same exact token count.
+D4: AGREE
+D5: CHANGE -> Keep unfiltered FineWeb loss primary and deduplicate both validation sets against the full candidate training pool, since FineWeb-EDU derives from FineWeb.
+D6: CHANGE -> Preregister Compel minus the length-matched control as the sole primary paired loss contrast, report its 95% t interval as conditional on the sampled corpora, and treat other comparisons as exploratory.
+D7: CHANGE -> Use the fourth arm for the length-matched control because a single random corpus fixed across seeds cannot estimate corpus-sampling variance.
+
+At six-way concurrency, 500M tokens per run across two waves requires 40–46K tokens/s per GPU before evaluation or startup overhead.
+With three seed pairs, even three wins give a two-sided exact sign-test p-value of 0.25, and the t interval is sensitive to one unusual pair.
+Verify length balance after tokenization and packing, including the share of training tokens contributed by each byte-length bin.
+A primary loss win supports better prediction on held-out FineWeb at the tested budget. Broader claims about data quality need separate evidence.

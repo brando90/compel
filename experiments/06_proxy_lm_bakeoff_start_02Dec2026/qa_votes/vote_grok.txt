@@ -1,0 +1,14 @@
+D1: AGREE
+D2: CHANGE -> Keep the 8-layer, d_model 512, tied-embedding, bf16, 500M-token, no-repetition run, label it as one Chinchilla multiple (20 tokens per non-embedding parameter), and pin AdamW weight decay 0.1, grad clip 1.0, cosine floor 1e-5, and dropout 0.
+D3: CHANGE -> Draw every arm's 500M tokens from one shuffled pass of the full post-holdout pool, and replace bytes>=1865 with a band matched to the Compel length histogram so the two-sided CR window is compared at the same length mix.
+D4: AGREE
+D5: CHANGE -> Pre-register id-deduped FineWeb-EDU held-out loss as co-primary with the fixed 5M-token unfiltered loss, score both with EOS targets removed, and treat lm-eval as exploratory at 51M parameters and 500M tokens.
+D6: CHANGE -> Call a win only for the pre-registered Compel−length-match gaps on both co-primary losses when all 3 paired seeds share a sign and the mean gap is at least 0.01 nats; publish the df=2 intervals and per-task numbers as descriptive.
+D7: CHANGE -> Keep random only as a same-distribution pipeline check on that shared shuffle, with a keep-hash salted apart from the val split; agreement with unfiltered is a bug check.
+Risk: Six loaders on ~36GB free RAM can OOM or swap and break the two-wave, 6–7h schedule.
+Risk: Spearman −0.87 means a win over a one-sided length cut can still be the two-sided length band.
+Risk: A df=2 t interval (t_crit≈4.30) is unstable if the three seeds cluster, and it is weak against a true ~0.01-nat gap.
+Risk: Packed NLL gives shorter-doc arms more easy EOS targets, which confounds a length-correlated filter.
+Risk: FineWeb-EDU ids that also sit in sample-10BT leak into the quality eval unless those ids are removed from training.
+
+**TLDR-end:** [compel: proxy bake-off] Use the A4000s and paired seeds, relabel 500M tokens as 1× Chinchilla, shuffle the pool, and match Compel's length histogram or the CR hypothesis stays confounded with length.

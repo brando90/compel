@@ -1,0 +1,11 @@
+{"model": {"arch": "GPT2LMHeadModel", "n_layer": 8, "n_embd": 512, "n_head": 8, "n_positions": 1024, "vocab_size": 50257, "tie_word_embeddings": true, "dropout": 0.0, "attn": "sdpa"},
+ "train": {"tokens_requested": 300000000, "steps": 2288, "train_tokens": 299892736, "micro_bs": 16, "accum": 8, "ctx": 1024, "global_batch_tokens": 131072,
+           "optimizer": "AdamW(0.9,0.95) eps1e-8 fused", "lr": 0.001, "warmup_frac": 0.02, "schedule": "cosine to 0.1*lr", "weight_decay": 0.1, "grad_clip": 1.0, "precision": "bf16 autocast", "torch_compile": true},
+ "data": {"pool": ["HuggingFaceFW/fineweb sample/10BT/000_00000.parquet", "HuggingFaceFW/fineweb sample/10BT/001_00000.parquet"], "tokenizer": "gpt2 + EOS per doc",
+          "val_split": "md5(id)%200==0, first 6M tokens", "edu_val": "HuggingFaceFW/fineweb-edu sample/10BT/000_00000.parquet minus FineWeb-pool ids, first 6M tokens",
+          "order": "md5('order:'+id)", "arm_tokens_written": 305000000,
+          "arms": {"unfiltered": "all", "compel": "0.65<=CR<=0.80, CR=len(lz4.frame.compress(utf8))/len(utf8)", "minlen": "utf8 bytes>=1865",
+                   "lenmatch": "md5('len:'+id)/2^64 < compel_rate(bin)/max compel_rate, 40 quantile log-byte bins", "random": "md5('rand:'+id)/2^64 < 0.477"}},
+ "seeds": {"unfiltered": [0,1,2,3], "compel": [0,1,2,3], "minlen": [0,1,2,3], "lenmatch": [0,1,2,3], "random": [0,1]},
+ "eval": {"val_tokens": 5000000, "primary": ["fineweb_noeos", "fineweb_edu_noeos"], "lm_eval": "0.4.5 zero-shot hellaswag,piqa,arc_easy,copa,lambada_openai batch 64 seed 1234 fp32"},
+ "env": {"torch": "2.5.1+cu124", "transformers": "4.44.2", "datasets": "2.21.0", "lm_eval": "0.4.5", "python": "3.11"}}
