@@ -3,7 +3,7 @@ recompute arm membership + CR from raw parquet independently of prep_data.py; ch
 import glob, hashlib, json, os, sys
 import numpy as np, pyarrow.parquet as pq, lz4.frame
 root = sys.argv[1]; D = os.path.join(root, "data")
-M = np.load(os.path.join(D, "pool_meta.npz"))
+M = dict(np.load(os.path.join(D, "pool_meta.npz")))
 fw = sorted(glob.glob(os.path.join(root, "hf", "datasets--HuggingFaceFW--fineweb", "snapshots", "*", "sample", "10BT", "*.parquet")))
 edu = sorted(glob.glob(os.path.join(root, "hf", "datasets--HuggingFaceFW--fineweb-edu", "snapshots", "*", "sample", "10BT", "000_00000.parquet")))
 def md5(s): return hashlib.md5(s.encode()).hexdigest()

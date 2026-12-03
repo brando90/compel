@@ -70,3 +70,9 @@ Votes are in [`qa_votes/`](qa_votes/) (prompt: [`qa_votes/design_prompt.md`](qa_
 | mercury2 GPU 9 | minlen:3, lenmatch:3, random:1 |
 
 Data (built once on mercury1, copied to mercury2, md5-verified identical): arm bins 305.0M tokens each; md5 `arm_compel` 23a5012f…, `arm_lenmatch` 38da22a4…, `arm_minlen` 6f4377e4…, `arm_unfiltered` ae864f99…, `arm_random` a34e96f4…, `val_fineweb` 080b8548…, `val_fineweb_edu` b6809c76…. Data stats: [`data_stats.json`](data_stats.json).
+
+## Run history
+
+- **v1 (aborted, 22:31–22:48 PT):** every cell hit CUDA OOM at the first in-training eval (step 250): eval used 32-window batches, i.e. 6.1 GiB of fp32 logits on top of the training state. No cell got past step 250 and no result was produced or looked at. Logs kept in `logs/aborted_v1/`, partial dirs in `runs_aborted_v1/`.
+- **Fix (no change to the pre-registered design):** eval batch 4 windows with the uncompiled model and `empty_cache`; in-training eval every 500 steps (final eval unchanged). Verified on real data before relaunch.
+- **v2 (launched 22:51:46 PT):** same cell assignment. Queue PIDs mercury1 3203227 (GPU 0), 3203228 (GPU 9); mercury2 976366–976369 (GPU 6–9).

@@ -20,7 +20,8 @@ p.add_argument("--lr", type=float, default=1e-3)
 p.add_argument("--min_lr_frac", type=float, default=0.1)
 p.add_argument("--warmup_frac", type=float, default=0.02)
 p.add_argument("--wd", type=float, default=0.1)
-p.add_argument("--eval_every", type=int, default=250)
+p.add_argument("--eval_every", type=int, default=500)
+p.add_argument("--eval_bs", type=int, default=4)
 p.add_argument("--val_tokens", type=int, default=5_000_000)
 p.add_argument("--compile", type=int, default=1)
 p.add_argument("--bench_steps", type=int, default=0)
@@ -69,20 +70,21 @@ for spec in a.val:
 @torch.no_grad()
 def evaluate():
     """Returns per val set: loss over all targets, and loss with EOS (50256) targets excluded (primary)."""
-    model.eval(); res = {}
+    model.eval(); torch.cuda.empty_cache(); res = {}
     for name, (v, nw) in vals.items():
         tot, cnt, tot_ne, cnt_ne = 0.0, 0, 0.0, 0
-        for i in range(0, nw, 32):
-            ids = range(i, min(nw, i + 32))
+        for i in range(0, nw, a.eval_bs):
+            ids = range(i, min(nw, i + a.eval_bs))
             x = torch.from_numpy(np.stack([v[j * W:(j + 1) * W] for j in ids]).astype(np.int64)).to(dev)
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                logits = fwd(input_ids=x[:, :-1]).logits
+                logits = model(input_ids=x[:, :-1]).logits
             y = x[:, 1:].reshape(-1)
             l = F.cross_entropy(logits.float().view(-1, logits.size(-1)), y, reduction="none")
             m = y != 50256
             tot += l.sum().item(); cnt += l.numel(); tot_ne += l[m].sum().item(); cnt_ne += int(m.sum().item())
+            del logits, l
         res[name] = tot / cnt; res[name + "_noeos"] = tot_ne / cnt_ne; res[name + "_ntargets_noeos"] = cnt_ne
-    model.train(); return res
+    torch.cuda.empty_cache(); model.train(); return res
 log = open(os.path.join(a.out, "train_log.jsonl"), "a")
 meta = dict(vars(a), n_params=n_params, steps=steps, tok_per_step=tok_per_step, train_tokens=steps * tok_per_step,
             arm_windows=int(n_win), windows_used=int(need_win), order_sha=str(hash(order[:1000].tobytes())))
@@ -100,8 +102,9 @@ for s in range(steps if not a.bench_steps else a.bench_steps):
     if s % 10 == 0 or s == steps - 1:
         el = time.time() - t0
         rec = {"step": s, "loss": tl, "lr": lr_at(s), "tok": (s + 1) * tok_per_step, "elapsed": el, "tok_s": (s + 1) * tok_per_step / el}
-        if (s % a.eval_every == 0 and s > 0) or s == steps - 1: rec["val"] = evaluate()
+        if s % a.eval_every == 0 and s > 0 and not a.bench_steps: rec["val"] = evaluate()
         log.write(json.dumps(rec) + "\n"); log.flush(); print(json.dumps(rec), flush=True)
+if a.bench_steps and a.eval_every < 0: print("BENCH_EVAL", json.dumps(evaluate()), flush=True)
 assert a.bench_steps or ptr == need_win
 if not a.bench_steps:
     final = evaluate()

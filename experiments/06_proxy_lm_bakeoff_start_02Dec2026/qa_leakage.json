@@ -1,0 +1,53 @@
+{
+ "cr_recompute_mismatches_of_20000": 0,
+ "val_fineweb_docs_used": 8800,
+ "arms": {
+  "unfiltered": {
+   "bin_tokens": 305000033,
+   "stats_tokens_written": 305000033,
+   "recount_tokens": 305000033,
+   "fw_val_text_overlap": 1,
+   "fw_val_url_overlap": 3,
+   "edu_val_text_overlap": 0,
+   "edu_val_url_overlap": 0
+  },
+  "compel": {
+   "bin_tokens": 305000885,
+   "stats_tokens_written": 305000885,
+   "recount_tokens": 305000885,
+   "fw_val_text_overlap": 1,
+   "fw_val_url_overlap": 2,
+   "edu_val_text_overlap": 0,
+   "edu_val_url_overlap": 0
+  },
+  "minlen": {
+   "bin_tokens": 305000162,
+   "stats_tokens_written": 305000162,
+   "recount_tokens": 305000162,
+   "fw_val_text_overlap": 1,
+   "fw_val_url_overlap": 1,
+   "edu_val_text_overlap": 0,
+   "edu_val_url_overlap": 0
+  },
+  "lenmatch": {
+   "bin_tokens": 305000342,
+   "stats_tokens_written": 305000342,
+   "recount_tokens": 305000342,
+   "fw_val_text_overlap": 1,
+   "fw_val_url_overlap": 1,
+   "edu_val_text_overlap": 0,
+   "edu_val_url_overlap": 0
+  },
+  "random": {
+   "bin_tokens": 305000317,
+   "stats_tokens_written": 305000317,
+   "recount_tokens": 305000317,
+   "fw_val_text_overlap": 0,
+   "fw_val_url_overlap": 1,
+   "edu_val_text_overlap": 0,
+   "edu_val_url_overlap": 0
+  }
+ },
+ "val_fineweb_unique_texts": 8800,
+ "val_edu_unique_texts": 5668
+}
