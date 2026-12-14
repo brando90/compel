@@ -37,3 +37,5 @@
   - mercury2 workers stagger their start by 120 s x GPU index, to limit RAM use.
   - Preflight now hard-gates the wiki and C4 eval sets at >= 4M tokens.
   - The Gemini vote was still pending when this was committed.
+
+- **19:45 (pre-launch check):** The cluster `/dfs/scratch1/brando9/compel_exp07/src` copies of run_queue07.sh, worker07.sh and preflight07.py already match `a7b0e3b` by md5 (9d54816c..., d250dced..., 144ec819...), so the Cursor fixes are live. Arms for both corpora are built (PREP DONE, cross-partition overlap 0), and val_docs.json was rebuilt and verified. prep_evals.py (13-gram decontamination) has been running since about 19:08 PT. preflight.json and READY do not exist yet, and no training has started. The Gemini takeover vote is ACCEPT-WITH-FIXES; its cache-pinning and hf-deletion suggestions are not applied yet.
