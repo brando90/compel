@@ -1,7 +1,8 @@
 #!/bin/bash
 # Usage: run_queue07.sh <GPU> <cell> [...]; cell = <corpus>:<tag>:<arm>   tag p0..p5 (51M x 300M) or s0..s2 (124M x 1.0B, fineweb)
 # Env: VENV (venv dir), O (/dfs/scratch1/brando9/compel_exp07). Idempotent: skips cells with final.json / lmeval done.
-set -u; echo 1000 > /proc/self/oom_score_adj 2>/dev/null  # if RAM runs out, kill these jobs first, never co-tenants
+set -u; unset PYTHONPATH; export PYTHONNOUSERSITE=1  # .bashrc PYTHONPATH pulls py3.12 libs from flaky full /dfs/scratch0 -> imports hang in D state (13 Dec)
+echo 1000 > /proc/self/oom_score_adj 2>/dev/null  # if RAM runs out, kill these jobs first, never co-tenants
 G=$1; shift; export CUDA_VISIBLE_DEVICES=$G HF_DATASETS_TRUST_REMOTE_CODE=1 TOKENIZERS_PARALLELISM=false
 SRC=$O/src; EV=$O/data/evals
 VALS="wiki=$EV/val_wiki.bin c4=$EV/val_c4.bin fineweb_edu=$EV/val_fineweb_edu.bin"
