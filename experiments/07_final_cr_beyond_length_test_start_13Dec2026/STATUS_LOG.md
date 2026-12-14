@@ -45,3 +45,11 @@
   - mercury2 GPUs 1-7 are staggered by 120 s x GPU index.
   - Reported lowcr-compel doc overlap: FineWeb about 0.23, DCLM about 0.225. Both are slightly above the 20% threshold, so this is recorded as a limitation of the lowcr control.
   - Eval drop rates from 13-gram decontamination: wiki 2.0%, C4 5.8%, FineWeb-EDU 8.7%.
+
+- **20:06-20:18 health check:** all 10 GPUs are training and healthy.
+  - mercury2 GPUs 0-7 started between 19:47 and 20:01 PT, as staggered. mercury1 GPUs 0 and 9 have been running since 19:47.
+  - At 20:18 every train log had been updated within the last minute, and loss was falling in all 10: the 124M runs were at 5.25-5.67 (steps 300-400), the 51M runs at 5.15-5.34 (steps 360-500).
+  - All mercury2 train processes were in state R. There is no `failed_cells.log`, and nothing is stuck compiling. 10 cells are claimed.
+  - **Caches:** none of the cache env vars (HF_HOME, XDG_CACHE_HOME, TORCHINDUCTOR_CACHE_DIR, TRITON_CACHE_DIR) are set, and HOME=/lfs/<host>/0/brando9 for the training processes. HF resolves to /lfs ~/.cache/huggingface. Triton resolves to /lfs ~/.triton/cache, confirmed from mapped files. Inductor resolves to /tmp/user/22003/torchinductor_brando9, which is local disk on mercury2, not AFS or /dfs/scratch0. No pinning was needed and nothing was changed or restarted.
+  - /dfs/scratch1 has 108 GB free.
+  - ETA is unchanged: about 10 AM PT, Dec 14.
