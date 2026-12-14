@@ -1,0 +1,63 @@
+**Recomputation.** All numbers match, with no mismatches.
+
+- **FineWeb:** Δ = +0.0102 [+0.0007, +0.0196], 0 of 6 partitions negative.
+- **DCLM:** Δ = +0.0057 [−0.0028, +0.0142], 2 of 6 negative.
+- **124M scale check:** Δ = +0.0072 [−0.0101, +0.0246], 1 of 3 negative.
+- **Pooled Welch:** +0.0079 [+0.0024, +0.0134], df 9.89. It matches analysis07.md.
+- **Compel vs lowcr:** −0.0546 (FW) and −0.0715 (DCLM). Lowcr vs lenmatch: +0.0647 and +0.0773.
+- **In-domain val_all upper bounds:** +0.0086 (FW) and +0.0090 (DCLM).
+
+**(2) Does the code implement the frozen rule?** Yes.
+- REFUTED requires both corpora to have CI lower bound > −0.01. If the 124M mean is > −0.01, the verdict is plain REFUTED. Otherwise it is "REFUTED at 51M/300M scale".
+- CONFIRMED and INCONCLUSIVE follow the README.
+- Minor issues:
+  - The conditions are not short-circuited; REFUTED is evaluated only after CONFIRMED fails, which is fine.
+  - The confirm clause on compel vs lowcr is tested per corpus, while the README says "the CI". That is harmless here.
+  - `pooled()` has a dead `[:1]` slice.
+  - Nothing exercises the INCONCLUSIVE branch.
+
+**Is "REFUTED" the right word?** The rule is a one-sided equivalence-style test: a benefit of ≥ 0.01 nats is ruled out. The word "refuted" is licensed only in that sense.
+- **Safe wording:** "No benefit ≥ 0.01 nats at 51M/300M on FineWeb and DCLM. The point estimates are worse for compel, by +0.010 on FineWeb and +0.006 on DCLM."
+- **"Mild harm" is not safe.** Only FineWeb excludes 0, and by a hair (lower bound +0.0007). That is uncorrected for the two corpora and the many secondaries, and it was not pre-registered as a harm test. The pooled CI excludes 0, but pooling is a descriptive line.
+- **124M is underpowered.** With n=3 (t = 4.30) its CI spans ±0.017. It cannot support "agrees"; it is only compatible with the sign.
+
+**(3) Matching, leakage and pairing.**
+- **Tokens and windows are identical across arms:**
+  - 299,892,736 train tokens.
+  - 292,864 windows used.
+  - Identical eval target counts.
+- **Cross-partition overlap is 0** for all three arms in both corpora.
+- **Pairing:** compel and lenmatch share partition and seed within a pair. The seed is perfectly confounded with partition, which is fine for paired Δ. Seeds and partitions are reused across FineWeb and DCLM, so cross-corpus pooling treats them as independent without a pairing.
+- **Order and shuffling:** `order_sha` differs per arm (expected). Both arms use md5 order within bins, so there is no selection bias there.
+- **Not exactly matched:**
+  - tokens per byte (0.2235 vs 0.2229);
+  - token-weighted mean CR (0.720 vs 0.713 FW, 0.708 vs 0.696 DCLM).
+- **Dilution:** lenmatch is already 74% (FW) / 72% (DCLM) in-band, and compel and lenmatch share about 22–25% of docs. The contrast is therefore only about 26–28% of tokens, which weakens what H can show. Say this explicitly.
+- **Scale arms:** they reuse the partition docs, with 37% compel/lenmatch overlap. I verified this only from `data_stats.json`, not from the raw data.
+- **Evals:** I checked only the target counts, which are identical across all 42 runs. I did not audit the decontamination.
+
+**(4) Overclaim risks.**
+- One tokenizer (GPT-2 BPE) and one architecture family.
+- 51M and 124M only, a single epoch at 300M and 1B tokens, and one final-step eval with no learning-curve evidence.
+- One CR compressor and one band, and no highcr or unfiltered arm.
+- Lowcr is partly a different contrast: it has more repetitive text and a different tokens-per-byte ratio.
+- The 124M check has n=3.
+
+**(5) Safe claims, and what is missing.**
+- **Safe:** "At 51M/300M, selecting LZ4 CR ∈ [0.65, 0.80] at matched token-weighted length gives no benefit ≥ 0.01 nats, and is nominally worse, on out-of-domain loss. Compel is far better than lowcr, so the band excludes the repetitive tail. It gives no in-domain advantage."
+- **Missing:**
+  - An unfiltered arm, or a highcr arm.
+  - Larger scale and more seeds at 124M.
+  - Multiplicity handling.
+  - Downstream evals reported with CIs (lm-eval is exploratory).
+  - An independent preflight audit.
+  - Doc-level CR vs loss analysis.
+
+VOTE: ACCEPT-WITH-FIXES. Fixes:
+1. Write "no benefit ≥ 0.01 at 51M/300M", not "REFUTED" or "harmful".
+2. Report the 124M result as underpowered.
+3. Report the lenmatch dilution (74% in-band) and the tokens-per-byte and CR mismatches.
+4. State that the lowcr overlap and the cross-corpus pooling are non-independent.
+5. Add the INCONCLUSIVE test and remove the dead slice in `analyze07.py`.
+
+**TLDR-end:** [compel: Exp 07 review] Numbers reproduce; rule implemented correctly; reword the verdict to "no benefit ≥ 0.01 nats at this scale"; ACCEPT-WITH-FIXES. Next: apply the wording fixes [p 9/10].

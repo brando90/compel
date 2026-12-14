@@ -53,3 +53,8 @@
   - **Caches:** none of the cache env vars (HF_HOME, XDG_CACHE_HOME, TORCHINDUCTOR_CACHE_DIR, TRITON_CACHE_DIR) are set, and HOME=/lfs/<host>/0/brando9 for the training processes. HF resolves to /lfs ~/.cache/huggingface. Triton resolves to /lfs ~/.triton/cache, confirmed from mapped files. Inductor resolves to /tmp/user/22003/torchinductor_brando9, which is local disk on mercury2, not AFS or /dfs/scratch0. No pinning was needed and nothing was changed or restarted.
   - /dfs/scratch1 has 108 GB free.
   - ETA is unchanged: about 10 AM PT, Dec 14.
+
+## 12-14 11:20 PT: COMPLETE
+- All 42 runs finished. Verdict under the frozen rule: **REFUTED** (FineWeb +0.0102 [+0.0007, +0.0196], DCLM +0.0057 [-0.0028, +0.0142], 124M +0.0072 [-0.0101, +0.0246]). See `results.md` and the top-level `PUBLISHABILITY.md`.
+- QA: Vals Claude (clauded-vals) and agy Gemini 4 Carbon high, both ACCEPT-WITH-FIXES (fixes applied in results.md). Cursor was skipped because the Cursor/Grok pool is about 11% left. Picker output: vals-claude, fallback personal-google-agy.
+- 53 FAILED lines in logs/failed_cells.log (retry storms on mercury2 GPUs 4/5/7 at about 03:11 and 03:33 PT); all cells were retried automatically and finished.

@@ -17,3 +17,5 @@
 
 - `01_dmlr_submission/` and `02_openreview_records/` predate `_start_<DDMonYYYY>` suffixing (created `2026-07-21` / `2026-07-22`, commits `d29bd67` and `ea6d334`); preserved in place to keep all existing cross-repo links intact.
 - `03_dmlr_232_rebuttal_experiments_start_29Nov2026/`, `04_critical_hypothesis_falsification_start_29Nov2026/`, and `05_dmlr_rebuttal_snap_diagnostics_start_29Nov2026/` started `2026-11-29` (`America/Los_Angeles`).
+
+- **Exp 07 (13-14 Dec 2026):** COMPLETE, REFUTED under the frozen rule; see [07_final_cr_beyond_length_test_start_13Dec2026/results.md](07_final_cr_beyond_length_test_start_13Dec2026/results.md) and [/PUBLISHABILITY.md](../PUBLISHABILITY.md).
