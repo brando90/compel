@@ -39,3 +39,9 @@
   - The Gemini vote was still pending when this was committed.
 
 - **19:45 (pre-launch check):** The cluster `/dfs/scratch1/brando9/compel_exp07/src` copies of run_queue07.sh, worker07.sh and preflight07.py already match `a7b0e3b` by md5 (9d54816c..., d250dced..., 144ec819...), so the Cursor fixes are live. Arms for both corpora are built (PREP DONE, cross-partition overlap 0), and val_docs.json was rebuilt and verified. prep_evals.py (13-gram decontamination) has been running since about 19:08 PT. preflight.json and READY do not exist yet, and no training has started. The Gemini takeover vote is ACCEPT-WITH-FIXES; its cache-pinning and hf-deletion suggestions are not applied yet.
+
+- **19:47:** PREFLIGHT PASS (all hard gates, including wiki/C4 >= 4M tokens: both 5.00M). READY was created at 19:47:17 PT.
+  - Training started at 19:47 PT on mercury1 GPUs 0 and 9 (fineweb:s0:compel and :lenmatch) and mercury2 GPU 0 (fineweb:s1:compel). Loss fell from 10.94 to about 9.6 by step 10.
+  - mercury2 GPUs 1-7 are staggered by 120 s x GPU index.
+  - Reported lowcr-compel doc overlap: FineWeb about 0.23, DCLM about 0.225. Both are slightly above the 20% threshold, so this is recorded as a limitation of the lowcr control.
+  - Eval drop rates from 13-gram decontamination: wiki 2.0%, C4 5.8%, FineWeb-EDU 8.7%.
