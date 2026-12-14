@@ -30,7 +30,7 @@ H: an LZ4-frame compression-ratio band [0.65, 0.80] selects better pretraining d
 ## What is left (exact checklist)
 
 1. ★ **Rewrite the DMLR paper into the limits paper.** New title, abstract and claims as above. Remove or reword every "selects better data beyond length" sentence.
-2. ★ **Fix the wrong DCLM and 8B averages** printed in the DMLR paper's tables (identified in the earlier audit; the corrected numbers are in `experiments/04_*`/`05_*`).
+2. ★ **Fix the wrong DCLM and 8B averages** printed in the DMLR paper's tables (identified in the earlier audit, verdict_2026-12-01.md; recompute them from the released per-task results).
 3. ★ **Fix or remove the unsupported "40k docs/s" speed figure.** The 23.7x speed claim vs fastText holds (Exp 05).
 4. ★ **Fix Section 4:** the "proof" is not a proof; the high Twitter CR comes from LZ4 frame overhead on short text.
 5. ★ **Figures:** forest plot of the paired Δs (Exp 06 and 07), CR-vs-length scatter, band retention by length bin, token-weighted length-histogram match, per-corpus per-partition Δ strip plot.
