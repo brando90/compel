@@ -66,8 +66,12 @@ t0 = time.time()
 if a.build_only:
     Z = np.load(os.path.join(D, "pool_meta.npz")); M = {k: Z[k] for k in ["nbytes", "cr", "ntok", "off", "is_val", "part"]}; ordk, lenk = Z["ordk"], Z["lenk"]
     IDS = np.load(os.path.join(D, "ids.npy")); pool = np.memmap(os.path.join(D, "pool.bin"), dtype=np.uint16, mode="r")
-    old = json.load(open(os.path.join(D, "prep_meta.json")))
-    used = old["files"]; off = old["pool_train_tokens"]; vt = old["val_tokens"]
+    pm = os.path.join(D, "prep_meta.json")
+    if os.path.exists(pm): old = json.load(open(pm)); used = old["files"]; off = old["pool_train_tokens"]; vt = old["val_tokens"]
+    else:  # reconstruct (prep killed before prep_meta.json): pool tokens = file size, val tokens = val file sizes
+        used = ["see prep log"]; off = os.path.getsize(os.path.join(D, "pool.bin")) // 2; vt = {k: os.path.getsize(os.path.join(O, f"val_{k}.bin")) // 2 for k in ["all", "short", "long"]}
+        assert off == int(M["ntok"][~M["is_val"]].sum()), "pool.bin size != meta train tokens"
+        json.dump({"files": used, "pool_train_tokens": int(off), "val_tokens": vt, "reconstructed": True}, open(pm, "w"))
 else:
     M = {k: [] for k in ["nbytes", "cr", "ntok", "off", "is_val", "part"]}; IDS, URLS, TH = [], [], []
     pool_f = open(os.path.join(D, "pool.bin"), "wb"); vf = {k: open(os.path.join(O, f"val_{k}.bin"), "wb") for k in ["all", "short", "long"]}
@@ -93,7 +97,7 @@ else:
     ordk = np.array([h(i, "order:") for i in IDS], dtype=np.uint64); lenk = np.array([h(i, "len:") for i in IDS], dtype=np.uint64)
     pool = np.memmap(os.path.join(D, "pool.bin"), dtype=np.uint16, mode="r")
     np.savez_compressed(os.path.join(D, "pool_meta.npz"), **M, ordk=ordk, lenk=lenk)
-    np.save(os.path.join(D, "ids.npy"), IDS); np.save(os.path.join(D, "texthash.npy"), TH); np.save(os.path.join(D, "urls.npy"), np.array(URLS))
+    np.save(os.path.join(D, "ids.npy"), IDS); np.save(os.path.join(D, "texthash.npy"), TH); np.save(os.path.join(D, "urlhash.npy"), np.array([h(u, "url:") for u in URLS], dtype=np.uint64)); del URLS  # NOT np.array(URLS): fixed-width <U array of 15M urls blew RAM (Exp07 incident 13 Dec)
     json.dump({k: [int(x) for x in v] for k, v in valdocs.items()}, open(os.path.join(D, "val_docs.json"), "w"))
     json.dump({"files": used, "pool_train_tokens": int(off), "val_tokens": vt}, open(os.path.join(D, "prep_meta.json"), "w"))
 stats = {"corpus": a.corpus, "files": used, "docs": int(len(IDS)), "pool_train_tokens": int(off), "val_tokens": vt, "sets": {}}

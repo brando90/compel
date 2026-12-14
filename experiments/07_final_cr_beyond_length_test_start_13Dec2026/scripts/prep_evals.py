@@ -26,7 +26,8 @@ def take(pairs, budget):  # pairs: (key, text) -> md5-ordered docs until budget 
     return out
 pool_ids = set(); pool_urls = set()
 for c in ["fineweb", "dclm"]:
-    pool_ids |= set(np.load(os.path.join(a.root, "data", c, "ids.npy")).tolist()); pool_urls |= set(np.load(os.path.join(a.root, "data", c, "urls.npy")).tolist())
+    pool_ids |= set(np.load(os.path.join(a.root, "data", c, "ids.npy")).tolist())
+    if os.path.exists(os.path.join(a.root, "data", c, "urlhash.npy")): pool_urls |= set(np.load(os.path.join(a.root, "data", c, "urlhash.npy")).tolist())
 cand = {}
 f = hf_hub_download("wikimedia/wikipedia", "20231101.en/train-00000-of-00041.parquet", repo_type="dataset", cache_dir=HF)
 t = pq.read_table(f, columns=["id", "text"]).to_pydict(); cand["wiki"] = take([(h(i, "wiki:"), x) for i, x in zip(t["id"], t["text"]) if x.strip()], a.cand_tokens)
@@ -35,7 +36,7 @@ rows = [json.loads(l) for l in gzip.open(f, "rt")]; cand["c4"] = take([(h(r["url
 f = hf_hub_download("HuggingFaceFW/fineweb-edu", "sample/10BT/000_00000.parquet", repo_type="dataset", cache_dir=HF)
 t = pq.read_table(f, columns=["id", "text", "url"]).to_pydict(); n_excl = 0; pr = []
 for i, x, u in zip(t["id"], t["text"], t["url"]):
-    if i in pool_ids or u in pool_urls: n_excl += 1; continue
+    if i in pool_ids or h(u, "url:") in pool_urls: n_excl += 1; continue
     if h(i, "edu:") % 20 == 0: pr.append((h(i, "edu:"), x))
 cand["fineweb_edu"] = take(pr, a.cand_tokens); del t, rows, pool_ids, pool_urls
 for c in ["fineweb", "dclm"]:
