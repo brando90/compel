@@ -1,0 +1,9 @@
+The primary contrast is unchanged. `--build_only` runs the original `build()` on `pool_meta.npz` saved before the crash (compression ratio, bytes, partition, order keys). Compel and lenmatch share length bins, token quotas, and seeds. `urls.npy` never enters selection. DCLM lowcr has about 45% of its tokens in-band, so that control is nearly a second compel arm and the "not worse than lowcr" clause will tend to pass. The frozen rule already treats overlap above 20% as a reported limitation. Δ = loss(compel) − loss(lenmatch) is untouched.
+
+The val replay matches the writer. A doc joins `all` and `short` or `long` from `is_val`, `nbytes`, and `ntok`, in index order, with the same 6M-token and 1,865-byte cuts. Those columns were filled in the loop that wrote `val_*.bin`. The assert checks total tokens per file; `prep_evals.py` then splits on that same cumulative `ntok`. Val text is outside `pool.bin`, so this checksum is the real check.
+
+EDU url exclusion did not run (`urlhash.npy` was never written). FineWeb ids still drop FineWeb-pool documents, and verbatim copies in either pool still fail the 13-gram rule at 20%. EDU is secondary and outside the decision rule. Leave the pools alone. Label that EDU number with the missing url filter.
+
+Fix two things before `$O/READY`. `run_queue07.sh` echoes a failed train exit code and still returns 0; `worker07.sh` keeps the claim, so the cell is never retried. Mercury2 has about 23 GB free and eight compiles start together. An OOM drops a paired replicate and breaks the pre-registered n=6 interval. Propagate the failure, delete the claim, and stagger those GPUs. Preflight also treats 100K eval tokens as enough. Abort unless wiki and C4 each stay near the 5M-token target.
+
+VOTE: ACCEPT-WITH-FIXES — unstick failed trains and stagger mercury2; abort if wiki or C4 is far below 5M tokens.
