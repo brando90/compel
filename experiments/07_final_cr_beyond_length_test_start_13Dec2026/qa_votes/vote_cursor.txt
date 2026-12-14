@@ -1,0 +1,25 @@
+**REVISE.** Exp 07 is the right *kind* of closing design (length-fixed CR arms + data resampling + second corpus), but the primary composite and the n=3 win/lose rules can mint a wrong CONFIRMED/REFUTED—or force INCONCLUSIVE when the science is already leaning REFUTED.
+
+D1: CHANGE -> Keep hash-partitioned independent data, but use ≥5 partitions (or make the pooled 6-diff the primary endpoint); with n=3 / df=2 / t=4.303 the “CI excludes 0” win rule is almost unreachable under realistic partition SD and will dump honest near-zeros into INCONCLUSIVE.
+D2: AGREE
+D3: AGREE
+D4: CHANGE -> Keep 51M×300M as the *only* confirmatory scale and write the claim as scale-scoped (“at ~50M / 300M tokens”); do not treat a skipped 124M run as a soft footnote that still lets a global CONFIRMED/REFUTED stand.
+D5: CHANGE -> Drop FineWeb-EDU from the primary composite (report it secondary only); primary quality = mean of {WikiText-103 val loss, cross-corpus held-out val loss}, because EDU’s known long-expository tilt can manufacture a CR effect that is not “quality beyond length.”
+D6: CHANGE -> Co-primary falsifier: lowcr − compel on the revised composite (Exp 04’s monotone alternative); CONFIRMED only if compel beats lenmatch *and* does not lose to lowcr; REFUTED if compel fails to beat lenmatch in both corpora *or* loses to lowcr in either (negligible band still ±0.01).
+D7: CHANGE -> Elevate the pooled paired estimate (both corpora, n=6, df=5) to the primary decision statistic; keep per-corpus as descriptive, otherwise D6’s BOTH-corpora gate + n=3 is underpowered theater.
+D8: AGREE
+
+- **Wrong-verdict risk (CONFIRMED):** EDU-in-composite + length-matched low-CR docs can still look “better” on EDU/WikiText-like prose without the mid-band being special—exactly the Exp 04 story wearing a band label.
+- **Wrong-verdict risk (REFUTED → INCONCLUSIVE):** Partition noise wider than Exp 06 seed noise makes CIs too fat to lie in ±0.01 and too fat to exclude 0, so a real “no band benefit / lowcr wins” result fails your REFUTED clause.
+- **Wrong-verdict risk (false REFUTED):** highcr/lowcr extremes within length bins still leave residual within-bin length and non-CR correlates (boilerplate, lists, code); if lowcr wins only on EDU, that is not clean CR-monotonicity.
+- **Sharper/cheaper:** You do not need unfiltered/minlen; you *do* need lowcr as a first-class rival to the band. If budget is tight, cut highcr first, not lowcr or DCLM.
+- **Honesty vs Exp 06:** Exp 06 already has compel − lenmatch ≈ 0 on FineWeb loss and **lenmatch better by +0.0115 nats on EDU (4/4)**. Exp 07 should be powered to *confirm that refutation* under data resampling, not to re-open a CONFIRMED path that n=3 cannot support.
+- **Residual gap you should state, not “close”:** one FineWeb 10BT sample and one model scale still do not license a pretraining-data law; the honest closed claim is about this scale and these pools.
+
+OVERALL: REVISE
+
+[p 9/10]: Rewrite D5–D7 (composite, lowcr co-primary, pooled n=6 primary) before any GPU time.  
+[p 7/10]: Bump to ≥5 partitions *or* accept that CONFIRMED is intentionally almost impossible.  
+[p 5/10]: Run the optional 124M check only if free GPUs appear; otherwise hard-scope the claim.
+
+**TLDR-end:** [compel-exp07: skeptical design vote → REVISE]

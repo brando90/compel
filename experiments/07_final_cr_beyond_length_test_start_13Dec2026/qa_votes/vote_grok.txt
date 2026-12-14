@@ -1,0 +1,27 @@
+Hooks loaded with 3 errors. See /hooks or grok inspect.
+Revise this design before any run. A true 0.01 nat gap at n=3 clears a 95% interval only if the paired-diff standard deviation stays under about 0.004, and the current composite plus within-bin overlap can still produce REFUTED from a contrast that does not isolate the band.
+
+D1: CHANGE -> Use at least 6 text-hash partitions from enough shards that every arm still has at least 300M unique tokens, with validation ids held out of those partitions.
+D2: CHANGE -> Within each log-token quantile bin, keep Compel, lowest-CR, and highest-CR disjoint with a minimum mean CR gap locked from Exp 05, sample the length-matched arm only from the non-Compel complement, drop bins that cannot fill the quota, and match tokens per bin.
+D3: CHANGE -> Run that revised protocol on DCLM-baseline as its own replication on an already-filtered corpus, with its own verdict line.
+D4: CHANGE -> Report the 51M / 300M-token runs as scale-scoped, and allow an unscoped CONFIRMED or REFUTED only after the 124M / 1.5B compel-versus-lenmatch sign check has actually run.
+D5: CHANGE -> Use one pass over in-domain held-out loss and a clean-prose set that really contains 5M unique tokens, report the short/long FineWeb split as a diagnostic, and keep lm-eval exploratory.
+D6: CHANGE -> Make in-domain loss and clean-prose loss separate co-primaries, move FineWeb-EDU to a secondary endpoint, drop the 3-of-3 sign rule, call CONFIRMED only when both co-primaries favor Compel by at least 0.01 nats with intervals excluding 0 on FineWeb and on the DCLM replication, call REFUTED only when Compel is worse than the complement length match on both co-primaries in both corpora or both intervals lie inside ±0.01, and report a loss to lowest-CR as a sweet-spot failure with a separate monotone conclusion.
+D7: CHANGE -> Report paired t intervals per corpus and an equal-weight average of the two corpus means, using the partition-level paired diffs as the unit.
+D8: AGREE
+
+- At n=3, t=4.303 and √3≈1.73, so a 0.01 nat paired gap excludes 0 only when the partition-level sd of the diff is below about 0.004. Exp 06 already has a FineWeb compel−lenmatch interval of [−0.0010, +0.0061] at n=4 with the documents held fixed, so this gate is about as wide as seed noise. Added document noise makes both CONFIRMED and the “interval inside ±0.01” route unreachable; the REFUTED path that remains is a one-corpus loss.
+- Sampling the length match from the whole bin puts Compel documents inside the control. Compel keeps 47.7% of FineWeb docs and 58.5% of bytes, so a count-matched draw reuses a large share of the same docs and shrinks the loss gap. The complement has about 41.5% of bytes, which can feed a 300M-token run, while many individual bins cannot; cap each bin at the scarcer side.
+- FineWeb-EDU loss is the wrong primary. Exp 04 found the EDU classifier monotone in −CR (rho=−0.456), with CR<0.65 scoring higher than the band, and Exp 06 already shows compel−lenmatch = +0.0115 nats on EDU [+0.0079, +0.0151], lenmatch better on 4/4 seeds. Web negative log-likelihood also rewards compressible text. A quality claim needs the prose co-primary to agree; EDU stays a classifier-linked secondary.
+- WikiText-103 validation is about 218k words. Repeating it out to 5M tokens tightens the interval without new documents. Read a real 5M-token prose set once.
+- 299,892,736 tokens on a 51M model is about 6 tokens per parameter. Leaving the 124M × 1.5B check optional leaves Exp 06’s scale gap open, so a 51M CONFIRMED or REFUTED can be the wrong paper-level call.
+- Keep the 24-run budget and spend it on identification: FineWeb, 6 partitions × {Compel, complement length-match, lowest-CR} = 18 runs, plus DCLM, 3 partitions × {Compel, complement length-match} = 6. Freeze the CR-gap and bin-drop rules on Exp 05 before any loss is computed, and dedup by text hash so repeated boilerplate cannot leak into in-domain validation.
+
+OVERALL: REVISE
+
+[p 9/10] Lock complement sampling, disjoint CR arms, and the Exp 05 bin rules before launching.
+[p 8/10] Move FineWeb-EDU off the decision and replace WikiText-103 with a real 5M-token prose validation set.
+[p 8/10] Use 6 FineWeb partitions and a paired t interval, and drop the 3-of-3 unanimity rule.
+[p 6/10] Run the 124M sign check if a large GPU is free; otherwise leave the paper-level call INCONCLUSIVE and report the 51M result as scoped.
+
+**TLDR-end:** [compel: exp07 design review]
