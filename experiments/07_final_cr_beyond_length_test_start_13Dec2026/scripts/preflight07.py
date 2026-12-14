@@ -18,6 +18,8 @@ for c in ["fineweb", "dclm"]:
         if "lowcr" in s["arms"]: res["report"][f"{c}:{tag}:overlap_lowcr_compel"] = s.get("doc_overlap_frac_compel|lowcr")
         res["report"][f"{c}:{tag}:overlap_compel_lenmatch"] = s.get("doc_overlap_frac_compel|lenmatch")
 d = json.load(open(os.path.join(O, "data", "evals", "decontam_stats.json")))
+for name in ["wiki", "c4"]:
+    t = d["sets"][name]["final_tokens"]; res["hard"][f"val_{name}:>=4M_tokens"] = t >= 4_000_000; ok &= t >= 4_000_000
 for name, s in d["sets"].items():
     res["hard"][f"val_{name}:nonempty"] = s["final_tokens"] > 100_000; ok &= s["final_tokens"] > 100_000
     res["report"][f"val_{name}:drop_rate"] = s["dropped_docs"] / max(1, s["cand_docs"]); res["report"][f"val_{name}:final_tokens"] = s["final_tokens"]

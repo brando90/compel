@@ -31,3 +31,9 @@
   - Logs: `logs/launch_<host>_gpu<g>.log`, `logs/train_*.log`, `logs/lmeval_*.log`. Results: `runs/<corpus>_<tag>_<arm>/final.json`.
 - **Early data observation (not an outcome):** the DCLM p0 lowcr arm has 45% of its tokens inside the band, so lowcr-compel doc overlap will likely exceed the 20% preflight threshold. Per the pre-registration this is reported as a limitation of the lowcr control.
 - **ETA:** the throughput is about 1.85 h per 51M run (Exp 06 A4000) and about 9.3 h per 124M run (bench). That is about 130 GPU-h on 10 GPUs, so all 42 cells should finish around **10 AM PT, Dec 14**.
+
+- **19:15:** Applied the Cursor takeover-QA fixes (vote ACCEPT-WITH-FIXES):
+  - A failed train now returns nonzero and releases its claim, so the cell is retried. Failures are logged to `logs/failed_cells.log`.
+  - mercury2 workers stagger their start by 120 s x GPU index, to limit RAM use.
+  - Preflight now hard-gates the wiki and C4 eval sets at >= 4M tokens.
+  - The Gemini vote was still pending when this was committed.

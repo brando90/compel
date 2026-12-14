@@ -1,7 +1,7 @@
 #!/bin/bash
 # Usage: run_queue07.sh <GPU> <cell> [...]; cell = <corpus>:<tag>:<arm>   tag p0..p5 (51M x 300M) or s0..s2 (124M x 1.0B, fineweb)
 # Env: VENV (venv dir), O (/dfs/scratch1/brando9/compel_exp07). Idempotent: skips cells with final.json / lmeval done.
-set -u; unset PYTHONPATH; export PYTHONNOUSERSITE=1  # .bashrc PYTHONPATH pulls py3.12 libs from flaky full /dfs/scratch0 -> imports hang in D state (13 Dec)
+FAIL=0; set -u; unset PYTHONPATH; export PYTHONNOUSERSITE=1  # .bashrc PYTHONPATH pulls py3.12 libs from flaky full /dfs/scratch0 -> imports hang in D state (13 Dec)
 echo 1000 > /proc/self/oom_score_adj 2>/dev/null  # if RAM runs out, kill these jobs first, never co-tenants
 G=$1; shift; export CUDA_VISIBLE_DEVICES=$G HF_DATASETS_TRUST_REMOTE_CODE=1 TOKENIZERS_PARALLELISM=false
 SRC=$O/src; EV=$O/data/evals
@@ -15,7 +15,7 @@ for cell in "$@"; do
     echo "START train $cell gpu=$G host=$(hostname -s) $(date)"
     $VENV/bin/python -u $SRC/train.py --data $O/data/$corpus/arm_${tag}_${arm}.bin --out $out $ARGS --eval_every 1000000000 --compile 1 \
       --val $VALS > $O/logs/train_${corpus}_${tag}_${arm}.log 2>&1
-    echo "END train $cell rc=$? $(date)"
+    rc=$?; echo "END train $cell rc=$rc $(date)"; [ $rc -ne 0 ] && FAIL=1
   fi
   if [ -f $out/final.json ] && [ ! -f $out/lmeval/done ]; then
     mkdir -p $out/lmeval; echo "START lmeval $cell $(date)"
@@ -25,4 +25,4 @@ for cell in "$@"; do
     echo "END lmeval $cell rc=$? $(date)"
   fi
 done
-echo "QUEUE DONE gpu=$G $(date)"
+echo "QUEUE DONE gpu=$G $(date)"; exit ${FAIL:-0}
