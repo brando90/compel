@@ -1,0 +1,97 @@
+{
+ "threshold": 0.2,
+ "ngram": 13,
+ "fineweb_edu_excluded_by_pool_id_or_url": 439,
+ "sets": {
+  "wiki": {
+   "cand_docs": 7581,
+   "cand_tokens": 8000387,
+   "dropped_docs": 152,
+   "mean_contam_frac": 0.01565833925346537,
+   "frac_docs_any_hit": 0.38702018203403243,
+   "final_docs": 4837,
+   "final_tokens": 5000878,
+   "path": "/dfs/scratch1/brando9/compel_exp07/data/evals/val_wiki.bin"
+  },
+  "c4": {
+   "cand_docs": 16854,
+   "cand_tokens": 8000475,
+   "dropped_docs": 970,
+   "mean_contam_frac": 0.03647023708641254,
+   "frac_docs_any_hit": 0.28438352913255016,
+   "final_docs": 10336,
+   "final_tokens": 5003463,
+   "path": "/dfs/scratch1/brando9/compel_exp07/data/evals/val_c4.bin"
+  },
+  "fineweb_edu": {
+   "cand_docs": 7801,
+   "cand_tokens": 8001834,
+   "dropped_docs": 677,
+   "mean_contam_frac": 0.0628233076434911,
+   "frac_docs_any_hit": 0.5549288552749647,
+   "final_docs": 4917,
+   "final_tokens": 5005980,
+   "path": "/dfs/scratch1/brando9/compel_exp07/data/evals/val_fineweb_edu.bin"
+  },
+  "fineweb_all": {
+   "cand_docs": 8800,
+   "cand_tokens": 6000461,
+   "dropped_docs": 888,
+   "mean_contam_frac": 0.06409195092621726,
+   "frac_docs_any_hit": 0.47420454545454543,
+   "final_docs": 7912,
+   "final_tokens": 5500238,
+   "path": "/dfs/scratch1/brando9/compel_exp07/data/evals/val_fineweb_all.bin"
+  },
+  "fineweb_short": {
+   "cand_docs": 26663,
+   "cand_tokens": 6000026,
+   "dropped_docs": 3387,
+   "mean_contam_frac": 0.07251849791572827,
+   "frac_docs_any_hit": 0.3827026216104714,
+   "final_docs": 23276,
+   "final_tokens": 5279527,
+   "path": "/dfs/scratch1/brando9/compel_exp07/data/evals/val_fineweb_short.bin"
+  },
+  "fineweb_long": {
+   "cand_docs": 5019,
+   "cand_tokens": 6001023,
+   "dropped_docs": 417,
+   "mean_contam_frac": 0.05803322633093694,
+   "frac_docs_any_hit": 0.5857740585774058,
+   "final_docs": 4602,
+   "final_tokens": 5548968,
+   "path": "/dfs/scratch1/brando9/compel_exp07/data/evals/val_fineweb_long.bin"
+  },
+  "dclm_all": {
+   "cand_docs": 4876,
+   "cand_tokens": 6004430,
+   "dropped_docs": 240,
+   "mean_contam_frac": 0.0410300653221484,
+   "frac_docs_any_hit": 0.6380229696472518,
+   "final_docs": 4636,
+   "final_tokens": 5790477,
+   "path": "/dfs/scratch1/brando9/compel_exp07/data/evals/val_dclm_all.bin"
+  },
+  "dclm_short": {
+   "cand_docs": 13412,
+   "cand_tokens": 3269739,
+   "dropped_docs": 1072,
+   "mean_contam_frac": 0.053873886262715026,
+   "frac_docs_any_hit": 0.43565463763793616,
+   "final_docs": 12340,
+   "final_tokens": 3022864,
+   "path": "/dfs/scratch1/brando9/compel_exp07/data/evals/val_dclm_short.bin"
+  },
+  "dclm_long": {
+   "cand_docs": 3353,
+   "cand_tokens": 6005992,
+   "dropped_docs": 115,
+   "mean_contam_frac": 0.033262557727920875,
+   "frac_docs_any_hit": 0.7160751565762005,
+   "final_docs": 3238,
+   "final_tokens": 5812470,
+   "path": "/dfs/scratch1/brando9/compel_exp07/data/evals/val_dclm_long.bin"
+  }
+ }
+}
