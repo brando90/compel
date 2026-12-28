@@ -118,7 +118,7 @@
 ### Corpus-stratified pooled delta (primary composite)
 
 - compel-lenmatch: {'mean': 0.007943850152276683, 'lo': 0.002438564099329346, 'hi': 0.01344913620522402, 'df': 9.894591344828351}
-- compel-lowcr: {'mean': -0.06304621877444161, 'lo': -0.06828389356862985, 'hi': -0.057808543980253375, 'df': 8.71579756644544}
+- compel-lowcr: {'mean': -0.06304621877444161, 'lo': -0.06828389356889172, 'hi': -0.05780854397999149, 'df': 8.71579756644544}
 
 ### Absolute mean losses at 51M (primary and in-domain)
 
@@ -131,7 +131,7 @@
 | dclm | lenmatch | 4.2938 | 4.2838 | 4.3037 | 4.1316 | 4.3308 | 4.0912 |
 | dclm | lowcr | 4.3710 | 4.3788 | 4.3633 | 4.1448 | 4.4216 | 4.2001 |
 
-### lm-eval (exploratory; mean accuracy over 6 partitions)
+### lm-eval at 51M/300M (exploratory; mean accuracy over 6 partitions)
 
 | corpus | arm | hellaswag | piqa | arc_easy | copa | lambada_acc | lambada_ppl |
 |---|---|---|---|---|---|---|---|
@@ -141,6 +141,22 @@
 | dclm | compel | 0.2623 | 0.5637 | 0.3419 | 0.5767 | 0.1164 | 1015 |
 | dclm | lenmatch | 0.2638 | 0.5653 | 0.3523 | 0.5833 | 0.1238 | 1072 |
 | dclm | lowcr | 0.2655 | 0.5725 | 0.3672 | 0.5433 | 0.1251 | 1955 |
+
+### lm-eval at 124M/1.0B, fineweb (exploratory; mean over 3 pooled-partition seeds, t=4.303)
+
+| arm | n | hellaswag | piqa | arc_easy | copa | lambada_acc | lambada_ppl |
+|---|---|---|---|---|---|---|---|
+| compel | 3 | 0.2782 | 0.6106 | 0.3803 | 0.6333 | 0.2021 | 172.6 |
+| lenmatch | 3 | 0.2783 | 0.6106 | 0.3826 | 0.5967 | 0.2072 | 180.9 |
+
+| task | n | mean (compel - lenmatch) | 95% CI | sd | seeds favouring compel |
+|---|---|---|---|---|---|
+| hellaswag | 3 | -0.0001 | [-0.0067, +0.0065] | 0.0027 | 1/3 |
+| piqa | 3 | +0.0000 | [-0.0237, +0.0237] | 0.0095 | 1/3 |
+| arc_easy | 3 | -0.0022 | [-0.0197, +0.0153] | 0.007 | 1/3 |
+| copa | 3 | +0.0367 | [-0.0392, +0.1126] | 0.0306 | 3/3 |
+| lambada_acc | 3 | -0.0050 | [-0.0489, +0.0388] | 0.0176 | 2/3 |
+| lambada_ppl | 3 | -8.3 | [-77.3, +60.7] | 27.8 | 2/3 |
 
 ### Audit
 
