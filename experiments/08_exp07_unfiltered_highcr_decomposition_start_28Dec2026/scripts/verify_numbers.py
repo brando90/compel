@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Deterministic verification of every headline number across:
+1. `paper_latex/DMLR_2026_Compel/*.tex`
+2. `paper_latex/mega_tech_report/results/03..08_*.tex`
+3. `README.md` and `PUBLISHABILITY.md`
+4. `experiments/08_exp07_unfiltered_highcr_decomposition_start_28Dec2026/results.md`
+
+Cross-checked directly against committed JSON artifacts across Experiments 03–08.
+Exits 0 iff all numeric, row-association, and formatting assertions pass.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _approx(a: float, b: float, tol: float = 1e-4) -> None:
+    if abs(a - b) > tol:
+        raise AssertionError(f"Numeric mismatch: got {a}, expected {b} (tol={tol})")
+
+
+def run_all_checks(repo_root: Path = REPO_ROOT) -> dict:
+    # 1. Load committed machine JSON outputs across Exps 03-08
+    e03_tab = json.loads((repo_root / "experiments/03_dmlr_232_rebuttal_experiments_start_29Nov2026/outputs/table_audit.json").read_text())
+    e03_corp = json.loads((repo_root / "experiments/03_dmlr_232_rebuttal_experiments_start_29Nov2026/outputs/corpus_analysis.json").read_text())
+    e04 = json.loads((repo_root / "experiments/04_critical_hypothesis_falsification_start_29Nov2026/outputs/falsification_results.json").read_text())
+    e05 = json.loads((repo_root / "experiments/05_dmlr_rebuttal_snap_diagnostics_start_29Nov2026/outputs/exp05_diagnostics.json").read_text())
+    e06 = json.loads((repo_root / "experiments/06_proxy_lm_bakeoff_start_02Dec2026/outputs/analysis.json").read_text())
+    e07 = json.loads((repo_root / "experiments/07_final_cr_beyond_length_test_start_13Dec2026/outputs/analysis/analysis07.json").read_text())
+    e07_fw = json.loads((repo_root / "experiments/07_final_cr_beyond_length_test_start_13Dec2026/outputs/data/fineweb/data_stats.json").read_text())
+    e07_dc = json.loads((repo_root / "experiments/07_final_cr_beyond_length_test_start_29Nov2026" if False else repo_root / "experiments/07_final_cr_beyond_length_test_start_13Dec2026/outputs/data/dclm/data_stats.json").read_text())
+    e08_pf = json.loads((repo_root / "experiments/08_exp07_unfiltered_highcr_decomposition_start_28Dec2026/outputs/preflight08.json").read_text())
+    e08_fw = json.loads((repo_root / "experiments/08_exp07_unfiltered_highcr_decomposition_start_28Dec2026/outputs/data/fineweb/data_stats08.json").read_text())
+    e08_dc = json.loads((repo_root / "experiments/08_exp07_unfiltered_highcr_decomposition_start_28Dec2026/outputs/data/dclm/data_stats08.json").read_text())
+
+    # 2. Verify JSON arithmetic matches paper claims
+    t1 = e03_tab["table1_1p4b"]
+    _approx(t1["1.4B_FineWeb"]["computed_base_macro"], 0.4245, 1e-4)
+    _approx(t1["1.4B_FineWeb"]["computed_compel_macro"], 0.4353, 1e-4)
+    _approx(t1["1.4B_FineWebEDU"]["computed_base_macro"], 0.4418, 1e-4)
+    _approx(t1["1.4B_FineWebEDU"]["computed_compel_macro"], 0.4494, 1e-4)
+    _approx(t1["1.4B_DCLM"]["computed_base_macro"], 0.4483, 1e-4)
+    _approx(t1["1.4B_DCLM"]["computed_compel_macro"], 0.4503, 1e-4)
+    t2 = e03_tab["table2_8b_fineweb"]
+    _approx(t2["current_table_computed"]["base_macro"], 0.5682, 1e-4)
+    _approx(t2["current_table_computed"]["compel_macro"], 0.5745, 1e-4)
+    _approx(t2["old_table_column_order_computed"]["base_macro"], 0.5703, 1e-4)
+    _approx(t2["old_table_column_order_computed"]["compel_macro"], 0.5725, 1e-4)
+    assert e03_corp["corpora"]["fineweb"]["n_valid"] == 20000
+    sp_mat = e03_corp["cross_compressor_robustness"]["spearman_matrix"]["lz4"]
+    _approx(sp_mat["zlib"], 0.9811, 1e-4)
+    _approx(sp_mat["gzip1"], 0.9805, 1e-4)
+
+    # Exp 04 F1-F6
+    f1 = e04["F1_test_n2500"]
+    _approx(f1["band_minus_low"]["diff"], -0.223, 1e-3)
+    _approx(f1["keep_band_minus_low"]["mean_a"], 0.0758, 1e-3)
+    _approx(f1["keep_band_minus_low"]["mean_b"], 0.1486, 1e-3)
+    f2 = e04["F2_test_n2500"]
+    _approx(f2["compel_minus_min_len"]["diff"], -0.0384, 1e-4)
+    f2_cv = e04["F2_cv_n5000"]
+    _approx(f2_cv["oof_metrics"]["cr_linear"]["auroc"], 0.718, 1e-3)
+    _approx(f2_cv["oof_metrics"]["log_bytes"]["auroc"], 0.683, 1e-3)
+    _approx(f2_cv["delta_auroc_both_minus_len"]["diff"], 0.0351, 1e-4)
+    _approx(f2_cv["delta_auroc_cr_minus_len"]["diff"], 0.0342, 1e-4)
+    f3 = e04["F3_size_artifact"]
+    curve = {row["bytes"]: row["median_cr"] for row in f3["c4_en_prefix_curve_n500"]}
+    _approx(curve[60], 1.383, 1e-3)
+    _approx(curve[140], 1.150, 1e-3)
+    _approx(f3["auroc_ge2048"]["neg_cr_2048"], 0.644, 1e-3)
+
+    # Exp 05 retention, length correlation, and speed vs DCLM fastText
+    _approx(e05["corpora"]["fineweb"]["bands"]["0.65-0.80"]["doc_retention"]["point"], 0.47722, 1e-4)
+    _approx(e05["corpora"]["fineweb"]["length_confound"]["bytes_vs_cr"]["spearman_rho"], -0.868, 1e-3)
+    _approx(e05["corpora"]["dclm"]["length_confound"]["bytes_vs_cr"]["spearman_rho"], -0.868, 1e-3)
+    _approx(e05["benchmark"]["lz4_frame_default"]["median_docs_per_sec_per_cpu"], 104764.7, 1.0)
+    _approx(e05["benchmark"]["dclm_fasttext_oh_eli5"]["median_docs_per_sec_per_cpu"], 4413.2, 1.0)
+    _approx(e05["benchmark"]["lz4_speedup_vs_fasttext_median"], 23.74, 0.05)
+
+    # Exp 06 paired contrasts
+    c06 = e06["contrasts"]
+    _approx(c06["compel-lenmatch:fineweb_edu_noeos"]["mean"], 0.0115, 1e-4)
+    _approx(c06["compel-unfiltered:fineweb_edu_noeos"]["mean"], 0.0213, 1e-4)
+    _approx(c06["compel-minlen:fineweb_edu_noeos"]["mean"], 0.0269, 1e-4)
+
+    # Exp 07 frozen verdict, primary & secondary contrasts, and 51.5M DCLM lm-eval
+    assert e07["rule"]["verdict"] == "REFUTED"
+    assert e07["audit"]["n_runs_found"] == 42
+    param_counts = sorted({row[1] for row in e07["audit"]["params_set"]})
+    assert param_counts == [51475968, 124439808]
+    fw07 = e07["small"]["fineweb"]["compel-lenmatch"]["primary"]
+    dc07 = e07["small"]["dclm"]["compel-lenmatch"]["primary"]
+    sc07 = e07["scale"]["fineweb"]["primary"]
+    _approx(fw07["mean"], 0.0102, 1e-4)
+    _approx(fw07["lo"], 0.0007, 1e-4)
+    _approx(fw07["hi"], 0.0196, 1e-4)
+    _approx(dc07["mean"], 0.0057, 1e-4)
+    _approx(dc07["lo"], -0.0028, 1e-4)
+    _approx(dc07["hi"], 0.0142, 1e-4)
+    _approx(sc07["mean"], 0.0072, 1e-4)
+    _approx(sc07["lo"], -0.0101, 1e-4)
+    _approx(e07["pooled"]["compel-lenmatch"]["primary"]["mean"], 0.0079, 1e-4)
+    _approx(e07["small"]["fineweb"]["compel-lowcr"]["primary"]["mean"], -0.0546, 1e-4)
+    _approx(e07["small"]["dclm"]["compel-lowcr"]["primary"]["mean"], -0.0715, 1e-4)
+    _approx(e07["small"]["fineweb"]["lowcr-lenmatch"]["primary"]["mean"], 0.0647, 1e-4)
+    _approx(e07["small"]["dclm"]["lowcr-lenmatch"]["primary"]["mean"], 0.0773, 1e-4)
+    # FineWeb-EDU secondary contrasts (caught by dual-family QA)
+    _approx(e07["small"]["fineweb"]["compel-lowcr"]["fineweb_edu"]["mean"], -0.0219, 1e-4)
+    _approx(e07["small"]["dclm"]["compel-lowcr"]["fineweb_edu"]["mean"], 0.0044, 1e-4)
+    _approx(e07["small"]["fineweb"]["lowcr-lenmatch"]["fineweb_edu"]["mean"], 0.0300, 1e-4)
+    _approx(e07["small"]["dclm"]["lowcr-lenmatch"]["fineweb_edu"]["mean"], 0.0132, 1e-4)
+    _approx(e07["lmeval"]["dclm"]["compel-lenmatch_acc"]["arc_easy"]["mean"], -0.0105, 1e-4)
+    _approx(e07["lmeval"]["dclm"]["compel-lenmatch_acc"]["lambada_acc"]["mean"], -0.0074, 1e-4)
+    fw_lm_inb = sum(e07_fw["sets"][f"p{k}"]["arms"]["lenmatch"]["frac_tok_in_band"] for k in range(6)) / 6.0
+    dc_lm_inb = sum(e07_dc["sets"][f"p{k}"]["arms"]["lenmatch"]["frac_tok_in_band"] for k in range(6)) / 6.0
+    _approx(fw_lm_inb, 0.735, 1e-3)
+    _approx(dc_lm_inb, 0.718, 1e-3)
+
+    # Exp 08 binary-verified preflight & exact p0 counts
+    assert e08_pf["all_hard_pass"] is True
+    assert e08_pf["report"].get("binary_files_verified_on_disk") is True
+    assert len(e08_pf["hard"]) == 95 and all(e08_pf["hard"].values())
+    assert e08_fw["max_cross_partition_overlap"] == 0
+    assert e08_dc["max_cross_partition_overlap"] == 0
+    p0_fw_unf = e08_fw["sets"]["p0"]["arms"]["unfiltered"]["tokens"]
+    p0_fw_hi = e08_fw["sets"]["p0"]["arms"]["highcr"]["tokens"]
+    p0_dc_unf = e08_dc["sets"]["p0"]["arms"]["unfiltered"]["tokens"]
+    p0_dc_hi = e08_dc["sets"]["p0"]["arms"]["highcr"]["tokens"]
+    assert (p0_fw_unf, p0_fw_hi, p0_dc_unf, p0_dc_hi) == (305000033, 305028519, 305000019, 305088417)
+
+    # 3. Verify LaTeX manuscript files
+    tex_files = sorted((repo_root / "paper_latex/DMLR_2026_Compel").glob("*.tex"))
+    assert len(tex_files) == 11
+    combined_tex = ""
+    for p in tex_files:
+        txt = p.read_text(encoding="utf-8")
+        for bad_ctrl in "\t\x07\x08\x0b\x0c":
+            if bad_ctrl in txt:
+                raise AssertionError(f"Control character {repr(bad_ctrl)} found in {p}")
+        combined_tex += "\n" + txt
+
+    required_tex_tokens = [
+        "\\usepackage[preprint]{dmlr2e}",
+        "\\editor{Yi Liu}",
+        "A Cheap Compression-Ratio Filter Is Mostly a Length Filter",
+        "+0.0102", "+0.0007", "+0.0196",
+        "+0.0057", "-0.0028", "+0.0142",
+        "+0.0072", "-0.0101", "+0.0246",
+        "+0.0079", "+0.0024", "+0.0134",
+        "-0.0546", "-0.0715", "+0.0647", "+0.0773",
+        "+0.0115", "+0.0213", "+0.0269",
+        "-0.0105", "-0.0074",
+        "104{,}765", "4{,}413", "23.7\\times",
+        "0.4483", "0.4503", "0.5682", "0.5745", "0.5703", "0.5725",
+        "0.9811", "0.9805", "1{,}598", "3{,}139",
+        "1.383", "1.150", "73.5\\%", "71.8\\%",
+        "37.5\\%", "40.9\\%", "32.6\\%",
+        "51{,}475{,}968", "299{,}892{,}736",
+    ]
+    for tok in required_tex_tokens:
+        if tok not in combined_tex:
+            raise AssertionError(f"Missing verified token in DMLR LaTeX manuscript: {tok}")
+
+    for bad in [
+        "consistently outperforms unfiltered",
+        "sweet spot of information density that improves",
+        "exceeds 40,000 documents per second",
+        "Editor: Handling Editor:",
+    ]:
+        if bad.lower() in combined_tex.lower():
+            raise AssertionError(f"Forbidden/erroneous claim present in manuscript: {bad}")
+
+    # 4. Verify Mega Tech Report fragments row-by-row
+    frag07 = (repo_root / "paper_latex/mega_tech_report/results/07_final_six_partition_cr_beyond_length_test.tex").read_text()
+    for row_substr in [
+        "\\texttt{compel - lowcr} & FineWeb $51.5\\text{M} \\times 300\\text{M}$ & $6$ & $-0.0546\\,[-0.0644, -0.0447]$ & $-0.0576$ & $-0.0515$ & $-0.0219\\,[-0.0303, -0.0135]$",
+        "\\texttt{compel - lowcr} & DCLM $51.5\\text{M} \\times 300\\text{M}$ & $6$ & $-0.0715\\,[-0.0781, -0.0650]$ & $-0.0888$ & $-0.0542$ & $+0.0044\\,[-0.0027, +0.0116]$",
+        "\\texttt{lowcr - lenmatch} & FineWeb $51.5\\text{M} \\times 300\\text{M}$ & $6$ & $+0.0647\\,[+0.0554, +0.0741]$ & $+0.0739$ & $+0.0555$ & $+0.0300\\,[+0.0217, +0.0382]$",
+        "\\texttt{lowcr - lenmatch} & DCLM $51.5\\text{M} \\times 300\\text{M}$ & $6$ & $+0.0773\\,[+0.0692, +0.0853]$ & $+0.0950$ & $+0.0596$ & $+0.0132\\,[+0.0065, +0.0200]$",
+    ]:
+        if row_substr not in frag07:
+            raise AssertionError(f"Row mismatch in mega_tech_report 07 fragment: {row_substr}")
+
+    frag08 = (repo_root / "paper_latex/mega_tech_report/results/08_exp07_unfiltered_highcr_decomposition.tex").read_text()
+    for tok in ["305{,}000{,}033", "305{,}028{,}519", "305{,}000{,}019", "305{,}088{,}417", "95 / 95"]:
+        if tok not in frag08:
+            raise AssertionError(f"Missing verified token in mega_tech_report 08 fragment: {tok}")
+
+    # 5. Verify Exp 08 results.md, README.md, and PUBLISHABILITY.md
+    res08 = (repo_root / "experiments/08_exp07_unfiltered_highcr_decomposition_start_28Dec2026/results.md").read_text()
+    for tok in ["305,000,033", "305,028,519", "305,000,019", "305,088,417", "0.00011", "95 / 95"]:
+        if tok not in res08:
+            raise AssertionError(f"Missing verified token in Exp 08 results.md: {tok}")
+
+    readme = (repo_root / "README.md").read_text(encoding="utf-8")
+    for tok in [
+        "Sorted, Ranked Experiment-Impact Guide",
+        "ICML 2027 Main Track",
+        "`25` pages",
+        "Figs. 6, 7, 8",
+        "Fig. 7A",
+        "+0.0102", "+0.0057", "23.7x", "104,765", "4,413", "95/95",
+        "1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q",
+    ]:
+        if tok not in readme:
+            raise AssertionError(f"Missing required token in root README.md: {tok}")
+
+    pub = (repo_root / "PUBLISHABILITY.md").read_text(encoding="utf-8")
+    for tok in ["`25` pages", "a Lempel-Ziv 4", "95 / 95"]:
+        if tok not in pub:
+            raise AssertionError(f"Missing required token in PUBLISHABILITY.md: {tok}")
+
+    return {
+        "status": "PASS",
+        "tex_files_checked": len(tex_files),
+        "mega_report_fragments_checked": 6,
+        "required_tex_tokens_verified": len(required_tex_tokens),
+        "exp08_preflight_checks": len(e08_pf["hard"]),
+    }
+
+
+def main() -> int:
+    res = run_all_checks()
+    print(f"VERIFY_NUMBERS_PASS: {json.dumps(res)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

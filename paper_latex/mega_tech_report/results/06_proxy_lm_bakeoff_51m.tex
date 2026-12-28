@@ -1,0 +1,31 @@
+%% title: Pre-registered 18-run 51.5M GPT-2 single-pool proxy bake-off on FineWeb: Compel vs.\ length-matched, min-length, unfiltered, and random (12-03-2026)
+%% result-date: 12-03-2026
+%% result-time: 06:07
+%% experiment: 06_proxy_lm_bakeoff_start_02Dec2026
+%% headline: Across 4 paired seeds ($51.5\text{M}$ GPT-2, $299.9\text{M}$ tokens), Compel loses to length-matched on FineWeb-EDU validation loss ($+0.0115\,[+0.0079, +0.0151]$ nats/tok, $4/4$ seeds) and loses to unfiltered ($+0.0213$) and min-length $\ge 1{,}865$~B ($+0.0269$).
+
+\subsection*{Bottom line}
+In our first pre-registered causal pretraining test (commit \texttt{5db1b6a}, $18$ runs of a $51.5\text{M}$-parameter Generative Pre-trained Transformer 2 (GPT-2) decoder trained for $2{,}288$ steps $= 299{,}892{,}736$ tokens on a shared FineWeb \texttt{sample-10BT} pool across $4$ paired seeds), Compel ($\mathrm{CR} \in [0.65, 0.80]$) failed its pre-registered win rule on both co-primary non-EOS cross-entropy losses and was outperformed by the 40-bin $\log(\text{bytes})$ length-matched control on FineWeb-EDU validation loss ($\mathcal{L}(\text{compel}) - \mathcal{L}(\text{lenmatch}) = +0.0115$ $[+0.0079, +0.0151]$ nats/token, $4/4$ seeds; $+0.0025$ $[-0.0010, +0.0061]$ on FineWeb validation loss). Compel also performed worse than \texttt{unfiltered} on both FineWeb-EDU ($+0.0213$ $[+0.0138, +0.0289]$) and FineWeb ($+0.0078$ $[+0.0018, +0.0139]$), and worse than a simple minimum-length filter ($\text{bytes} \ge 1{,}865$) on FineWeb-EDU ($+0.0269$ $[+0.0220, +0.0318]$).
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r l@{}}
+\toprule
+Paired Contrast ($\mathcal{L}(\text{compel}) - \mathcal{L}(X)$, nats/tok) & Seeds $n$ & FineWeb Val $\Delta$ [95\% CI] & FineWeb-EDU Val $\Delta$ [95\% CI] & Seeds $\Delta > 0$ (EDU) & Pre-Registered Verdict \\ \midrule
+\texttt{compel - lenmatch} (primary) & $4$ & $+0.0025\,[-0.0010, +0.0061]$ & $+0.0115\,[+0.0079, +0.0151]$ & $4 / 4$ & \texttt{lenmatch} beats \texttt{compel} on EDU \\
+\texttt{compel - minlen} ($\ge 1{,}865$~B) & $4$ & $-0.0047\,[-0.0096, +0.0001]$ & $+0.0269\,[+0.0220, +0.0318]$ & $4 / 4$ & \texttt{minlen} beats \texttt{compel} on EDU \\
+\texttt{compel - unfiltered} & $4$ & $+0.0078\,[+0.0018, +0.0139]$ & $+0.0213\,[+0.0138, +0.0289]$ & $4 / 4$ & \texttt{unfiltered} beats \texttt{compel} on both \\
+\texttt{compel - random} ($p = 0.477$, descriptive) & $2$ & $+0.0064\,[-0.0346, +0.0473]$ & $+0.0182\,[-0.0298, +0.0661]$ & $2 / 2$ & Descriptive ($n = 2$) \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item All $4$ seeds trained on a fixed $305\text{M}$-token arm bin per condition (shards \texttt{000} and \texttt{001} of FineWeb \texttt{sample-10BT}), so paired Student-$t$ CIs ($\mathrm{df} = 3$) capture initialization and window-order variance rather than disjoint corpus resampling.
+  \item FineWeb-EDU validation is a classifier-curated proxy favouring longer expository prose, motivating Experiment~07's 13-gram-decontaminated Wikipedia + C4-en out-of-domain composite.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item \textbf{Model, hardware \& software:} $51{,}475{,}968$-parameter GPT-2 ($8$ layers, $d = 512$, $8$ heads, context $1{,}024$), AdamW ($\text{lr} = 10^{-3} \rightarrow 10^{-4}$, \texttt{bf16}, \texttt{torch.compile}), \texttt{lm-eval==0.4.5} on SNAP \texttt{mercury1}/\texttt{mercury2} NVIDIA RTX A4000 16~GB GPUs; verified by 2-voter Mega QA (Codex + Gemini).
+  \item \textbf{Links:} Canonical ledger \path{experiments/06_proxy_lm_bakeoff_start_02Dec2026/results.md}; Companion Google Doc \url{https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit}; pre-registration \href{https://github.com/brando90/compel/commit/5db1b6a}{\texttt{5db1b6a}}, result commit \href{https://github.com/brando90/compel/commit/faccfa5}{\texttt{faccfa5}}.
+\end{itemize}

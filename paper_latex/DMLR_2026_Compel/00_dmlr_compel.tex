@@ -1,23 +1,14 @@
 % !TEX root = 00_dmlr_compel.tex
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%  Compel: Curating High Quality Pretraining Data for Language Models
-%  via Compression Ratios
-%  DMLR (Journal of Data-centric Machine Learning Research) submission
-%
-%  Rebuilt from the double-blind review PDF (compel.pdf, 2025-12-01) because no
-%  local .tex source exists on this machine; de-anonymized per DMLR single-blind
-%  policy. Author list from Brando's CV (cv_long.tex, "Preprint 2026" entry).
-%  Style:   dmlr2e.sty  (official, from https://github.com/JmlrOrg/dmlr-style-file)
-%  Bib:     compel_refs.bib (rebuilt from the PDF reference list; placeholder
-%           entries "arXiv:2401.xxxxx"-style repaired with real metadata)
-%  New for DMLR: Section 4 (theoretical grounding: Shannon / Kolmogorov / MDL),
-%  contributions list, Broader Impact, fixed Fig. 3 caption/panel mismatch,
-%  deduplicated examples figure (was Figs. 2 and 5), dropped the leftover ICLR
-%  template placeholder appendix.
+%  A Cheap Compression-Ratio Filter Is Mostly a Length Filter:
+%  A Pre-Registered Test of the Compel Hypothesis
+%  Rewritten limits / negative-result manuscript (12-28-2026) per PUBLISHABILITY.md
+%  Style:   dmlr2e.sty  (official Journal of Data-centric Machine Learning Research)
+%  Bib:     compel_refs.bib
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \documentclass[twoside,11pt]{article}
-\usepackage{dmlr2e}
+\usepackage[preprint]{dmlr2e}
 
 \usepackage{amsmath,amsfonts,amssymb}
 \usepackage{graphicx}
@@ -25,62 +16,59 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{enumitem}
-\usepackage{CJKutf8} % the high-CR example document in Fig.~\ref{fig:examples} is bilingual (Chinese/English)
+\usepackage{microtype}
+\usepackage{CJKutf8}
 
 \graphicspath{{./}{./figures/}}
 
-% Green = improvement over the unfiltered baseline, red = regression (matches the review PDF's tables).
 \newcommand{\imp}[1]{\textcolor[HTML]{1A7F37}{\textbf{#1}}}
 \newcommand{\reg}[1]{\textcolor[HTML]{B91C1C}{\textbf{#1}}}
 
-% Required by dmlr2e.sty — fill in after the OpenReview submission is created
-\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+\def\openreview{\url{https://openreview.net/forum?id=STFUn1wInn}~\emph{(preprint; limits revision of DMLR submission \#232)}}
 
-% Journal heading metadata — fill in at camera-ready
-% \dmlrheading{Volume}{Year}{pages}{submitted}{published}{id}{authors}
-
-\ShortHeadings{Curating Pretraining Data via Compression Ratios}{Obbad, Miranda, Hall, Schaeffer, Koyejo \& Liang}
+\ShortHeadings{A Cheap Compression-Ratio Filter Is Mostly a Length Filter}{Obbad, Miranda, Hall, Schaeffer, Koyejo \& Liang}
 
 \firstpageno{1}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{document}
 
-\title{Curating High Quality Pretraining Data for Language Models via Compression Ratios}
+% Title candidates for coauthor selection (paper-title-writing):
+% 1 (chosen per PUBLISHABILITY.md): A Cheap Compression-Ratio Filter Is Mostly a Length Filter: A Pre-Registered Test of the Compel Hypothesis
+% 2 (11-word single-clause alternative): Compression-Ratio Data Filtering Acts Mainly as a Document-Length Filter in Pretraining
+% 3 (10-word single-clause alternative): Fixed Compression-Ratio Bands Filter Pretraining Text Primarily by Document Length
+\title{A Cheap Compression-Ratio Filter Is Mostly a Length Filter: A Pre-Registered Test of the \textsc{Compel} Hypothesis}
 
-% TODO(internal-review): confirm author order, middle-initial style, and email handles with Elyas before submitting.
+% TODO(internal-review): confirm final title wording and author sign-off with Elyas, Sanmi, Percy, David, and Rylan before posting to arXiv / Stanford SDR / OpenReview.
 \author{%
-  \name Elyas Obbad$^{1}$ \AND
-  \name Brando Miranda$^{1}$ \AND
-  \name David L.\ W.\ Hall$^{1}$ \AND
-  \name Rylan Schaeffer$^{1}$ \AND
-  \name Sanmi Koyejo$^{1}$ \AND
+  \name Elyas Obbad$^{1}$ \AND \name Brando Miranda$^{1}$ \AND \name David L.\ W.\ Hall$^{1}$ \AND \name Rylan Schaeffer$^{1}$ \AND \name Sanmi Koyejo$^{1}$ \AND
   \name Percy Liang$^{1}$ \\
   \addr $^{1}$Department of Computer Science, Stanford University, Stanford, CA 94305, USA \\
-  \texttt{\{eobbad, brando9, dlwh, rschaef, sanmi, pliang\}@cs.stanford.edu}
-}
+  \texttt{\{eobbad, brando9, dlwh, rschaef, sanmi, pliang\}@cs.stanford.edu} }
 
-\editor{Handling Editor: TBD}
+\editor{Yi Liu}
 
 \maketitle
 
 %=========================  Abstract  ==============================%
 \begin{abstract}
-% CS197 move 1 — problem motivation: data quality gates capability, curation at web scale is compute-prohibitive.
-The quality of pretraining data determines the capabilities of language models, yet identifying high-quality data among billions of web documents remains computationally prohibitive.
-% CS197 move 2+3 — prior assumption (quality signals need models/heuristics) and the flip: a model-free scalar suffices.
-We introduce \textsc{Compel}, a simple and scalable data processing step that isolates high-quality text using lightweight, compression-based signals.
-Our key insight is that the compression ratio of text serves as a robust, model-free proxy for information density: low compression ratios typically reflect repetitive or boilerplate content, whereas high ratios may indicate noisy or unnatural text (e.g., HTML spam or phone numbers).
-% CS197 move 4 — instantiation: retain documents inside a calibrated compression-ratio band.
-\textsc{Compel} improves dataset quality by retaining only those documents whose compression ratios fall within a chosen range, determined empirically from high-quality reference datasets, without relying on additional model training or heuristic classifiers.
-% CS197 move 5 — evaluation with concrete numbers.
-\textsc{Compel} improves benchmark performance by 0.4--1.1 points across leading open web-scale datasets---DCLM, FineWeb, and FineWeb-EDU---while requiring only a fraction of the computational resources of traditional filtering methods.
-% CS197 move 6 — implication: a practical, compute-efficient complement to existing quality controls.
-These results show that compression-based filtering is a practical, compute-efficient complement to prevailing quality controls, capable of boosting pretraining data quality at trillion-token scale.
+% CS197 move 1 — Motivate the problem: neural data-quality filtering at trillion-token scale is expensive.
+Filtering trillion-token web corpora with neural quality classifiers is computationally expensive, motivating fast model-free selection heuristics.
+% CS197 move 2 — State the prior assumption (set up bit, 0): an interior compression-ratio band isolates information-dense prose beyond surface heuristics.
+A natural hypothesis---which we call \textsc{Compel}---is that retaining documents whose Lempel-Ziv 4 (LZ4) frame compression ratio falls in an interior band ($[0.65, 0.80]$) selects higher-quality pretraining text than surface heuristics by discarding both repetitive boilerplate and incompressible noise.
+% CS197 move 3 — Offer the alternative (new bit, 1): the band acts primarily as a soft document-length filter and provides no out-of-domain loss gain beyond length matching.
+We test this hypothesis through multi-corpus audits and pre-registered language-model pretraining experiments and find that the $[0.65, 0.80]$ band acts primarily as a soft document-length filter rather than a length-independent quality selector.
+% CS197 move 4 — Make the mechanism concrete: framed LZ4 correlates strongly with document byte length, and length matching already captures nearly three-quarters of the band.
+Framed LZ4 compression ratio correlates strongly with log document byte length (Spearman $\rho = -0.868$ on FineWeb and DataComp for Language Models (DCLM)), and matching \textsc{Compel}'s byte-length distribution without inspecting compression ratios already places $71.8\%$--$73.5\%$ of web training tokens inside $[0.65, 0.80]$.
+% CS197 move 5 — Give the evidence: pre-registered 6-partition 51M and 3-pair 124M runs rule out >=0.01 nats/token gain over length matching, while lowcr degrades loss and LZ4 is 23.7x faster than fastText.
+% Provenance: experiments/07_final_cr_beyond_length_test_start_13Dec2026/results.md, experiments/05_dmlr_rebuttal_snap_diagnostics_start_29Nov2026/results.md
+Across six data-disjoint partitions per corpus at $51\text{M}$ parameters and $300\text{M}$ Generative Pre-trained Transformer 2 (GPT-2) tokens (plus a three-pair $124\text{M}$-parameter, $1.0\text{B}$-token check on FineWeb), \textsc{Compel} rules out an out-of-domain loss benefit of at least $0.01$ nats/token over a token-weighted length-matched control ($\Delta = +0.0102$ $[+0.0007, +0.0196]$ on FineWeb; $+0.0057$ $[-0.0028, +0.0142]$ on DCLM; positive values favour the length-matched control), whereas selecting the lowest-compression-ratio tail degrades loss by $0.0647$--$0.0773$ nats/token and single-thread LZ4 runs $23.7\times$ faster than the official DCLM fastText classifier.
+% CS197 move 6 — Broader implications: evaluate compression filters against token-matched length controls and separate speed from beyond-length quality claims.
+These results establish why compression-based data filters must be tested against token-weighted length controls and delineate both the practical speed advantage and the empirical limits of raw byte-level compression bands at $51\text{M}$--$124\text{M}$ scale.
 \end{abstract}
 
 \begin{keywords}
-pretraining data curation, data quality, data filtering, compression ratio, LZ4, information density, minimum description length, large language models, data-centric machine learning
+pretraining data curation, data filtering, compression ratio, LZ4, length confounding, pre-registered evaluation, negative results, large language models, data-centric machine learning
 \end{keywords}
 
 \input{01_introduction}
@@ -98,17 +86,15 @@ pretraining data curation, data quality, data filtering, compression ratio, LZ4,
 % Broader Impact Statement (required by DMLR)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \impact{%
-\textsc{Compel} filters pretraining corpora with a single interpretable scalar, which lowers the compute, energy, and financial cost of data curation and makes quality filtering auditable: every discarded document has a stated, reproducible reason---its compression ratio.
-Two risks deserve attention.
-First, the band used here is calibrated on predominantly English web corpora; applying the same thresholds to other languages, scripts, or code could disproportionately remove valid non-English or mixed-language content (the high-ratio example in Figure~\ref{fig:examples} is bilingual), so practitioners should recalibrate the band per language or domain and audit what is removed.
-Second, any automated quality filter shapes the distribution of voices in the resulting model; although \textsc{Compel} avoids reference-corpus classifiers that can encode cultural preferences, its band is still derived from curated corpora and can inherit their choices.
-All corpora used in this work are publicly available.
-}
+Auditing lightweight pretraining filters against simple surface baselines helps practitioners avoid deploying opaque or redundant curation steps at web scale.
+Two concrete fairness and representation risks emerge from our empirical audits.
+% Provenance: experiments/04_critical_hypothesis_falsification_start_29Nov2026/results.md (F6)
+First, applying an English-calibrated 8-bit Unicode Transformation Format (UTF-8) byte compression band ($[0.65, 0.80]$) across multilingual corpora systematically under-retains non-Latin scripts even when document byte length is held fixed at exactly $2{,}048$ bytes ($n = 1{,}598$--$3{,}139$ eligible documents per language from $N = 5{,}000$ sampled documents): retention falls from $68.6\%$ on English Colossal Clean Crawled Corpus (C4) text to $37.5\%$ on Chinese ($2.46$ UTF-8 bytes/character) and $40.9\%$ on Arabic ($1.74$ UTF-8 bytes/character).
+% Provenance: experiments/04_critical_hypothesis_falsification_start_29Nov2026/results.md (F4)
+Second, even within English web text, an aggressive lower compression-ratio floor ($\tau_{\min} = 0.65$) disproportionately discards long expository and educational documents ($\ge 8{,}192$ bytes), retaining only $32.6\%$ of long FineWeb-EDU articles compared to $48.1\%$ of raw FineWeb documents in the same byte stratum.
+Releasing our pre-registered protocols, negative pretraining results, and corpus-diagnostic scripts supports reproducible, bias-aware evaluation of data-selection heuristics.
+All datasets analyzed in this study are publicly available research corpora. }
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Bibliography  (style plainnat is set by dmlr2e.sty — do NOT re-issue
-% \bibliographystyle or bibtex errors with a duplicate \bibstyle)
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \bibliography{compel_refs}
 
 \end{document}

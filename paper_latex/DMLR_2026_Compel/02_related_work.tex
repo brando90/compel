@@ -1,40 +1,20 @@
 % !TEX root = 00_dmlr_compel.tex
 \section{Related Work}\label{sec:related}
 
-Data selection pipelines for pretraining large models typically involve a sequence of filtering stages to manage the scale and heterogeneity of web-derived corpora.
-Common goals include removing undesirable content---such as duplicated boilerplate, SEO spam, or template-heavy pages---and maximizing overall data quality.
+Web-scale pretraining pipelines combine cascading filters to balance corpus size, quality, and preprocessing compute \citep{raffel2020exploring, soldaini2024dolma, albalak2024survey}.
 
-\paragraph{Language filtering.}
-Language identification is usually performed using lightweight classifiers such as fastText or langdetect \citep{raffel2020exploring, soldaini2024dolma, conneau2019cross, xue2021mt5, laurencon2022roots, grave2018learning}.
-These methods are efficient but require careful threshold tuning to avoid excessive false positives or negatives.
+\paragraph{Surface heuristics and document-length effects.}
+Rule-based pipelines such as C4 \citep{dodge2021documenting}, Gopher \citep{rae2021scaling}, and FineWeb \citep{penedo2024fineweb} filter raw Common Crawl dumps using line-level punctuation checks, stop-word ratios, deduplication \citep{lee2022deduplicating}, and minimum document or word lengths \citep{aghajanyan2022htlm}.
+Although length thresholds cost virtually zero compute, downstream curation studies rarely include a token-matched document-length control when proposing new scalar quality scores, leaving open how much of a proposed filter's behavior reduces to document length.
 
-\paragraph{Heuristic filtering.}
-Surface-level heuristics such as document length or the presence of blacklisted terms are commonly used \citep{rae2021scaling, raffel2020exploring, aghajanyan2022htlm}.
-These are computationally cheap but often fail to capture more nuanced indicators of quality.
+\paragraph{Classifier- and language-model-based quality filtering.}
+Model-based pipelines score documents using fastText classifiers trained on curated reference sets, as in CCNet \citep{wenzek2020ccnet} and DCLM \citep{li2024datacomp}, or Transformer classifiers and perplexity models distilled from large language model annotations, as in FineWeb-EDU \citep{penedo2024fineweb}, QuRating \citep{wettig2024qurating}, and perplexity pruning \citep{marion2023less, ankner2024perplexed}.
+Synthetic rephrasing pipelines such as Web Rephrase Augmented Pre-training (WRAP) \citep{maini2024rephrasing} and Nemotron-CC \citep{su2024nemotron} push quality higher still by rewriting web text with instruction-tuned models, at substantial accelerator cost.
+Reference-trained classifiers also inherit demographic, dialectal, and topical biases from their positive training corpora \citep{gururangan2022whose, xu2021detoxifying, longpre2023flan}.
+Notably, replacing a supervised classifier with an empirically chosen compression-ratio band does not avoid reference-corpus bias: calibrating $\tau_{\min} = 0.65$ and $\tau_{\max} = 0.80$ on predominantly English curated corpora (FineWeb-EDU and DCLM) bakes in those corpora's length and UTF-8 script distributions and penalizes non-Latin scripts unless recalibrated per language (Section~\ref{sec:theory}).
 
-\paragraph{Quality filtering.}
-Retaining educational, human-written text is a key objective in many pipelines.
-Classifier-based approaches typically train fastText models or hashed-feature classifiers on curated datasets \citep{du2022glam, longpre2023flan}, while perplexity-based methods score documents using language models trained on high-quality corpora \citep{wenzek2020ccnet, wettig2024qurating}.
-Despite strong performance, these methods face limitations: (1) reference corpora may encode cultural or demographic preferences, introducing bias that can marginalize certain dialects, domains, or communities \citep{gururangan2022whose, xu2021detoxifying}, thereby reinforcing existing inequities in model behavior, and (2) the notion of ``quality'' remains inherently subjective and task-dependent \citep{longpre2023flan}.
-In contrast, \textsc{Compel} sidesteps these challenges by avoiding reliance on human-annotated or culturally-specific reference corpora, instead using a purely statistical signal (compression ratio) that generalizes across domains.
-
-\paragraph{LM-based quality filtering.}
-Recent approaches have employed language models for data refinement.
-For instance, \citet{maini2024rephrasing} introduced Web Rephrase Augmented Pre-training (WRAP), which uses instruction-tuned models to paraphrase web documents into styles like Wikipedia or question-answer formats, enhancing data quality and training efficiency.
-Similarly, \citet{su2024nemotron} presented Nemotron-CC, a refined dataset derived from Common Crawl, combining classifier ensembling, synthetic data rephrasing, and reduced reliance on heuristic filters to balance data quality and quantity.
-While effective, these methods are computationally intensive, requiring substantial resources for model inference and data generation.
-
-\paragraph{Compression-based data selection.}
-The link between data compression and language modeling has long been observed \citep{shannon1951prediction}.
-Recent studies reinforce this connection: LMs can act as powerful compressors \citep{deletang2023language}, and generalization ability may correlate with compression capacity \citep{huang2024compression}.
-\citet{pandey2024gzip} proposes a data-dependent scaling law based on gzip compressibility.
-Compression has recently emerged as a scalable, embedding-free signal for data selection and quality estimation.
-\citet{yin2024entropy} selects diverse alignment data by scoring examples based on their incremental compressed size, optimizing corpus diversity.
-ZIP-FIT \citep{obbad2024zipfit} uses Normalized Compression Distance (NCD) to filter source data for fine-tuning tasks, outperforming neural embeddings in settings such as code and autoformalization.
-
-\textsc{Compel} differs from ZIP and ZIP-FIT in both goal and design.
-ZIP aims to construct diverse, low-redundancy subsets for alignment by selecting examples with low incremental compressed size, relying on early-stage training signals and task-specific assumptions.
-ZIP-FIT, in contrast, optimizes similarity to a target task distribution using pairwise Normalized Compression Distance.
-\textsc{Compel}, by comparison, is a general-purpose filter designed for broad pretraining use: it discards overly redundant or noisy documents based purely on raw compression ratio.
-It requires no task-specific supervision, no pairwise comparisons, and no access to model loss signals.
-Its simplicity and speed make it especially attractive for trillion-token pipelines.
+\paragraph{Compression in language modeling and data selection.}
+Information theory links next-token log-loss directly to lossless code length \citep{shannon1951prediction, deletang2023language}, and aggregate corpus gzip compressibility correlates with scaling-law shifts across domains \citep{huang2024compression, pandey2024gzip}.
+For targeted data selection, \citet{yin2024entropy} use incremental compression ratios to select diverse instruction-tuning subsets, and ZIP-FIT \citep{obbad2024zipfit} uses pairwise Normalized Compression Distance \citep{cilibrasi2005clustering} to align fine-tuning data with a target domain.
+Unlike pairwise or incremental corpus objectives that condition on a target distribution or growing subset, \textsc{Compel} applies a fixed per-document framed-LZ4 byte ratio threshold $[0.65, 0.80]$ independently to every web document.
+Our work tests whether such a single-document byte compression band improves general pretraining beyond the document-length distribution it induces.

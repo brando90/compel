@@ -80,8 +80,8 @@ def ci(d, alpha: float = 0.05) -> dict:
     )
 
 
-def evaluate_h08_a(c_vs_unf: dict, delta: float = DELTA) -> str:
-    if c_vs_unf.get("n", 0) < 6 or c_vs_unf.get("lo") is None:
+def evaluate_h08_a(c_vs_unf: dict, delta: float = DELTA, all_done: bool = True) -> str:
+    if not all_done or c_vs_unf.get("n", 0) < 6 or c_vs_unf.get("lo") is None:
         return f"PENDING (n={c_vs_unf.get('n', 0)}/6)"
     if c_vs_unf["hi"] < 0.0 and c_vs_unf["mean"] <= -delta:
         return "BENEFIT_SUPPORTED"
@@ -90,10 +90,12 @@ def evaluate_h08_a(c_vs_unf: dict, delta: float = DELTA) -> str:
     return "INCONCLUSIVE"
 
 
-def evaluate_h08_b(c_vs_hi: dict, delta: float = DELTA) -> str:
-    if c_vs_hi.get("n", 0) < 6 or c_vs_hi.get("lo") is None:
+def evaluate_h08_b(c_vs_hi: dict, delta: float = DELTA, all_done: bool = True) -> str:
+    """Strictly disjoint branches (AMENDMENT_01, 0/24 runs finished):
+    Since lo <= mean, (hi < 0 and mean <= -delta) and (lo > -delta) cannot overlap."""
+    if not all_done or c_vs_hi.get("n", 0) < 6 or c_vs_hi.get("lo") is None:
         return f"PENDING (n={c_vs_hi.get('n', 0)}/6)"
-    if c_vs_hi["hi"] < 0.0:
+    if c_vs_hi["hi"] < 0.0 and c_vs_hi["mean"] <= -delta:
         return "UPPER_TAIL_WORSE"
     if c_vs_hi["lo"] > -delta:
         return "NO_UPPER_TAIL_PENALTY"
@@ -177,21 +179,6 @@ def run_analysis08(O07: str, O08: str, OUT: str) -> dict:
             "length_shift_lenmatch_minus_unfiltered": ci(triples_len),
             "max_identity_residual_nats": max_resid,
         }
-        res["verdicts"][c] = {
-            "H08_A_compel_vs_unfiltered": evaluate_h08_a(res["small"][c]["compel-unfiltered"]["primary"]),
-            "H08_B_compel_vs_highcr": evaluate_h08_b(res["small"][c]["compel-highcr"]["primary"]),
-        }
-
-        res["lmeval"][c] = {}
-        for arm in ALL_ARMS:
-            L_runs = [lm(c, t, arm) for t in P]
-            L_runs = [x for x in L_runs if x]
-            res["lmeval"][c][arm] = (
-                ({k: float(np.mean([x[k] for x in L_runs])) for k in L_runs[0]} | {"n": len(L_runs)})
-                if L_runs
-                else None
-            )
-
     n08_done = 0
     runs08 = {}
     for c in ["fineweb", "dclm"]:
@@ -207,6 +194,35 @@ def run_analysis08(O07: str, O08: str, OUT: str) -> dict:
                         "seed": r[1]["seed"],
                         "elapsed_s": r[0]["elapsed_s"],
                     }
+    all_24_done = n08_done == 24
+    for c in ["fineweb", "dclm"]:
+        res["verdicts"][c] = {
+            "H08_A_compel_vs_unfiltered": evaluate_h08_a(
+                res["small"][c]["compel-unfiltered"]["primary"], all_done=all_24_done
+            ),
+            "H08_B_compel_vs_highcr": evaluate_h08_b(
+                res["small"][c]["compel-highcr"]["primary"], all_done=all_24_done
+            ),
+        }
+    # Conjunctive two-corpus summary matching Exp 07 multiplicity rule
+    va = [res["verdicts"][c]["H08_A_compel_vs_unfiltered"] for c in ["fineweb", "dclm"]]
+    vb = [res["verdicts"][c]["H08_B_compel_vs_highcr"] for c in ["fineweb", "dclm"]]
+    res["verdicts"]["conjunctive_two_corpus"] = {
+        "H08_A_both_corpora": (
+            "PENDING" if not all_24_done else (
+                "BENEFIT_SUPPORTED" if all(x == "BENEFIT_SUPPORTED" for x in va) else (
+                    "BENEFIT_RULED_OUT" if all(x == "BENEFIT_RULED_OUT" for x in va) else "INCONCLUSIVE"
+                )
+            )
+        ),
+        "H08_B_both_corpora": (
+            "PENDING" if not all_24_done else (
+                "UPPER_TAIL_WORSE" if all(x == "UPPER_TAIL_WORSE" for x in vb) else (
+                    "NO_UPPER_TAIL_PENALTY" if all(x == "NO_UPPER_TAIL_PENALTY" for x in vb) else "INCONCLUSIVE"
+                )
+            )
+        ),
+    }
     res["audit"] = {"n_exp08_runs_done": n08_done, "n_exp08_target": 24, "runs08": runs08}
 
     with open(f"{OUT}/analysis08.json", "w") as fh:

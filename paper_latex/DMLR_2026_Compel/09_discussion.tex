@@ -1,28 +1,31 @@
 % !TEX root = 00_dmlr_compel.tex
-\section{Discussion and Limitations}\label{sec:discussion}
+\section{Discussion, Caveats, and What Survives}\label{sec:discussion}
 
-\textsc{Compel} was designed to address a fundamental challenge in large-scale language model training: identifying and filtering high-quality data from internet-scale corpora without incurring the cost of large models, supervision, or inference.
-While individual gains from \textsc{Compel} filtering are modest (+0.4--1.1 points), our results demonstrate that these gains are consistent across datasets and model sizes, achieved with negligible computational overhead.
+\subsection{Summary of What Survives vs.\ What Does Not}
 
-Prior work shows that small, reproducible accuracy improvements can have outsize benefits at scale \citep{marion2023less, ankner2024perplexed, tirumala2023d4}.
-For example, a 1-point improvement in accuracy at trillion-token scale can eliminate the need for hundreds of thousands of additional training steps or significantly reduce reliance on larger, more costly models.
-We do not test this extrapolation ourselves; we report it as the scaling argument made by prior work, and our largest verified setting is 167 billion tokens at 8B parameters.
+Our pre-registered experiments separate three distinct empirical claims that were previously bundled together under \textsc{Compel}:
+\begin{itemize}[leftmargin=1.35em,topsep=2pt,itemsep=1pt]
+\item \textbf{Refuted at $51.5\text{M}$ scale, with directional agreement at $124.4\text{M}$ (``beyond-length interior sweet spot''):} At fixed token-weighted document-length distributions, keeping $\mathrm{CR} \in$ $[0.65, 0.80]$ rules out an out-of-domain loss benefit $\ge 0.01$ nats/token across six disjoint $51.5\text{M} \times 300\text{M}$-token partitions on both FineWeb and DCLM (with consistent positive point estimate $+0.0072$ $[-0.0101, +0.0246]$ at $124.4\text{M} \times 1.0\text{B}$ tokens on FineWeb, $n = 3$), and underperforms simple minimum-length filtering ($\ge 1{,}865$ bytes) on FineWeb-EDU loss.
+\item \textbf{Confirmed (``avoiding the extreme repetitive tail and CPU speed''):} Concentrating the most repetitive documents at matched length (\texttt{lowcr}) degrades out-of-domain loss by $0.0647$--$0.0773$ nats/token, and \texttt{lz4.frame} runs $23.7\times$ faster per single CPU thread than the DCLM fastText classifier.
+Plain length matching already places $71.8\%$--$73.5\%$ of its selected tokens inside $\mathrm{CR} \in [0.65, 0.80]$ (distributional in-band share; exact document overlap with \texttt{compel} is $22.1\%$--$25.1\%$) and avoids the extreme low-CR tail without a compression pass.
+\item \textbf{Narrow salvageable sub-signal (untested in large-scale pretraining):} Removing length confounding via a fixed $2{,}048$-byte window ($\mathrm{CR}_{2048}$) and using compressibility \emph{monotonically} ($-\mathrm{CR}_{2048}$ rather than an interior band, optionally paired with a modest extreme-duplicate guard $\mathrm{CR} \ge 0.40$ on raw un-deduplicated crawls) retains a weak positive quality correlation ($\mathrm{AUROC} = 0.644$ vs.\ $0.551$ among $\ge 2{,}048$-byte FineWeb documents).
+Whether $-\mathrm{CR}_{2048}$ improves language-model pretraining over minimum-length filtering remains an open empirical question.
+\end{itemize}
 
-By offering a simple, domain-agnostic filter that drops into existing pipelines, \textsc{Compel} provides a practical path toward higher-quality data at minimal cost---helping bridge the gap between dataset scale and dataset quality.
+\subsection{Methodological Caveats of Experiment 07 and Scope Boundaries}\label{sec:caveats}
 
-Our approach has several limitations.
-First, compression thresholds were manually tuned based on observed distributions from reference corpora, which may not generalize optimally across diverse datasets or content domains.
-While these thresholds proved broadly effective, our analysis did not systematically explore their sensitivity or optimality due to computational constraints.
-Future work could automate this process by using adaptive threshold selection techniques that optimize filtering performance on small validation sets or leverage unsupervised clustering over compression distributions.
-
-Second, applying a fixed, global compression threshold across entire corpora inherently ignores variability across different content types or domains.
-More granular, adaptive filtering---especially tailored to specific domains such as code repositories, news, or social media content---could yield further performance gains.
-
-Third, we positioned \textsc{Compel} as a final refinement step in existing filtering pipelines.
-Although this demonstrated its complementary nature and consistent improvements, we believe compression-based filtering may provide greater value when applied earlier in data pipelines.
-Early-stage filtering can reduce the amount of data subject to more expensive processing, making full pipelines more efficient.
-
-Finally, the inherent simplicity of compression ratio as a scalar metric means it cannot capture semantic or nuanced linguistic content distinctions, consistent with the compressor-relative caveat of Section~\ref{sec:theory}.
-Hybrid approaches that combine compression-based signals with lightweight semantic or lexical features could address this shortcoming, refining dataset quality further without incurring significant computational overhead.
-
-Together, these limitations point to several promising directions: (1) adaptive thresholding based on unsupervised signal analysis, (2) domain-specific calibration, (3) early-stage integration into multi-pass pipelines, and (4) hybrid filters that combine compression with complementary lightweight signals.
+% Provenance: experiments/07_final_cr_beyond_length_test_start_13Dec2026/results.md (Limitations & Mega QA) and PUBLISHABILITY.md (#6, #9)
+Reporting a negative result requires the same candor about design limitations as a positive claim.
+Six caveats govern the interpretation of Experiment~07:
+\begin{enumerate}[leftmargin=1.5em,topsep=2pt,itemsep=1pt]
+\item \textbf{In-band distributional share in \texttt{lenmatch} ($72\%$--$74\%$):} Because \texttt{lenmatch} samples unconditionally across each full partition within \textsc{Compel}'s byte-length bins, $73.5\%$ (FineWeb) and $71.8\%$ (DCLM) of \texttt{lenmatch} tokens fall distributionally inside $\mathrm{CR} \in$ $[0.65, 0.80]$, while exact shared-document overlap with \texttt{compel} is $22.1\%$--$25.1\%$ at $51.5\text{M}$ ($36.9\%$ at $124.4\text{M}$).
+Consequently, \texttt{compel - lenmatch} tests the operational effect of replacing the $26.5\%$--$28.2\%$ out-of-band token share at matched length rather than a disjoint-complement contrast.
+\item \textbf{In-band spillover in \texttt{lowcr} ($45\%$--$54\%$):} Because many byte-length bins contain fewer than $q_b$ tokens with $\mathrm{CR} < 0.65$, \texttt{lowcr} draws $53.5\%$ (FineWeb) and $44.9\%$ (DCLM) of its tokens from the lower portion of $[0.65, 0.80]$ ($22.5\%$--$23.1\%$ document overlap with \texttt{compel}), diluting \texttt{lowcr} relative to a pure $\mathrm{CR} < 0.65$ subset.
+\item \textbf{Residual CR and tokens-per-byte shifts across matched arms:} Matching UTF-8 byte-length bins with GPT-2 token quotas leaves small differences in token-weighted mean $\mathrm{CR}$ (\texttt{compel} $0.720$ vs.\ \texttt{lenmatch} $0.713$ on FineWeb; $0.708$ vs.\ $0.696$ on DCLM) and tokens per byte ($0.2235$ vs.\ $0.2229$ on FineWeb; $0.2167$ in \texttt{lowcr}).
+\item \textbf{Shard-0 evaluation slices and ID-only FineWeb-EDU pool exclusion:} The $5.00\text{M}$-token Wikipedia and C4-en validation sets were drawn from shard $0$ of each dataset after $<20\%$ 13-gram decontamination against both training pools.
+For the secondary FineWeb-EDU validation set, exact pool exclusion used document IDs rather than uniform resource locator (URL) hashes (URL hashes were omitted when reconstructing metadata after an out-of-memory crash during initial preparation), while 13-gram decontamination ran identically on all evaluation sets.
+\item \textbf{Non-independence of cross-corpus pooling and the $124\text{M}$ scale check:} Seeds \texttt{0..5} were reused across FineWeb and DCLM (empirical cross-corpus partition correlation $r = -0.18$), so the Welch--Satterthwaite pooled interval ($+0.0079$ $[+0.0024, +0.0134]$) is reported strictly descriptively.
+Likewise, the three $124\text{M} \times 1.0\text{B}$ FineWeb runs reuse pooled partition documents ($\{0,1\}$, $\{2,3\}$, $\{4,5\}$) and provide an underpowered sign check ($n = 3$, $t = 4.303$), not an independent large-scale confirmation.
+\item \textbf{Model scale, architecture, and missing arms in the frozen 42-run grid:} Our controlled multi-seed pretraining experiments use one tokenizer (GPT-2 BPE), one decoder architecture family at $51\text{M}$--$124\text{M}$ parameters, a single pass over $0.3\text{B}$--$1.0\text{B}$ tokens, and final-step evaluation; they do not rule out different scaling behavior at multi-billion-parameter, $100\text{B}+$-token regimes if tested with multi-seed length controls.
+Finally, the frozen 42-run Experiment~07 protocol did not include \texttt{unfiltered} or \texttt{highcr} arms (Experiment~06 covered \texttt{unfiltered} and \texttt{minlen} on FineWeb across 4 seeds, and companion Experiment~08 adds \texttt{unfiltered} and \texttt{highcr} across all 6 FineWeb and DCLM partitions).
+\end{enumerate}

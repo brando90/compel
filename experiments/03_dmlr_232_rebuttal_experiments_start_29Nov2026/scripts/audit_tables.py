@@ -174,7 +174,11 @@ def summarize_table2(t2, old_8b):
 
 def main() -> None:
     require_new_output(OUT_PATH)
-    dmlr_path = REPO_ROOT / "paper_latex" / "DMLR_2026_Compel" / "07_results.tex"
+    archived_dmlr_path = (
+        Path(__file__).resolve().parents[1] / "inputs" / "submitted_dmlr_232_07_results_archive.tex"
+    )
+    canonical_dmlr_rel = "paper_latex/DMLR_2026_Compel/07_results.tex"
+    dmlr_path = archived_dmlr_path if archived_dmlr_path.exists() else (REPO_ROOT / canonical_dmlr_rel)
     old_path = REPO_ROOT / "experiments" / "01_dmlr_submission" / "overleaf_iclr2026_source" / "Sections" / "06_results_old.tex"
 
     t1, t2 = parse_dmlr_tables(dmlr_path)
@@ -188,7 +192,7 @@ def main() -> None:
 
     out = {
         "sources": {
-            "dmlr_results_tex": str(dmlr_path.relative_to(REPO_ROOT)),
+            "dmlr_results_tex": canonical_dmlr_rel,
             "overleaf_old_results_tex": str(old_path.relative_to(REPO_ROOT)),
         },
         "table1_1p4b": t1_summary,

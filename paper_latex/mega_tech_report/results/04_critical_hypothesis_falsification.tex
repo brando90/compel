@@ -1,0 +1,33 @@
+%% title: Pre-registered critical hypothesis falsification F1--F6: posterior quality monotonicity, LZ4 framing overhead, and UTF-8 script bias (11-29-2026)
+%% result-date: 11-29-2026
+%% result-time: 17:39
+%% experiment: 04_critical_hypothesis_falsification_start_29Nov2026
+%% headline: Interior $[0.65, 0.80]$ band loses to minimum length $\ge 1{,}865$~B on held-out FineWeb ($-0.0384$, $p = 0.001$) and discards top FineWeb-EDU texts ($\mathrm{CR} < 0.65$ keep $14.86\%$ vs.\ $7.58\%$); fixed-window $-\mathrm{CR}_{2048}$ breaks length confounding ($\rho = +0.090$, AUROC $0.644$).
+
+\subsection*{Bottom line}
+Under the pre-registered six-test falsification protocol (\texttt{F1--F6}, commit \texttt{83c472d}), Compel's interior sweet-spot hypothesis is falsified on educational quality while uncovering why marginal densities misled. On a held-out FineWeb test split ($n = 2{,}500$ of $N = 5{,}000$ documents scored by \texttt{HuggingFaceTB/fineweb-edu-classifier}, higher $0$--$5$ score is better), documents inside $[0.65, 0.80]$ score \emph{lower} than documents with $\mathrm{CR} < 0.65$ ($\text{Band} - \text{Low} = -0.223$ $[-0.352, -0.096]$, Holm-adjusted permutation $p = 0.0010$; educational keep rate $7.58\%$ vs.\ $14.86\%$), and a train-calibrated minimum-length filter ($\text{bytes} \ge 1{,}865$) beats Compel ($\text{Compel} - \text{MinLen} = -0.0384$ $[-0.0632, -0.0137]$, $p = 0.001$). Truncating clean C4-en prose ($n = 500$) to $60$--$140$ bytes produces median $\mathrm{CR} = 1.383$--$1.150$ purely from LZ4 frame-header overhead, and even at fixed $2{,}048$-byte prefixes ($\mathrm{CR}_{2048}$), $[0.65, 0.80]$ retention drops from $68.6\%$ on English C4 to $37.5\%$ on Chinese and $40.9\%$ on Arabic.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l l r l l@{}}
+\toprule
+Test & Population \& Split ($n$) & Primary Metric \& Subtraction Order & Estimate [95\% CI] / Test Statistic & Pre-Registered Verdict \\ \midrule
+F1 & FineWeb held-out \texttt{test} ($n = 2{,}500$) & FineWeb-EDU score: $\text{Band }[0.65,0.80] - \text{Low }(<0.65)$ & $-0.223\,[-0.352, -0.096]$, $p_{\text{Holm}}=0.0010$ & Falsified (monotonic $\rho = -0.456$) \\
+F2 & FineWeb \texttt{test} ($2{,}500$) \& 5-fold CV ($5{,}000$) & Score $\text{Compel} - \text{MinLen}$; OOF $\Delta\mathrm{AUROC}([\log\text{B}+\text{CR}] - \log\text{B})$ & $-0.0384\,[-0.0632, -0.0137]$; $+0.0351\,[+0.0174, +0.0523]$ & Band loses; monotonic $-\mathrm{CR}$ real \\
+F3 & FineWeb $\ge 2{,}048$~B ($2{,}180$); C4-en ($500$) & $\mathrm{AUROC}(-\mathrm{CR}_{2048})$ vs.\ $\log\text{B}$; C4 $60$~B / $140$~B CR & $0.644$ vs.\ $0.551$ ($\rho=+0.090$); CR $1.383$ / $1.150$ & Framing artifact + $\mathrm{CR}_{2048}$ decouples \\
+F4 & 4 corpora $\times$ 6 byte strata ($20{,}000$ each) & $[0.65, 0.80]$ keep in $\ge 8{,}192$~B (FW-EDU vs.\ FW) & $32.6\%$ vs.\ $48.1\%$ (FW-EDU CR $-0.015$ to $-0.038$) & Penalizes long educational prose \\
+F5 & 1.4B \& 8B Marin tables ($n = 13$ tasks) & Exact $2^{13}$ sign-flip $p$ \& 4-headline $p_{\text{Holm}}$ & All 4 CIs span $0$; $p \ge 0.159$, $p_{\text{Holm}} \ge 0.636$ & Statistically null across tasks \\
+F6 & Multilingual C4 ($\ge 2\text{ KB}$ of $5{,}000$/lang, $n{=}1{,}598..3{,}139$) & $[0.65, 0.80]$ keep at fixed $2{,}048$ UTF-8 bytes & \texttt{en} $68.6\%$, \texttt{es} $67.2\%$, \texttt{de} $62.5\%$, \texttt{zh} $37.5\%$, \texttt{ar} $40.9\%$ & Falsified (UTF-8 byte-density bias) \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item \texttt{HuggingFaceTB/fineweb-edu-classifier} scores educational tone on the leading $512$ tokens (truncating $>2\text{ KB}$ documents, which mechanically attenuates full-document $\log(\text{bytes})$ AUROC inside the $\ge 2{,}048$-byte subset in \texttt{F3}).
+  \item FineWeb is already MinHash-deduplicated ($0.6\%$ of documents have $\mathrm{CR} < 0.55$); un-deduplicated raw Common Crawl archives may still benefit from a modest extreme-boilerplate floor ($\mathrm{CR} \ge 0.40$).
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item \textbf{Scorer, hardware \& software:} Single-call classifier \texttt{HuggingFaceTB/fineweb-edu-classifier} (revision \texttt{284663cb}, \texttt{max\_length=512}) on Apple M1 Max (\texttt{mps}, Python 3.11.6, \texttt{lz4==4.4.5}, \texttt{transformers==4.57.2}, seed $20261129$); orchestrated via Antigravity + 2-stage \texttt{agy} Mid QA.
+  \item \textbf{Links:} Canonical ledger \path{experiments/04_critical_hypothesis_falsification_start_29Nov2026/results.md}; Companion Google Doc \url{https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit}; pre-registration \href{https://github.com/brando90/compel/commit/83c472d}{\texttt{83c472d}}, result commit \href{https://github.com/brando90/compel/commit/77f04fe}{\texttt{77f04fe}}.
+\end{itemize}

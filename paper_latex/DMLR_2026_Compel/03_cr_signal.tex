@@ -1,17 +1,14 @@
 % !TEX root = 00_dmlr_compel.tex
-\section{Compression Ratio as a Signal of Data Quality}\label{sec:cr-signal}
+\section{Why Marginal Compression-Ratio Distributions Mislead}\label{sec:cr-signal}
 
-We propose compression ratio as a lightweight, model-free proxy for textual data quality.
-Let $x$ be a document and $c(x)$ its compressed representation using a lossless compression algorithm $c$.
-We define the \emph{compression ratio} of a string $x$ as:
+Let $x$ denote a document encoded in UTF-8 bytes and $c(x)$ its lossless compressed byte sequence under framed Lempel-Ziv 4 (\texttt{lz4.frame.compress}, default level $0$).
+The document's byte \emph{compression ratio} is:
 \begin{equation}\label{eq:cr}
 \mathrm{CR}(x) = \frac{\mathrm{num\_bytes}(c(x))}{\mathrm{num\_bytes}(x)},
 \end{equation}
-where $\mathrm{num\_bytes}(\cdot)$ denotes the number of bytes.
-In this work, we use the LZ4 compressor\footnote{\url{https://lz4.github.io/lz4/}}, selected for its speed and streaming compatibility.
-While using different compressors is cheap and fast, pretraining LMs is not.
-Due to a limited compute budget, we therefore chose to prioritize a single compressor on multiple datasets and multiple language models, over multiple compressors on fewer datasets and LMs, because strong evidence for one compressor is better than weak evidence for multiple compressors.
-To the best of our knowledge, our results do not rely on any specifics of LZ4, and so we conjecture that other compressors would work equally well; experiments would be necessary to test this, and we lacked the compute required.
+where lower values indicate greater byte-level compressibility and values above $1.0$ occur when compressor framing headers exceed byte savings on short strings.
+
+\subsection{The Observational Motivation for \texorpdfstring{\textsc{Compel}}{Compel}}\label{sec:obs-motivation}
 
 \begin{figure}[t]
 \centering
@@ -19,49 +16,59 @@ To the best of our knowledge, our results do not rely on any specifics of LZ4, a
 \includegraphics[width=0.49\textwidth]{fig3_cr_c4.png}\\[2pt]
 \includegraphics[width=0.49\textwidth]{fig3_cr_fineweb_edu.png}\hfill
 \includegraphics[width=0.49\textwidth]{fig3_cr_dclm.png}
-\caption{\textbf{Compression ratio distributions across datasets.}
-Each panel shows the LZ4 compression-ratio distribution of 1 million randomly sampled documents from the respective corpus.
-\textbf{Top left:} Twitter (noisy, informal) skews high, with median CR $1.28$, reflecting structural noise and short, unstructured content.
-\textbf{Top right:} C4 (minimally filtered) is broad with substantial tails.
-\textbf{Bottom left:} FineWeb-EDU (heuristic plus classifier filtering) is more centralized.
-\textbf{Bottom right:} DCLM (highly curated) peaks sharply near $0.75$.
-As perceived dataset quality improves, the distribution narrows and centralizes.}
+\caption{\textbf{Historical marginal LZ4 compression-ratio histograms that originally motivated \textsc{Compel} ($N = 10^6$ documents each).} \textbf{Top left:} Twitter skews above $1.0$ (median $\mathrm{CR} = 1.28$) because short tweets incur fixed LZ4 frame-header overhead (Section~\ref{sec:theory}).
+\textbf{Top right:} Historical C4 histogram (displaying median $0.68$ on an unarchived early C4 extract; reproducible \texttt{lz4.frame.compress} streaming on \texttt{allenai/c4} \texttt{en} yields median $0.815$ due to short paragraphs, Table~\ref{tab:retention}).
+\textbf{Bottom left:} FineWeb-EDU concentrates near $0.73$.
+\textbf{Bottom right:} DCLM peaks near $0.76$.
+Although marginal distributions narrow as corpus curation increases, Section~\ref{sec:length-confound} shows this shift is largely driven by document byte length.}
 \label{fig:cr-distributions}
 \end{figure}
 
-Figure~\ref{fig:examples} shows examples of documents across different compression ratio bands.
-Manual examination suggests that documents with compression ratios in a Goldilocks zone seem to correspond with higher quality text.
-Low compression ratio documents frequently exhibit repetitive, templated text or keyword stuffing, while those with high compression ratios often feature noise, mixed-language content, or irregular formatting.
-The intermediate range consistently contains structured, coherent, and informative text.
-
-While these qualitative insights are compelling, we seek a more rigorous quantitative assessment.
-To do this, we examine how compression ratio distributions change across datasets known to vary widely in quality.
-Specifically, we ask: \emph{Do higher-quality datasets systematically exclude documents at the extremes of compression ratio distributions?}
-
-To quantitatively investigate this, we analyze compression ratios over a random sample of 1 million documents from each of four corpora: C4, FineWeb-EDU, DCLM, and Twitter.
-These datasets span a broad spectrum of curation strategies and observed downstream quality.
-C4 is a minimally filtered Common Crawl dataset \citep{dodge2021documenting}; FineWeb-EDU applies heuristic and classifier-based filtering \citep{penedo2024fineweb}; DCLM undergoes model-based filtering \citep{li2024datacomp}; and Twitter consists of informal, noisy, and unstructured web content \citep{mohammad2018semeval, barbieri2018semeval}.
-Figure~\ref{fig:cr-distributions} illustrates that as perceived dataset quality improves, compression ratio distributions become narrower and more centralized.
-Lower-quality datasets like C4 have broader distributions with substantial tails, whereas higher-quality datasets such as DCLM exhibit tight, centralized distributions, effectively dropping documents with extreme compression ratios.
-
-These correlational observations motivate a causal exploration: whether actively filtering documents based on compression ratio can concretely enhance downstream language model performance.
-We explore this causal hypothesis in Section~\ref{sec:results}.
-
-\subsection{Alignment with Existing Quality Signals}\label{sec:alignment}
-
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.72\textwidth]{fig4_fwedu_classifier_kde.png}
-\caption{\textbf{Compression ratio mirrors many decisions made by the FineWeb-EDU quality classifier.}
-We plot kernel-density estimates of the LZ4 compression ratio for one million randomly-sampled documents that the classifier \emph{keeps} (blue) versus \emph{discards} (red).
-Lower ratios indicate text that is highly compressible (repetitive/boilerplate), whereas very high ratios often correspond to noisy or degenerate content.}
+\includegraphics[width=0.70\textwidth]{fig4_fwedu_classifier_kde.png}
+\caption{\textbf{Normalized class-conditional compression-ratio density histograms $p(\mathrm{CR} \mid \text{decision})$ for the FineWeb-EDU classifier ($N = 10^6$).} Because $94.1\%$ of raw FineWeb documents have $\mathrm{CR} \ge 0.65$, the conditional density $p(\mathrm{CR} \mid \text{kept})$ peaks inside $[0.65, 0.80]$ even though the posterior acceptance rate $P(\text{kept} \mid \mathrm{CR})$ is highest for $\mathrm{CR} < 0.65$ (Figure~\ref{fig:cr-vs-length}B).}
 \label{fig:fwedu-kde}
 \end{figure}
 
-Figure~\ref{fig:fwedu-kde} provides evidence that compression ratio aligns closely with decisions made by the FineWeb-EDU quality classifier.
-Documents accepted by this classifier predominantly occupy an intermediate compression ratio range (approximately 0.65--0.80), reflecting text that is sufficiently informative yet neither overly repetitive nor excessively noisy.
-Conversely, documents discarded by the classifier display a broader compression ratio distribution, encompassing both highly repetitive (low compression) and noisy or irregular (high compression) extremes.
+Figures~\ref{fig:cr-distributions} and~\ref{fig:fwedu-kde} display the two correlational plots that originally motivated \textsc{Compel}.
+Across $10^6$-document samples of Twitter \citep{mohammad2018semeval, barbieri2018semeval}, C4 \citep{dodge2021documenting}, FineWeb-EDU \citep{penedo2024fineweb}, and DCLM \citep{li2024datacomp}, more heavily curated datasets concentrate more tightly around $\mathrm{CR} \in$ $[0.65, 0.80]$ (Figure~\ref{fig:cr-distributions}).
+Similarly, plotting normalized class-conditional densities $p(\mathrm{CR} \mid \text{kept})$ versus $p(\mathrm{CR} \mid \text{discarded})$ for the FineWeb-EDU quality classifier shows the accepted density peaking inside $[0.65, 0.80]$ (Figure~\ref{fig:fwedu-kde}).
 
-This alignment underscores compression ratio's utility as an intuitive, distributional proxy for textual quality, capturing much of the information implicitly used by more computationally demanding, model-based classifiers.
-Nevertheless, the notable overlap between the ``kept'' and ``discarded'' distributions indicates inherent limitations of rigid thresholding strategies.
-Many documents near the decision boundaries remain challenging to classify accurately via compression ratio alone.
+\subsection{Deconfounding Document Length and Posterior Quality}\label{sec:length-confound}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_cr_vs_length_scatter.pdf}
+\caption{\textbf{Framed LZ4 compression ratio is strongly confounded with document length, and educational quality rises broadly as $\mathrm{CR}$ decreases.} \textbf{Panel A:} Across $N = 5{,}000$ raw FineWeb documents scored by \texttt{HuggingFaceTB/fineweb-edu-classifier}, $\mathrm{CR}$ falls sharply with UTF-8 byte length (plotted sample Spearman $\rho = -0.876$; $\rho = -0.868$ on $N = 100{,}000$ streamed documents in Experiment~05), and truncating $n = 500$ clean C4-en articles (red dashed curve) reproduces $\mathrm{CR} > 1.0$ below $300$ bytes via LZ4 frame overhead.
+\textbf{Panel B:} On the held-out FineWeb test split ($n = 2{,}500$, $95\%$ bootstrap confidence intervals), mean FineWeb-EDU score ($0$--$5$, higher is better) and binary keep rate ($\mathrm{clip}(\mathrm{round}(\text{score}), 0, 5) \ge 3$, equivalently $\text{score} \ge 2.5$) are higher in both $\mathrm{CR} < 0.65$ strata ($[0.55, 0.65)$ mean $1.609$, keep $14.3\%$; $<0.55$ mean $1.499$, keep $20.0\%$, $n=15$) than inside $[0.65, 0.80]$ (mean $1.375$, keep $7.6\%$).}
+\label{fig:cr-vs-length}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_band_retention_by_length.pdf}
+\caption{\textbf{Within UTF-8 byte-length strata ($N = 20{,}000$ streamed training documents per corpus), $[0.65, 0.80]$ behaves as a soft length gate and penalizes long educational articles.} \textbf{Panel A:} Retention in $[0.65, 0.80]$ is $1.1\%$--$4.6\%$ for $[256, 512)$-byte documents, rises to $81.0\%$--$90.5\%$ for $[2{,}048, 8{,}192)$-byte documents, and drops on $\ge 8{,}192$-byte documents, retaining only $32.6\%$ of long FineWeb-EDU documents versus $48.1\%$ of raw FineWeb.
+\textbf{Panel B:} Inside every byte-length stratum, FineWeb-EDU has a \emph{lower} median $\mathrm{CR}$ than raw FineWeb ($-0.015$ to $-0.038$, Mann--Whitney $U$ $p \le 3.1 \times 10^{-19}$), whereas DCLM has slightly higher median $\mathrm{CR}$ ($+0.005$ to $+0.006$) in every $\ge 2{,}048$-byte bin.}
+\label{fig:retention-by-length}
+\end{figure}
+
+Conditioning on document byte length and inspecting posterior quality $P(\text{kept} \mid \mathrm{CR})$ reverses the interior-sweet-spot interpretation (Figures~\ref{fig:cr-vs-length} and~\ref{fig:retention-by-length}).
+
+% Provenance: experiments/05_dmlr_rebuttal_snap_diagnostics_start_29Nov2026/results.md (Section 2)
+\paragraph{Strong negative correlation with log byte length.}
+On $N = 100{,}000$ streamed training documents per corpus (Experiment~05), Spearman rank correlation between UTF-8 byte length and $\mathrm{CR}(x)$ is $\rho = -0.868$ on FineWeb (Pearson $r(\log\text{bytes}, \mathrm{CR}) = -0.860$), $\rho = -0.832$ on FineWeb-EDU ($r = -0.831$), and $\rho = -0.868$ on DCLM ($r = -0.870$).
+On FineWeb, median document length inside $[0.65, 0.80]$ is $3{,}023$ bytes (interquartile range $[2{,}039, 4{,}550]$) versus $972$ bytes ($[609, 1{,}621]$) outside the band, with quartile keep rates rising from $4.7\%$ in byte quartile Q1 and $30.9\%$ in Q2 to $77.2\%$ in Q3 and $78.1\%$ in Q4.
+
+% Provenance: experiments/04_critical_hypothesis_falsification_start_29Nov2026/results.md (F1, F2)
+\paragraph{Base-rate inversion in Figure~\ref{fig:fwedu-kde} and monotonic classifier alignment.}
+Figure~\ref{fig:fwedu-kde} peaked in $[0.65, 0.80]$ because of base rates: only $5.9\%$ ($297 / 5{,}000$) of raw FineWeb documents fall below $\mathrm{CR} = 0.65$.
+When we score $N = 5{,}000$ FineWeb documents directly with \texttt{HuggingFaceTB/fineweb-edu-classifier} (Experiment~04, 50/50 train/test split, seed $20261129$), held-out test documents ($n = 2{,}500$) inside $[0.65, 0.80]$ ($n = 1{,}174$, mean score $1.375$, keep rate $7.58\%$) score \emph{lower} than documents with $\mathrm{CR} < 0.65$ ($n = 148$, mean $1.598$, keep rate $14.86\%$), with difference $\text{Band} - \text{Low} = -0.223$ ($95\%$ bootstrap confidence interval $[-0.352, -0.096]$, Holm-adjusted permutation $p = 0.0010$) and keep-rate difference $-7.28$ percentage points ($[-13.54, -1.61]$, $p = 0.006$).
+On the same held-out test split, a train-calibrated minimum-length filter ($\text{bytes} \ge 1{,}865$, retention $47.24\%$) outperforms \textsc{Compel} (retention $46.96\%$) by $+0.0384$ score points ($\text{Compel} - \text{MinLen} = -0.0384$ $[-0.0632, -0.0137]$, $p = 0.001$; $+1.14$ percentage points higher educational keep rate).
+In five-fold stratified cross-validation ($N = 5{,}000$, positive class $\mathrm{clip}(\mathrm{round}(\text{score}), 0, 5) \ge 3$), adding compression-ratio features to $\log(\text{bytes})$ yields a modest discriminative gain over $\log(\text{bytes})$ alone (out-of-fold area under the receiver operating characteristic curve (AUROC) $0.718$ for $\log(\text{bytes}) + \mathrm{CR} + |\mathrm{CR} - 0.725|$ vs.\ $0.683$ for $\log(\text{bytes})$, $\Delta\mathrm{AUROC} = +0.0351$ $[+0.0174, +0.0523]$, $p = 0.001$; linear $-\mathrm{CR}$ alone achieves out-of-fold AUROC $0.718$, and $\mathrm{CR} + |\mathrm{CR} - 0.725|$ beats $\log(\text{bytes})$ by $+0.0342$ $[+0.0191, +0.0497]$, $p < 0.001$), whereas folding $-\mathrm{CR}$ into a two-sided band centered at $0.725$ ($-|\mathrm{CR} - 0.725|$) lowers univariate AUROC to $0.626$, below byte length alone.
+
+% Provenance: experiments/04_critical_hypothesis_falsification_start_29Nov2026/results.md (F4)
+\paragraph{Within-length-bin Simpson reversal across corpora.}
+Conditioning on six UTF-8 byte-length strata across $N = 20{,}000$ documents per corpus (Figure~\ref{fig:retention-by-length}) exposes two structural artifacts.
+First, unconditioned DCLM appears more compressible than FineWeb (median $\mathrm{CR} = 0.757$ vs.\ $0.789$) solely because DCLM documents are $56\%$ longer ($2{,}824$ vs.\ $1{,}811$ median bytes); within every byte bin $\ge 2{,}048$ bytes, DCLM actually has $+0.005$ to $+0.006$ \emph{higher} median $\mathrm{CR}$ than FineWeb.
+Second, educational prose in FineWeb-EDU is systematically more compressible than raw FineWeb in every byte bin ($-0.015$ to $-0.038$ median $\mathrm{CR}$), causing the $\tau_{\min} = 0.65$ cutoff to discard $67.4\%$ of FineWeb-EDU documents in the $\ge 8{,}192$-byte stratum.

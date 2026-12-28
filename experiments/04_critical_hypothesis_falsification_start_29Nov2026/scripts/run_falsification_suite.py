@@ -46,7 +46,14 @@ DEFAULT_CACHE_DIR = Path(
     )
 )
 TABLE_AUDIT_PATH = ROOT_DIR / "experiments/03_dmlr_232_rebuttal_experiments_start_29Nov2026/outputs/table_audit.json"
-DMLR_RESULTS_TEX = ROOT_DIR / "paper_latex/DMLR_2026_Compel/07_results.tex"
+_ARCHIVED_DMLR_RESULTS_TEX = (
+    ROOT_DIR / "experiments/03_dmlr_232_rebuttal_experiments_start_29Nov2026/inputs/submitted_dmlr_232_07_results_archive.tex"
+)
+DMLR_RESULTS_TEX = (
+    _ARCHIVED_DMLR_RESULTS_TEX
+    if _ARCHIVED_DMLR_RESULTS_TEX.exists()
+    else (ROOT_DIR / "paper_latex/DMLR_2026_Compel/07_results.tex")
+)
 OLD_RESULTS_TEX = ROOT_DIR / "experiments/01_dmlr_submission/overleaf_iclr2026_source/Sections/06_results_old.tex"
 MODEL_ID = "HuggingFaceTB/fineweb-edu-classifier"
 

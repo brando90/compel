@@ -1,0 +1,43 @@
+%% title: Historical 1.4B/8B table arithmetic audit, multi-corpus retention, and cross-compressor agreement (11-29-2026)
+%% result-date: 11-29-2026
+%% result-time: 15:59
+%% experiment: 03_dmlr_232_rebuttal_experiments_start_29Nov2026
+%% headline: Caught 1.4B DCLM macro-average bug (printed 0.466 to 0.470 vs.\ exact 0.4483 to 0.4503, $+0.20$~pp) and 8B ARC-Easy column swap ($+0.63$~pp vs.\ $+0.22$~pp); LZ4 correlates at $\rho = -0.84$ to $-0.87$ with $\log(\text{bytes})$ and $\rho = 0.968$--$0.981$ with zlib/gzip/zstd/brotli.
+
+\subsection*{Bottom line}
+Recomputing the 13-task benchmark averages printed in the original DMLR submission (\texttt{STFUn1wInn}) uncovered two table discrepancies: on $1.4\text{B}$ DataComp for Language Models (DCLM, $42\text{B}$ tokens), the printed macro average (\texttt{0.466} $\rightarrow$ \texttt{0.470}, $+0.40$~percentage points (pp)) differs from the exact unweighted mean of the 13 listed tasks (\texttt{0.4483} $\rightarrow$ \texttt{0.4503}, $+0.20$~pp, cross-task $95\%$ paired bootstrap confidence interval (CI) $[-0.72, +0.85]$~pp); on $8\text{B}$ FineWeb ($167\text{B}$ tokens), reordering columns from the archived Overleaf table (\texttt{06\_results\_old.tex}) left \texttt{ARC-Easy} unswapped (\texttt{0.5682} $\rightarrow$ \texttt{0.5745}, $+0.63$~pp $[-0.35, +1.75]$~pp on listed rows vs.\ \texttt{0.5703} $\rightarrow$ \texttt{0.5725}, $+0.22$~pp $[-0.80, +1.37]$~pp pre-swap). Across $N = 20{,}000$ streamed documents per corpus, Lempel-Ziv 4 (LZ4) frame compression ratio (CR) correlates strongly with $\log(\text{UTF-8 bytes})$ (Spearman $\rho = -0.837$ to $-0.872$) and agrees closely with \texttt{zlib}, \texttt{gzip-1}, \texttt{gzip-6}, \texttt{zstd-3}, and \texttt{brotli-4} ($\rho = 0.9682$--$0.9811$ on $N = 10{,}000$ FineWeb documents).
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Historical Single-Seed Setting ($n = 13$ tasks) & Printed Macro & Exact 13-Task Mean & $\Delta$ (+Compel $-$ Base, pp) & Cross-Task 95\% CI (pp) & $\Delta$ w/o COPA (pp) \\ \midrule
+1.4B FineWeb (42B tokens) & $0.424 \rightarrow 0.435$ & $0.4245 \rightarrow 0.4353$ & $+1.08$ & $[-0.10, +2.78]$ & $+0.34$ \\
+1.4B FineWeb-EDU (42B tokens) & $0.442 \rightarrow 0.449$ & $0.4418 \rightarrow 0.4494$ & $+0.75$ & $[-0.16, +1.68]$ & $+0.48$ \\
+1.4B DCLM (42B tokens, Bug A) & $0.466 \rightarrow 0.470$ & $0.4483 \rightarrow 0.4503$ & $+0.20$ & $[-0.72, +0.85]$ & $+0.05$ \\
+8B FineWeb (167B tokens, listed rows, Bug B) & $0.570 \rightarrow 0.572$ & $0.5682 \rightarrow 0.5745$ & $+0.63$ & $[-0.35, +1.75]$ & $+0.77$ \\
+8B FineWeb (pre-swap \texttt{06\_results\_old.tex}) & $0.570 \rightarrow 0.572$ & $0.5703 \rightarrow 0.5725$ & $+0.22$ & $[-0.80, +1.37]$ & $+0.32$ \\
+\bottomrule
+\end{tabular}}
+
+\medskip
+\FitWidth{\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Corpus ($N = 20{,}000$ streamed docs) & Median CR [IQR] & $[0.65, 0.80]$ Doc Keep [95\% CI] & Byte Keep & Llama-3 BPE Token Keep [95\% CI] & Spearman $\rho(\log\text{bytes}, \mathrm{CR})$ \\ \midrule
+FineWeb & $0.789\,[0.726, 0.866]$ & $48.0\%\,[47.3, 48.6]$ & $59.2\%$ & $58.8\%\,[57.2, 60.4]$ & $-0.872$ \\
+FineWeb-EDU & $0.733\,[0.682, 0.792]$ & $63.8\%\,[63.2, 64.5]$ & $52.1\%$ & $51.6\%\,[50.1, 53.1]$ & $-0.837$ \\
+DCLM-baseline-1.0 & $0.757\,[0.700, 0.823]$ & $58.5\%\,[57.8, 59.2]$ & $54.7\%$ & $54.4\%\,[52.8, 56.1]$ & $-0.862$ \\
+Colossal Clean Crawled Corpus (C4-en) & $0.815\,[0.735, 0.911]$ & $38.4\%\,[37.7, 39.0]$ & $56.0\%$ & $55.7\%\,[54.3, 57.1]$ & $-0.840$ \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Cross-task bootstrap CIs ($B = 10{,}000$, seed $20261129$) measure benchmark-selection variance across $n = 13$ tasks, not multi-seed pretraining variance (each historical Marin column was a single seed without a length control).
+  \item Streaming corpus prefixes ($N = 20{,}000$) use \texttt{Xenova/llama-3-tokenizer} for subword token retention; the blinded 150-document human evaluation sheet (\path{human_eval/human_eval_sheet.csv}) remains uncollected ($0$ human ratings filled).
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item \textbf{Harness, hardware \& software:} Local central processing unit (CPU) Python 3.11.6 scripts (\texttt{lz4==4.4.5}, \texttt{brotli==1.2.0}, \texttt{zstandard}, \texttt{torch==2.7.0}) on Apple \texttt{arm64} (10 logical CPUs), orchestrated via Antigravity (\texttt{Gemini 4 Neon}, XHigh).
+  \item \textbf{Links:} Canonical ledger \path{experiments/03_dmlr_232_rebuttal_experiments_start_29Nov2026/results.md}; Companion Google Doc \url{https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit}; first-result commit \href{https://github.com/brando90/compel/commit/f4026fd}{\texttt{f4026fd}}.
+\end{itemize}

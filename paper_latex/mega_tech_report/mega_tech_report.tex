@@ -1,0 +1,14 @@
+% Mega tech report: all results of this repo, one section per result, in chronological order (Rule 93).
+% Do not list results here by hand: build_mega_report.py regenerates mega_results.tex from results/*.tex.
+\documentclass[11pt]{article}
+\input{mega_preamble}
+\input{mega_meta}
+\title{Mega tech report: Compel empirical audits and pre-registered pretraining tests in chronological order}
+\author{Brando Miranda}
+\date{Built \MegaBuilt\ ($\MegaCount$ results)}
+\begin{document}
+\maketitle
+\noindent Every empirical audit and pre-registered experiment of \texttt{brando90/compel}, in the chronological order its result first landed on \texttt{main}. Each section is one fragment in \texttt{results/}; each experiment's \texttt{results.md} and the Companion Google Doc (\url{https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit}) remain the working record. Primary pretraining metric: out-of-domain non-end-of-sequence (no-EOS) cross-entropy loss in nats/token (lower is better; subtraction $A - B = \mathcal{L}(A) - \mathcal{L}(B)$ negative favours arm $A$).
+\bigskip
+\input{mega_results}
+\end{document}

@@ -1,54 +1,47 @@
 % !TEX root = 00_dmlr_compel.tex
-\section{Experiments}\label{sec:experiments}
+\section{Experimental Design}\label{sec:experiments}
 
-\subsection{Pretraining Corpora}\label{sec:corpora}
+To test whether $\mathrm{CR}(x) \in$ $[0.65, 0.80]$ improves pretraining data quality beyond document length, we pre-registered and executed two controlled GPT-2 pretraining studies on NVIDIA RTX A4000 graphics processing units (GPUs) (Experiments~06 and~07), pre-registered a companion 24-run decomposition extension (Experiment~08), and audited the historical single-seed $1.4\text{B}$ and $8\text{B}$ Marin LLaMA runs.
 
-We evaluate \textsc{Compel} on three widely-used corpora for language model pretraining:
+\subsection{Pre-Registered Study 1: Five-Arm Single-Pool Bake-Off (Experiment 06)}\label{sec:exp06-design}
+
+% Provenance: experiments/06_proxy_lm_bakeoff_start_02Dec2026/README.md and results.md (`5db1b6a`, `faccfa5`)
+Experiment~06 (pre-registered at commit \texttt{5db1b6a}) tests five filtering arms on a shared FineWeb \texttt{sample-10BT} pool (shards \texttt{000} and \texttt{001}), holding out validation documents via \texttt{md5(id) \% 200 == 0} before arm selection.
+Each arm writes $305\text{M}$ GPT-2 BPE tokens (with end-of-sequence (EOS) token \texttt{50256} appended per document) in a shared hash order (\texttt{md5('order:' + id)}): (1) \texttt{unfiltered} (all non-validation pool documents); (2) \texttt{compel} ($\mathrm{CR} \in$ $[0.65, 0.80]$, retaining $47.96\%$ of pool documents and $58.9\%$ of bytes); (3) \texttt{minlen} (UTF-8 byte length $\ge 1{,}865$, matching \textsc{Compel}'s document retention at $48.5\%$); (4) \texttt{lenmatch} (acceptance-rejection sampling across 40 quantile bins of $\log(\text{bytes})$ matching \textsc{Compel}'s byte-length distribution without inspecting $\mathrm{CR}$); and (5) \texttt{random} (Bernoulli keep probability $p = 0.477$).
+We train a $51.5\text{M}$-parameter GPT-2 decoder ($51{,}475{,}968$ parameters; $8$ layers, $d_{\text{model}} = 512$, $8$ heads, context $1{,}024$, tied embeddings) from scratch for $2{,}288$ steps at global batch $131{,}072$ tokens ($299{,}892{,}736$ training tokens, zero repeated windows) using AdamW ($\text{lr} = 10^{-3}$, cosine decay to $10^{-4}$, $2\%$ warmup, weight decay $0.1$, \texttt{bfloat16} autocast) across $4$ seeds (\texttt{0..3}, pairing initialization and window permutation across arms; $2$ seeds for descriptive \texttt{random}), totaling $18$ runs.
+Co-primary endpoints are final non-EOS cross-entropy validation losses (nats/token, $\le 5\text{M}$ tokens) on held-out FineWeb and ID-deduplicated FineWeb-EDU.
+
+\subsection{Pre-Registered Study 2: Six-Partition Multi-Corpus and Scale Test (Experiment 07)}\label{sec:exp07-design}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_token_length_hist_match.pdf}
+\caption{\textbf{Token-weighted 100-bin $\log(\text{UTF-8 bytes})$ length matching in Experiments~07 and~08 (\texttt{p0..p5}, $305\text{M}$ tokens built per arm).} Across both FineWeb (\textbf{Panel A}, max $L_1 = 0.00019$) and DCLM-baseline-1.0 (\textbf{Panel B}, max $L_1 = 0.00045$), \texttt{compel}, \texttt{lenmatch}, \texttt{lowcr}, and \texttt{highcr} satisfy identical per-bin GPT-2 token quotas well inside the pre-registered $L_1 < 0.02$ hard gate, contrasting sharply with \texttt{unfiltered} (gray), where $13.8\%$--$15.5\%$ of token mass sits in the longest byte bin.}
+\label{fig:hist-match}
+\end{figure}
+
+% Provenance: experiments/07_final_cr_beyond_length_test_start_13Dec2026/README.md and results.md (`a2e5889`, `b48cb8d`)
+Experiment~06 left open five methodological questions: seeds reused a single sampled pool, only FineWeb was tested, FineWeb-EDU validation favours long expository text, no CR-varied control at matched length was included, and only $51\text{M}$ parameters were tested.
+Experiment~07 (pre-registered via four-reviewer consensus at commit \texttt{a2e5889} before any training run) closes all five gaps across $42$ runs:
 \begin{itemize}[leftmargin=1.35em,topsep=2pt,itemsep=1pt]
-\item \textbf{FineWeb} \citep{penedo2024fineweb}: A 15-trillion-token web crawl filtered with domain heuristics and safety constraints.
-\item \textbf{FineWeb-EDU} \citep{penedo2024fineweb}: A 1.3-trillion-token educational subset extracted using a synthetic LLM classifier trained on LLaMA 3 70B-Instruct annotations.
-\item \textbf{DCLM} \citep{li2024datacomp}: A 4-trillion-token corpus derived from Common Crawl, curated to support high-accuracy model training with limited compute.
+\item \textbf{Two $\ge 10\text{B}$-token pools and six disjoint partitions:} We stream all $14$ shards of FineWeb \texttt{sample-10BT} ($14.59\text{M}$ documents, $10.11\text{B}$ training tokens) and sorted \path{global-shard_01/local-shard_0} files of \texttt{DCLM-baseline-1.0} ($\ge 10.5\text{B}$ training tokens).
+After holding out \texttt{md5(id) \% 200 == 0} for in-domain validation (\texttt{val\_all}, short $<1{,}865\text{ B}$, and long $\ge 1{,}865\text{ B}$), training documents are partitioned into $6$ strictly disjoint subsets \texttt{p0..p5} via \texttt{md5('part:' + id) \% 6} ($0$ cross-partition document overlap verified in preflight).
+Replicate $k \in \{0,\dots,5\}$ trains exclusively on partition \texttt{p}$k$ with seed $k$.
+\item \textbf{Per-bin token-quota length matching ($100$ bins):} Within each partition, we form $100$ quantile bins of $\log(\text{UTF-8 bytes})$ and set bin token quota $q_b$ proportional to \textsc{Compel}'s GPT-2 token share in bin $b$ ($\sum_b q_b = 305\text{M}$ tokens built; exactly $299{,}892{,}736$ tokens trained).
+Arm \texttt{compel} takes $\mathrm{CR} \in$ $[0.65, 0.80]$ documents in \texttt{md5('order:' + id)} order until $q_b$; \texttt{lenmatch} takes any documents in \texttt{md5('len:' + id)} order until $q_b$ ($\mathrm{CR}$ ignored); and \texttt{lowcr} takes documents in ascending $\mathrm{CR}$ order until $q_b$ (repetitive tail at matched length).
+Realized 100-bin token histograms match within $L_1 \le 0.00045$ (Figure~\ref{fig:hist-match}).
+\item \textbf{Scale check ($124\text{M}$ parameters $\times 1.0\text{B}$ tokens, FineWeb):} On pooled partition pairs $\{0,1\}$, $\{2,3\}$, and $\{4,5\}$ (\texttt{s0..s2}, seeds \texttt{100..102}), we train $12$-layer, $768$-width, $12$-head GPT-2 models ($124.4\text{M}$ parameters, $\text{lr} = 6 \times 10^{-4}$, $7{,}629$ steps = $999{,}948{,}288$ tokens) comparing \texttt{compel} versus \texttt{lenmatch} ($6$ runs; non-independent sign check).
+\item \textbf{13-gram-decontaminated out-of-domain primary endpoint and frozen rule:} To avoid classifier bias toward FineWeb-EDU, the sole inferential metric is the out-of-domain non-EOS loss composite $\mathcal{L}_{\text{primary}} = \frac{1}{2}(\mathcal{L}_{\text{Wikipedia}} + \mathcal{L}_{\text{C4-en}})$ ($5.00\text{M}$ tokens each from shard $0$ of \texttt{wikimedia/wikipedia} \texttt{20231101.en} and \texttt{allenai/c4} \texttt{en} validation, dropping any validation document with $\ge 20\%$ EOS-free 13-gram overlap against either pool: $2.0\%$ Wikipedia, $5.8\%$ C4-en, $8.7\%$ FineWeb-EDU dropped).
+Define paired $\Delta_c = \mathcal{L}_{\text{primary}}(\text{compel}) - \mathcal{L}_{\text{primary}}(\text{lenmatch})$ ($n = 6$, $\mathrm{df} = 5$, $t_{0.975,5} = 2.571$, two-sided $95\%$ confidence interval (CI), minimum meaningful benefit $\delta = 0.01$ nats/token).
+The frozen rule declares the hypothesis \textbf{CONFIRMED} iff in both corpora the $95\%$ CI upper bound of $\Delta_c$ is $< 0$ and mean $\Delta_c \le -0.01$ (with in-domain \texttt{val\_all} upper bound $< +0.01$, \texttt{compel - lowcr} lower bound $\le 0$, and $124\text{M}$ mean $\Delta < 0$); \textbf{REFUTED} iff in both corpora the $95\%$ CI lower bound of $\Delta_c$ is $> -0.01$ (ruling out a $\ge 0.01$-nat benefit, scoped to $51\text{M}/300\text{M}$ if $124\text{M}$ mean $\le -0.01$); and \textbf{INCONCLUSIVE} otherwise.
+All secondary losses and \texttt{lm-eval} v0.4.5 zero-shot tasks (\texttt{hellaswag}, \texttt{piqa}, \texttt{arc\_easy}, \texttt{copa}, \texttt{lambada\_openai}) are descriptive/exploratory.
 \end{itemize}
 
-For each corpus, we construct a \emph{\textsc{Compel}-filtered} variant by removing documents whose LZ4 compression ratio falls outside the calibrated range:
-\begin{equation*}
-\tau_{\min} = 0.65, \qquad \tau_{\max} = 0.80.
-\end{equation*}
-Compression is applied to raw byte-level representations using a single pass over the dataset.
-Filtering is performed prior to tokenization and shuffling.
+% Provenance: experiments/08_exp07_unfiltered_highcr_decomposition_start_28Dec2026/PROTOCOL.md (`8635071`)
+\paragraph{Companion decomposition extension (Experiment 08).}
+Because the frozen 42-run Experiment~07 grid omitted \texttt{unfiltered} and \texttt{highcr} arms, we also pre-registered Experiment~08 (commit \texttt{8635071}), adding \texttt{unfiltered} ($12$ runs) and within-bin descending-CR \texttt{highcr} ($12$ runs) on the identical six partitions \texttt{p0..p5} and evaluation bins to measure the exact decomposition $\mathcal{L}(\text{compel}) - \mathcal{L}(\text{unfiltered}) =$ $[\mathcal{L}(\text{compel}) - \mathcal{L}(\text{lenmatch})] + [\mathcal{L}(\text{lenmatch}) - \mathcal{L}(\text{unfiltered})]$.
 
-\subsection{Model Configurations}\label{sec:models}
+\subsection{Historical Uncontrolled \texorpdfstring{$1.4\text{B}$ and $8\text{B}$}{1.4B and 8B} Marin Runs}\label{sec:marin-design}
 
-For each \textsc{Compel}-filtered variant, we train two decoder-only Transformer models based on the LLaMA architecture \citep{touvron2023llama} with rotary position embeddings and grouped-query attention.
-The \textbf{1.4B model} has 16 layers, a hidden size of 2048, intermediate size of 7168, 16 attention heads, and 8 key/value heads.
-The \textbf{8B model} consists of 32 layers, a hidden size of 4096, intermediate size of 14336, 32 attention heads, and 8 key/value heads.
-Both models are configured with a maximum sequence length of 4096.
-These values were selected based on standard configurations shown to perform well at this scale in prior open-source models.
-The 8B model follows the LLaMA 3 hyperparameters \citep{touvron2023llama}, which are tuned for stability and efficiency at high model capacity.
-All models are trained from scratch without weight reuse or initialization from pretrained checkpoints.
-
-\subsection{Training Protocol}\label{sec:training}
-
-The \textbf{1.4B model} is trained for 10{,}000 steps using a batch size of 1024 and sequence length of 4096, totaling 42 billion tokens.
-The \textbf{8B model} is trained for 40{,}000 steps under the same sequence length and batch size, totaling 167 billion tokens.
-Training is performed on TPU v4-128 pods.
-
-We use AdamW optimization for all models.
-The 1.4B model uses a learning rate of $3 \times 10^{-4}$ with weight decay of 0.1.
-% TODO(internal-review): 2e-3 for the 8B looks high vs LLaMA-3's ~3e-4; this value is transcribed
-% from the Dec-2025 review PDF — confirm the actual run config with Elyas before camera-ready.
-The 8B model follows the LLaMA 3 hyperparameters: a learning rate of $2 \times 10^{-3}$, weight decay 0.05, and 5000 warmup steps.
-All models are trained with cosine decay schedules and dropout rate of 0.1.
-
-\subsection{Evaluation Suite}\label{sec:evaluation}
-
-We evaluate each model using the standardized \texttt{lm-eval-harness} framework \citep{biderman2024lessons}, following zero-shot protocols on a diverse set of 13 natural language processing benchmarks:
-\begin{itemize}[leftmargin=1.35em,topsep=2pt,itemsep=1pt]
-\item \textbf{Commonsense and Reasoning:} COPA \citep{roemmele2011choice}, CommonsenseQA \citep{talmor2018commonsenseqa}, PIQA \citep{bisk2020piqa}, ARC (Easy/Challenge) \citep{clark2018think}, AGIEval LSAT-AR \citep{zhong2023agieval}
-\item \textbf{Reading Comprehension:} BoolQ \citep{clark2019boolq}, OpenBookQA \citep{mihaylov2018suit}, WinoGrande \citep{sakaguchi2021winogrande}, WSC273 \citep{levesque2012winograd}, LAMBADA \citep{paperno2016lambada}
-\item \textbf{Multichoice QA:} HellaSwag (0-shot, 10-shot) \citep{zellers2019hellaswag}
-\end{itemize}
-
-\paragraph{Metrics.}
-We report task-standard metrics for each dataset, primarily multiple-choice question-answering accuracy.
-We aggregate results using unweighted macro-average accuracy over all tasks.
+To contextualize our controlled audits against the original \textsc{Compel} submission (\texttt{STFUn1wInn}), Section~\ref{sec:historical-marin} audits the uncontrolled single-seed Large Language Model Meta AI (LLaMA)-style \citep{touvron2023llama} runs trained in Marin on Google Cloud Tensor Processing Unit (TPU) v4 pods ($1.4\text{B}$ parameters trained for $10{,}000$ steps $\times 4\text{M}$ tokens/step $\approx 42\text{B}$ tokens on FineWeb, FineWeb-EDU, and DCLM; $8\text{B}$ parameters trained for $40{,}000$ steps $\approx 167\text{B}$ tokens on FineWeb) and evaluated on Marin's 13-task DCLM \texttt{CORE\_TASKS} suite in \texttt{lm-eval-harness} \citep{biderman2024lessons}: 0-shot (\texttt{COPA}, \texttt{HellaSwag} 0-shot, \texttt{LAMBADA}, \texttt{OpenBookQA}, \texttt{WSC273}, \texttt{WinoGrande}), 3-shot (\texttt{AGIEval LSAT-AR}), and 10-shot (\texttt{ARC-Easy}, \texttt{ARC-Challenge}, \texttt{BoolQ}, \texttt{CommonsenseQA}, \texttt{HellaSwag} 10-shot, \texttt{PIQA}; both HellaSwag settings were inherited verbatim from Marin's \texttt{CORE\_TASKS} list).
+Crucially, those runs trained a single seed per condition and included no length-matched control.

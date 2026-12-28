@@ -1,43 +1,28 @@
 % !TEX root = 00_dmlr_compel.tex
-% New section for the DMLR version. Reviewers of an earlier draft judged the method
-% "conceptually simple" and asked for deeper theoretical grounding; this section gives
-% the Shannon / Kolmogorov / MDL reading of the Goldilocks band.
-\section{Theoretical Grounding: Compression, Entropy, and Learnable Structure}\label{sec:theory}
+\section{Theoretical Motivation and Finite-Block Framing Limits}\label{sec:theory}
 
-A natural objection to \textsc{Compel} is that a single scalar seems too simple a statistic to carry information about data quality.
-Information theory suggests otherwise: compression ratio estimates a document's entropy rate, and entropy rate separates the three regimes visible in Figure~\ref{fig:examples}.
-This section makes that argument explicit.
+Why did an information-theoretic intuition predict an interior compression-ratio band, and where does that intuition break down for \texttt{lz4.frame.compress} on web documents?
+To avoid conflating asymptotic theorems with finite-document heuristics, we separate cited information-theoretic facts from finite-block byte-level mechanics.
 
-\paragraph{Compression ratio estimates entropy rate.}
-Shannon's source coding theorem states that no lossless code can use fewer expected bits per symbol than the entropy rate of the source, and that good codes approach this bound \citep{shannon1948mathematical}.
-A practical compressor therefore acts as an entropy estimator: the length of $c(x)$ upper-bounds the information content of $x$ under the compressor's model class.
-Shannon himself estimated the entropy of printed English this way, by measuring how far text could be predicted and hence compressed \citep{shannon1951prediction}.
-In algorithmic terms, the ideal compressed length is the Kolmogorov complexity $K(x)$---the length of the shortest program that outputs $x$ \citep{kolmogorov1965three}.
-$K$ is uncomputable, and real compressors are its standard computable surrogates \citep{li2008introduction}.
-The same substitution underlies the Normalized Compression Distance \citep{cilibrasi2005clustering} and ZIP-FIT \citep{obbad2024zipfit}; $\mathrm{CR}(x)$ in Equation~\eqref{eq:cr} is simply the per-byte, normalized form of this surrogate.
+\paragraph{Asymptotic motivation (cited theory, not finite-document quality proofs).}
+For a stationary ergodic source, Shannon's source-coding theorem states that expected lossless code length per symbol is lower-bounded by the source entropy rate, and universal codes approach this rate asymptotically as sequence length grows to infinity \citep{shannon1948mathematical, shannon1951prediction}.
+Similarly, Kolmogorov complexity $K(x)$ defines the shortest program length generating $x$ up to an additive machine constant, with practical compressors serving as computable upper bounds \citep{kolmogorov1965three, li2008introduction, cilibrasi2005clustering}, and autoregressive language modeling minimizes cross-entropy description length $-\log_2 p(x)$ \citep{rissanen1978modeling, grunwald2007minimum, deletang2023language}.
+Under an idealized minimum description length (MDL) heuristic, zero-entropy repetition supplies little new gradient information per token, whereas purely random noise admits no learnable regularity.
+However, none of these asymptotic statements proves that a fixed finite-document byte ratio $\mathrm{CR}(x) \in$ $[0.65, 0.80]$ isolates semantically high-quality text.
 
-\paragraph{Language modeling is compression.}
-A language model with next-token distribution $p$ defines a lossless code that assigns $x$ a code length of $-\log_2 p(x)$ bits, so minimizing pretraining loss is exactly minimizing description length \citep{deletang2023language}.
-Empirically, compression capacity tracks model capability \citep{huang2024compression}, and gzip compressibility predicts how scaling laws shift with data composition \citep{pandey2024gzip}.
-Pretraining data value is therefore naturally measured in bits: a document is useful to the extent that it contains structure the model does not yet encode but can learn to encode.
+% Provenance: experiments/04_critical_hypothesis_falsification_start_29Nov2026/results.md (F3)
+\paragraph{Finite-window initialization and frame-header overhead explain high short-text CR.}
+Framed LZ4 (\texttt{lz4.frame.compress}) wraps output in a multi-byte frame header, checksum/end-mark metadata, and literal-run tokens, and searches back at most $64\text{ KB}$ for repeated byte substrings.
+On short strings, the frame header cannot be amortized and the $64\text{ KB}$ sliding dictionary starts empty.
+In Experiment~04 (\texttt{F3}), taking $n = 500$ clean English C4 documents of length $\ge 4{,}096$ bytes and compressing fixed prefixes of the \emph{exact same prose} yields median $\mathrm{CR} = 1.383$ at $60$ bytes ($100.0\%$ have $\mathrm{CR} > 1.0$), $1.230$ at $100$ bytes ($99.2\% > 1.0$), $1.150$ at $140$ bytes ($97.8\% > 1.0$), $1.018$ at $280$ bytes, $0.850$ at $1{,}024$ bytes, and $0.779$ at $2{,}048$ bytes (red curve in Figure~\ref{fig:cr-vs-length}A).
+Thus, Twitter's median $\mathrm{CR} = 1.28$ in Figure~\ref{fig:cr-distributions} is primarily an LZ4 frame-overhead artifact on $\sim 90$--$140$-byte tweets rather than a measurement of linguistic noise.
 
-\paragraph{Why both extremes are poor training data.}
-The minimum description length (MDL) principle formalizes learning as two-part compression: a model part that captures regularity, and a residual part for what the model cannot explain \citep{rissanen1978modeling, grunwald2007minimum}.
-The two tails of the compression-ratio distribution fail this decomposition in opposite ways.
-When $\mathrm{CR}(x)$ is far below the band, the document's entropy rate is small: after a short prefix, additional tokens contribute almost no new bits (templated listings, keyword stuffing, boilerplate).
-Gradient updates on such tokens repeat what the model has already absorbed, so we conjecture that they buy little generalization per FLOP.
-When $\mathrm{CR}(x)$ is far above the band, the document is nearly incompressible for the LZ family, i.e., statistically close to random relative to that model class (hexadecimal tables, encoding artifacts, shuffled mixed-language spam).
-A string that is algorithmically random admits no shorter description at all \citep{li2008introduction}; its loss is an irreducible noise floor, and capacity spent fitting it is capacity spent memorizing noise.
+% Provenance: experiments/04_critical_hypothesis_falsification_start_29Nov2026/results.md (F3)
+\paragraph{Fixed-window $\mathrm{CR}_{2048}$ decouples compressibility from document length.}
+When we eliminate length variation by compressing only the leading $2{,}048$ UTF-8 bytes ($\mathrm{CR}_{2048}$) across FineWeb documents with length $\ge 2{,}048$ bytes ($n = 2{,}180$, positive educational rate $8.94\%$), Spearman rank correlation with $\log(\text{bytes})$ collapses from $\rho(\mathrm{CR}_{\text{full}}, \log\text{bytes}) = -0.622$ to $\rho(\mathrm{CR}_{2048}, \log\text{bytes}) = +0.090$.
+Among those $\ge 2{,}048$-byte documents, monotonic $-\mathrm{CR}_{2048}$ achieves $\mathrm{AUROC} = 0.644$ for predicting FineWeb-EDU keep ($\mathrm{clip}(\mathrm{round}(\text{score}), 0, 5) \ge 3$) compared to $0.551$ for $\log(\text{bytes})$ and $0.621$ for band-centered $-|\mathrm{CR}_{2048} - 0.725|$ (note that the FineWeb-EDU classifier itself truncates inputs at $512$ tokens, attenuating full-document $\log(\text{bytes})$ on $>2\text{ KB}$ texts).
 
-\paragraph{The interior band is where learnable structure lives.}
-Between the extremes lies text with regularities that a weak universal compressor captures only partially: LZ4 exploits local repetition but not syntax, discourse, or semantics.
-Precisely this residual structure is what a higher-capacity learner can still compress---that is, learn.
-Well-edited human prose empirically concentrates in this regime (Figures~\ref{fig:cr-distributions} and~\ref{fig:fwedu-kde}), which explains why an interior compression-ratio band recovers much of the behavior of a trained quality classifier at a vanishing fraction of its cost.
-
-\paragraph{Caveats.}
-Two limits of this account deserve emphasis.
-First, compression ratio is relative to the compressor: LZ4's window and parsing see local redundancy only, so the band $[0.65, 0.80]$ is a calibrated quantity, not a universal constant, and different compressors, scripts, or domains shift it (Section~\ref{sec:discussion}).
-The bilingual example in Figure~\ref{fig:examples} compresses poorly partly for encoding reasons, not only for quality reasons.
-Second, the account is first-order: it predicts that a useful interior band exists, not where its endpoints lie.
-We therefore determine the endpoints empirically from high-quality reference corpora (Section~\ref{sec:method}).
-In short, \textsc{Compel} operationalizes a classical idea: useful training text lives between the poles of redundancy and randomness---compressible enough to be structured, incompressible enough to be informative.
+% Provenance: experiments/03_dmlr_232_rebuttal_experiments_start_29Nov2026/results.md (Section 4), experiments/04_.../results.md (F6)
+\paragraph{Cross-compressor rank agreement and UTF-8 multilingual byte bias.}
+Across $N = 10{,}000$ FineWeb documents (Experiment~03), full-document LZ4 compression ratio correlates at $\rho = 0.9811$ with \texttt{zlib}, $0.9805$ with \texttt{gzip-1}, $0.9799$ with \texttt{gzip-6}, $0.9772$ with \texttt{zstd-3}, and $0.9682$ with \texttt{brotli-4} (quantile-matched Cohen's $\kappa = 0.826$--$0.866$), showing that length confounding is shared across dictionary compressors rather than unique to LZ4.
+Conversely, because LZ4 operates on raw UTF-8 byte sequences, multi-byte scripts carry systematic byte redundancy from repeated leading UTF-8 prefix bytes: even at fixed $2{,}048$-byte prefixes ($\mathrm{CR}_{2048}$, evaluated on the $\ge 2{,}048$-byte subsets of $N = 5{,}000$ sampled C4 documents per language in Experiment~04 \texttt{F6}: English $n = 1{,}598$, Spanish $n = 2{,}499$, German $n = 2{,}464$, Chinese $n = 2{,}137$, Arabic $n = 3{,}139$), $[0.65, 0.80]$ retains $68.6\%$ of English ($1.005$ bytes/character), $67.2\%$ of Spanish, and $62.5\%$ of German, but only $37.5\%$ of Chinese ($2.459$ bytes/character) and $40.9\%$ of Arabic ($1.737$ bytes/character, median $\mathrm{CR}_{2048} = 0.638$).

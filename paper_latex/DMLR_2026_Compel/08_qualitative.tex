@@ -1,8 +1,5 @@
 % !TEX root = 00_dmlr_compel.tex
-\section{Compel Qualitatively Selects Higher Quality Text}\label{sec:qualitative}
-
-To better understand the kinds of documents filtered by compression ratio, we visualize examples from each compression band: low ($<0.65$), \textsc{Compel}-kept ($0.65$--$0.80$), and high ($>0.80$).
-We display the beginning lines of real web documents from each region in Figure~\ref{fig:examples}.
+\section{Qualitative Inspection vs.\ Quantitative Failure Modes}\label{sec:qualitative}
 
 \begin{figure}[t]
 \centering
@@ -15,17 +12,15 @@ $\mathrm{CR} < 0.65$ & $0.65 \le \mathrm{CR} \le 0.80$ & $\mathrm{CR} > 0.80$ \\
 &
 \emph{This project is solving the Asteroid Watchers challenge. AROs are essentially created by combining a telescope with a smartphone. If the telescope has drive motors controllable via a standard // protocol, it is commanded by the SkyWatch app on the phone. Telescopes without motors need an Arduino-driven stepper setup. We plan to publish a...}
 &
-\emph{\begin{CJK}{UTF8}{gbsn}根香港法律,不得在程中,向未成年人售或供令人醺醉的酒。\end{CJK} Under the law of Hong Kong, intoxicating liquor must not be sold or supplied to a minor in the course of business. Enjoy FREE DELIVERY for orders HK\$1500 (net) or more, otherwise a delivery charge may apply. Hotline: +852 9063 3222 visa visa verified master master secure paypal...} \\
+{\begin{CJK}{UTF8}{gbsn}根香港法律,不得在程中,向未成年人售或供令人醺醉的酒。\end{CJK}} \emph{Under the law of Hong Kong, intoxicating liquor must not be sold or supplied to a minor in the course of business. Enjoy FREE DELIVERY for orders HK\$1500 (net) or more, otherwise a delivery charge may apply. Hotline: +852 9063 3222 visa visa verified master master secure paypal...} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Beginning characters of representative examples} excluded for low compression ratio (left), kept by \textsc{Compel} (middle), and excluded for high compression ratio (right).
-\textsc{Compel} retains the informative mid-range while filtering boilerplate or noisy text.}
+\caption{\textbf{Illustrative web-document prefixes from the three compression-ratio regions.} Although extreme keyword stuffing appears in $\mathrm{CR} < 0.65$ (left) and short e-commerce or bilingual boilerplate appears in $\mathrm{CR} > 0.80$ (right), quantitative audits show that $\mathrm{CR} < 0.65$ on deduplicated corpora is heavily populated by long expository articles ($14.86\%$ FineWeb-EDU keep rate vs.\ $7.58\%$ in $[0.65, 0.80]$), whereas non-Latin scripts shift compression ratios for UTF-8 encoding reasons.}
 \label{fig:examples}
 \end{figure}
 
-The low-compression examples are dominated by boilerplate keyword stuffing and templated text (e.g., location-specific service listings repeated verbatim).
-High-compression examples tend to be noisy, short, or include artifacts like mixed-language metadata or hexadecimal tables.
-In contrast, documents retained by \textsc{Compel} exhibit higher information density and structural coherence---typically consisting of fluent, formal descriptions, educational explanations, or open-source project write-ups.
-
-Qualitatively, \textsc{Compel} effectively discards content at both ends of the redundancy--entropy spectrum, keeping the center band where well-edited, human-authored text lies.
-This confirms the value of compression ratio as a simple yet powerful signal for improving pretraining data quality.
+Figure~\ref{fig:examples} illustrates why manual spot-checking originally made a two-sided compression band look compelling---and why spot-checking without stratified sampling misleads.
+At the extreme lower tail ($\mathrm{CR} \ll 0.50$), web crawls indeed contain search-engine optimization (SEO) location lists and repeated template strings (Figure~\ref{fig:examples}, left), which is qualitatively consistent with why forcing a model to train heavily on the lowest-CR documents per length bin (\texttt{lowcr} in Experiment~07) degrades out-of-domain loss by $0.0647$--$0.0773$ nats/token (though isolating exact boilerplate share vs.\ domain shift inside \texttt{lowcr} would require stratified human annotation).
+However, on modern post-deduplication corpora such as FineWeb and DCLM, severe boilerplate below $\mathrm{CR} = 0.55$ accounts for only $0.6\%$ of documents (\texttt{30 / 5,000} in Experiment~04 \texttt{F1}), whereas the much larger $[0.55, 0.65)$ region (\texttt{267 / 5,000}) is dominated by long, terminologically consistent educational articles that achieve the highest FineWeb-EDU score of any stratum ($1.609$ on test vs.\ $1.375$ in $[0.65, 0.80]$).
+Similarly, the $\mathrm{CR} > 0.80$ example (Figure~\ref{fig:examples}, right) mixes short promotional text with Chinese characters, illustrating how fixed byte-ratio cutoffs conflate genuine spam with short document length and multi-byte UTF-8 scripts.
+To support blinded human verification beyond classifier proxies, we also release a stratified 150-document blinded rating packet (\texttt{50} documents per stratum in \path{experiments/03_dmlr_232_rebuttal_experiments_start_29Nov2026/human_eval/}), noting transparently that human annotations on that packet remain uncollected.

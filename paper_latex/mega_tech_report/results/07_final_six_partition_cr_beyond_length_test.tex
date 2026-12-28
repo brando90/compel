@@ -1,0 +1,35 @@
+%% title: Decisive 42-run six-partition multi-corpus and 124.4M scale test of Compel beyond token-weighted length matching (12-14-2026)
+%% result-date: 12-14-2026
+%% result-time: 11:06
+%% experiment: 07_final_cr_beyond_length_test_start_13Dec2026
+%% headline: Pre-registered frozen rule REFUTED beyond-length benefit $\ge 0.01$ nats/tok across 6 disjoint partitions/corpus: FineWeb $+0.0102\,[+0.0007, +0.0196]$, DCLM $+0.0057\,[-0.0028, +0.0142]$, 124.4M FineWeb $+0.0072\,[-0.0101, +0.0246]$; \texttt{lowcr} hurts by $+0.0647$ to $+0.0773$ nats/tok and \texttt{lenmatch} is $71.8\%$--$73.5\%$ in-band.
+
+\subsection*{Bottom line}
+Across $42$ pre-registered runs (commit \texttt{a2e5889}: $6$ strictly data-disjoint partitions \texttt{p0..p5} $\times$ $3$ arms $\times$ $2$ corpora at $51.5\text{M}$ parameters and $299{,}892{,}736$ tokens, plus $3$ pooled partition pairs \texttt{s0..s2} $\times$ $2$ arms at $124.4\text{M}$ parameters and $999{,}948{,}288$ tokens on FineWeb), the hypothesis that $\mathrm{CR} \in [0.65, 0.80]$ selects better pretraining data beyond a 100-bin token-weighted length-matched control (\texttt{lenmatch}, histogram $L_1 \le 0.00045$) is \textbf{REFUTED} under the frozen decision rule. On the 13-gram-decontaminated out-of-domain non-EOS cross-entropy composite $\frac{1}{2}(\mathcal{L}_{\text{Wikipedia}} + \mathcal{L}_{\text{C4-en}})$, $\Delta = \mathcal{L}(\text{compel}) - \mathcal{L}(\text{lenmatch})$ is $+0.0102$ $[+0.0007, +0.0196]$ nats/token on FineWeb ($0/6$ partitions $<0$) and $+0.0057$ $[-0.0028, +0.0142]$ on DCLM ($2/6$ $<0$), ruling out a $\ge 0.01$ nats/token benefit in both corpora; the $124.4\text{M}$ FineWeb check agrees in positive point-estimate sign ($+0.0072$ $[-0.0101, +0.0246]$, $n = 3$, with all 5 \texttt{lm-eval} task $95\%$ CIs spanning zero). Concentrating the repetitive lower tail at matched length (\texttt{lowcr}) degrades primary out-of-domain loss by $+0.0647$ (FineWeb) and $+0.0773$ (DCLM) nats/token relative to \texttt{lenmatch} (while on FineWeb-EDU validation loss \texttt{compel - lowcr} is $-0.0219$ on FineWeb and $+0.0044$ $[-0.0027, +0.0116]$ on DCLM), and \texttt{lenmatch} already places $73.5\%$ (FineWeb) and $71.8\%$ (DCLM) of tokens distributionally inside $[0.65, 0.80]$.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l l r r r r r@{}}
+\toprule
+Contrast ($A - B$, nats/tok) & Corpus \& Scale & $n$ & Primary OOD $\Delta$ [95\% CI] & Wiki $\Delta$ & C4-en $\Delta$ & FineWeb-EDU $\Delta$ (desc.) \\ \midrule
+\texttt{compel - lenmatch} & FineWeb $51.5\text{M} \times 300\text{M}$ & $6$ & $+0.0102\,[+0.0007, +0.0196]$ & $+0.0163$ & $+0.0040$ & $+0.0081\,[-0.0009, +0.0171]$ \\
+\texttt{compel - lenmatch} & DCLM $51.5\text{M} \times 300\text{M}$ & $6$ & $+0.0057\,[-0.0028, +0.0142]$ & $+0.0061$ & $+0.0053$ & $+0.0177\,[+0.0083, +0.0270]$ \\
+\texttt{compel - lenmatch} & Pooled $51.5\text{M}$ ($\mathrm{df}=9.89$, desc.) & $12$ & $+0.0079\,[+0.0024, +0.0134]$ & --- & --- & --- \\
+\texttt{compel - lenmatch} & FineWeb $124.4\text{M} \times 1.0\text{B}$ & $3$ & $+0.0072\,[-0.0101, +0.0246]$ & $+0.0073$ & $+0.0072$ & $+0.0106\,[+0.0069, +0.0143]$ \\
+\texttt{compel - lowcr} & FineWeb $51.5\text{M} \times 300\text{M}$ & $6$ & $-0.0546\,[-0.0644, -0.0447]$ & $-0.0576$ & $-0.0515$ & $-0.0219\,[-0.0303, -0.0135]$ \\
+\texttt{compel - lowcr} & DCLM $51.5\text{M} \times 300\text{M}$ & $6$ & $-0.0715\,[-0.0781, -0.0650]$ & $-0.0888$ & $-0.0542$ & $+0.0044\,[-0.0027, +0.0116]$ \\
+\texttt{lowcr - lenmatch} & FineWeb $51.5\text{M} \times 300\text{M}$ & $6$ & $+0.0647\,[+0.0554, +0.0741]$ & $+0.0739$ & $+0.0555$ & $+0.0300\,[+0.0217, +0.0382]$ \\
+\texttt{lowcr - lenmatch} & DCLM $51.5\text{M} \times 300\text{M}$ & $6$ & $+0.0773\,[+0.0692, +0.0853]$ & $+0.0950$ & $+0.0596$ & $+0.0132\,[+0.0065, +0.0200]$ \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item \textbf{Dilution \& spillover:} \texttt{lenmatch} is $73.5\%$ (FineWeb) / $71.8\%$ (DCLM) in-band by token ($22.1\%$--$25.1\%$ doc overlap with \texttt{compel}); \texttt{lowcr} draws $53.5\%$ / $44.9\%$ in-band tokens because byte bins lack $q_b$ pure $\mathrm{CR}<0.65$ tokens.
+  \item \textbf{Scope \& non-independence:} Single-pass GPT-2 BPE at $51.5\text{M}$--$124.4\text{M}$ parameters; shard-0 Wikipedia/C4 evals ($5.00\text{M}$ tokens each) and ID-only FineWeb-EDU pool exclusion (plus 13-gram decontamination); cross-corpus pooling ($r=-0.18$) and $124.4\text{M}$ partition reuse ($n=3$) are non-independent; \texttt{unfiltered} and \texttt{highcr} arms were added in companion Experiment~08.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item \textbf{Models, hardware \& QA:} Small GPT-2 ($51{,}475{,}968$ params, $2{,}288$ steps) and Scale GPT-2 ($124{,}439{,}808$ params, $7{,}629$ steps) on SNAP \texttt{mercury1}/\texttt{mercury2} NVIDIA RTX A4000 GPUs; verified by 2-voter Mega QA (\texttt{vals-claude} + \texttt{agy} Gemini 4 Carbon High) and deterministic unit tests (\path{tests/test_analyze07.py}, update \texttt{8635071} adding 124.4M \texttt{lm-eval} analysis on 12-28-2026).
+  \item \textbf{Links:} Canonical ledger \path{experiments/07_final_cr_beyond_length_test_start_13Dec2026/results.md}; Companion Google Doc \url{https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit}; pre-registration \href{https://github.com/brando90/compel/commit/a2e5889}{\texttt{a2e5889}}, raw results \href{https://github.com/brando90/compel/commit/76e8f0c}{\texttt{76e8f0c}}, QA verdict \href{https://github.com/brando90/compel/commit/b48cb8d}{\texttt{b48cb8d}}.
+\end{itemize}

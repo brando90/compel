@@ -1,37 +1,59 @@
 % !TEX root = 00_dmlr_compel.tex
-\section{Compel: A Method for Improving Pretraining Data Quality}\label{sec:method}
+\section{The Tested \texorpdfstring{\textsc{Compel}}{Compel} Filter, Corpus Retention, and CPU Speed}\label{sec:method}
 
-\subsection{Desiderata}\label{sec:desiderata}
+\subsection{Exact Filter Definition and Retention Statistics}\label{sec:filtering}
 
-An effective data selection method for large-scale language model pretraining should satisfy the following criteria:
-\begin{itemize}[leftmargin=1.35em,topsep=2pt,itemsep=1pt]
-\item \textbf{Performance}: It should improve downstream accuracy or generalization relative to unfiltered or naively filtered data.
-\item \textbf{Scalability}: It must operate efficiently over trillions of tokens.
-\item \textbf{Simplicity}: The method should be easy to implement, interpret, and integrate into existing preprocessing pipelines.
-\end{itemize}
+To ensure exact reproducibility across implementations, we define \textsc{Compel} verbatim as implemented in \texttt{marin-community/marin} (\texttt{CompressionClassifier}, pull request \texttt{\#634}) and our standalone audit scripts.
+For each UTF-8 document $x$ with $\mathrm{num\_bytes}(x) > 0$, we compute $\mathrm{CR}(x)$ via Python \texttt{lz4.frame.compress(x.encode("utf-8"))} (\texttt{lz4==4.4.5}, default \texttt{compression\_level=0}, default $64\text{ KB}$ block framing) divided by \texttt{len(x.encode("utf-8"))}, and retain $x$ if and only if:
+\begin{equation}\label{eq:band}
+0.65 \le \mathrm{CR}(x) \le 0.80.
+\end{equation}
+Empty UTF-8 strings ($\mathrm{num\_bytes}(x) = 0$) are excluded ($0$ empty documents occurred across all streamed samples).
 
-\textsc{Compel} is designed with these criteria in mind.
-It is an embedding-free, compression-based filtering method that improves data quality using a single, interpretable scalar: compression ratio.
-It requires no training, inference, or human labels.
+% Provenance: experiments/05_dmlr_rebuttal_snap_diagnostics_start_29Nov2026/results.md (Table 1) and experiments/03_dmlr_232_rebuttal_experiments_start_29Nov2026/results.md (Table 2)
+\begin{table}[t]
+\centering
+\caption{\textbf{Corpus retention and threshold sensitivity of framed LZ4 filtering.} Columns 2--6 (reporting median and interquartile range (IQR) of $\mathrm{CR}$ plus document, byte, and word retention) for FineWeb, FineWeb-EDU, and DCLM-baseline come from $N = 100{,}000$ streamed training documents per corpus on Linux (\texttt{lz4==4.4.5}, $95\%$ document bootstrap confidence intervals, $B = 2{,}000$; Experiment~05).
+The C4-en row and Column 7 (Llama-3 Byte-Pair Encoding (BPE) token retention via \texttt{Xenova/llama-3-tokenizer}) come from $N = 20{,}000$ streamed documents per corpus in Experiment~03.}
+\label{tab:retention}
+\small
+\setlength{\tabcolsep}{4.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Corpus & Median CR [IQR] & $[0.65,0.80]$ Docs [95\% CI] & Bytes & Words & $[0.60,0.80]$ Words & Llama-3 Tokens ($N{=}20\text{k}$) \\
+\midrule
+FineWeb      & $0.790\,[0.727, 0.866]$ & $47.7\%\,[47.4, 48.0]$ & $58.5\%$ & $58.8\%$ & $73.2\%$ & $58.8\%\,[57.2, 60.4]$ \\
+FineWeb-EDU  & $0.731\,[0.680, 0.789]$ & $64.3\%\,[64.0, 64.6]$ & $52.0\%$ & $52.4\%$ & $74.3\%$ & $51.6\%\,[50.1, 53.1]$ \\
+DCLM-baseline& $0.757\,[0.701, 0.827]$ & $57.5\%\,[57.2, 57.8]$ & $54.4\%$ & $54.9\%$ & $78.9\%$ & $54.4\%\,[52.8, 56.1]$ \\
+C4-en ($N{=}20\text{k}$) & $0.815\,[0.735, 0.911]$ & $38.4\%\,[37.7, 39.0]$ & $56.0\%$ & ---      & ---      & $55.7\%\,[54.3, 57.1]$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
-\subsection{Background: Compression Algorithms}\label{sec:background}
+Table~\ref{tab:retention} summarizes document, byte, word, and BPE-token retention across corpora.
+On FineWeb, $[0.65, 0.80]$ keeps $47.7\%$ of documents but $58.5\%$ of bytes because discarded $\mathrm{CR} > 0.80$ documents are predominantly short.
+Conversely, on FineWeb-EDU and DCLM---which contain larger shares of long expository articles---$[0.65, 0.80]$ keeps fewer bytes ($52.0\%$ and $54.4\%$) than documents ($64.3\%$ and $57.5\%$), and relaxing $\tau_{\min}$ from $0.65$ to $0.60$ recovers $+21.9$ to $+24.0$ percentage points of word mass by restoring long low-CR articles.
 
-Lossless compression algorithms reduce file size by exploiting redundancy in the input.
-In this work, we use LZ4, a fast, block-based compressor that employs LZ77-style sliding-window encoding.
-LZ4 is streaming-compatible and operates over raw byte strings, making it ideal for large-scale filtering pipelines.
-Unlike perplexity scores or embedding distances, compression operates without tokenization, external supervision, or model inference.
+\subsection{Controlled Single-Thread CPU Throughput vs.\ DCLM fastText}\label{sec:efficiency}
 
-\subsection{Filtering Criteria}\label{sec:filtering}
+% Provenance: experiments/05_dmlr_rebuttal_snap_diagnostics_start_29Nov2026/results.md (Section 3) and experiments/03_.../results.md (Section 5)
+\begin{table}[t]
+\centering
+\caption{\textbf{Controlled single-thread CPU throughput benchmark ($N = 20{,}000$ identical in-memory FineWeb documents, Open Multi-Processing single-thread mode \texttt{OMP\_NUM\_THREADS=1}, disk/network input/output (I/O) excluded; Experiment~05).} Measured on an Intel Xeon Platinum 8480+ node (\texttt{skampere2}, Python 3.12.3, \texttt{lz4==4.4.5}, official DCLM \texttt{mlfoundations/fasttext-oh-eli5} quality classifier; median and interquartile range across timed repeats after warmup).}
+\label{tab:speed}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Filtering Method (1 CPU thread) & Median Time (s) [IQR] & Docs / s / CPU [IQR] & MB / s / CPU & Relative Speed \\
+\midrule
+LZ4 \texttt{lz4.frame} (default level 0) & $0.1909\,[0.1905, 0.1919]$ & $104{,}765\,[104{,}204, 104{,}972]$ & $326.85$ & $23.7\times$ \\
+Official DCLM fastText (\texttt{oh-eli5}) & $4.5319\,[4.5304, 4.5389]$ & $4{,}413\,[4{,}406, 4{,}415]$       & $13.77$  & $1.0\times$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
-Based on empirical observations from Section~\ref{sec:cr-signal}, we define a quality band of compression ratios: $\tau_{\min} = 0.65$ and $\tau_{\max} = 0.80$.
-Let $\mathcal{D} = \{x_1, x_2, \dots, x_N\}$ be a collection of documents in a pretraining corpus.
-Documents with $\mathrm{CR}(x) \in [\tau_{\min}, \tau_{\max}]$ are retained.
-Those falling outside this range are discarded.
-These threshold values were selected based on the inter-quartile ranges observed in high-quality datasets like DCLM and FineWeb-EDU, where well-structured, information-dense documents tend to fall within this band.
-This provides a simple, domain-agnostic filter that effectively removes both overly redundant and noisy examples.
-Section~\ref{sec:theory} gives the information-theoretic reading of this band.
-
-\subsection{Efficiency}\label{sec:efficiency}
-
-\textsc{Compel} is highly efficient and trivially parallelizable.
-On a machine with 500 CPUs, the filter processes over 40{,}000 documents per second using LZ4 compression---an order of magnitude faster than typical perplexity- or classifier-based quality filters.
+Earlier drafts cited an unbenchmarked distributed Ray throughput figure ($>40{,}000$ documents/s across $500$ CPUs, which conflated distributed storage I/O with compression compute); we remove that unverified figure and report a controlled head-to-head single-thread benchmark (Table~\ref{tab:speed}).
+On $N = 20{,}000$ identical in-memory FineWeb documents on a single Intel Xeon Platinum 8480+ thread (\texttt{OMP\_NUM\_THREADS=1}), \texttt{lz4.frame} compresses $104{,}765$ documents/s/CPU ($326.85$ MB/s/CPU), outperforming the official DCLM fastText quality classifier (\texttt{mlfoundations/fasttext-oh-eli5}, $4{,}413$ documents/s/CPU, $13.77$ MB/s/CPU) by \textbf{$23.7\times$} (and outperforming \texttt{zstd-3}, \texttt{gzip-1}, and \texttt{gzip-6} by $1.8\times$, $7.1\times$, and $10.8\times$ on local single-thread benchmarks in Experiment~03).
+At the same time, computing raw UTF-8 byte length (\texttt{len(b) >= 1865}) exceeds $1.3 \times 10^7$ documents/s on one thread---over $100\times$ faster than LZ4---so speed justifies LZ4 only if compression ratio improves pretraining data quality beyond document length.

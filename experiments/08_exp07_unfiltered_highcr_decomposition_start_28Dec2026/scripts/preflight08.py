@@ -1,16 +1,39 @@
-"""Experiment 08 CPU preflight checks -> preflight08.json; exits 0 iff all hard checks pass."""
+"""Experiment 08 CPU preflight checks -> preflight08.json; exits 0 iff all hard checks pass.
+
+Verifies metadata supply/leakage/overlap/length-histogram gates AND, when run on the
+cluster directory holding the 24 uint16 `.bin` files, verifies every `.bin` file's
+existence, exact byte length (`2 * tokens`), and head+tail BLAKE2b-128 fingerprint.
+"""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
 import numpy as np
 
 
-def run_preflight(exp07_out: str, out08: str) -> tuple[bool, dict]:
+def _bin_fingerprint(bin_path: str, chunk: int = 65536) -> str:
+    sz = os.path.getsize(bin_path)
+    h = hashlib.blake2b(digest_size=16)
+    h.update(str(sz).encode("ascii"))
+    with open(bin_path, "rb") as fh:
+        h.update(fh.read(min(chunk, sz)))
+        if sz > chunk:
+            fh.seek(max(0, sz - chunk))
+            h.update(fh.read(chunk))
+    return h.hexdigest()
+
+
+def run_preflight(exp07_out: str, out08: str, require_bins: bool | None = None) -> tuple[bool, dict]:
     res = {"hard": {}, "report": {}}
     ok = True
     A = 305_000_000
+    if require_bins is None:
+        probe = os.path.join(out08, "data", "fineweb", "arm_p0_unfiltered.bin")
+        require_bins = os.path.exists(probe)
+    res["report"]["binary_files_verified_on_disk"] = bool(require_bins)
+
     for c in ["fineweb", "dclm"]:
         with open(os.path.join(exp07_out, "data", c, "data_stats.json")) as fh:
             st07 = json.load(fh)
@@ -30,6 +53,14 @@ def run_preflight(exp07_out: str, out08: str) -> tuple[bool, dict]:
                 ok &= v["tokens"] >= A
                 res["hard"][k + ":no_val_docs"] = not v["any_val"]
                 ok &= not v["any_val"]
+                if require_bins:
+                    bin_path = os.path.join(out08, "data", c, f"arm_{tag}_{arm}.bin")
+                    exists_and_exact = os.path.isfile(bin_path) and (os.path.getsize(bin_path) == 2 * int(v["tokens"]))
+                    res["hard"][k + ":bin_bytes==2*tokens"] = bool(exists_and_exact)
+                    ok &= bool(exists_and_exact)
+                    if exists_and_exact:
+                        res["report"][k + ":bin_bytes"] = os.path.getsize(bin_path)
+                        res["report"][k + ":bin_head_tail_blake2b"] = _bin_fingerprint(bin_path)
                 h_arm = np.asarray(v["tok_hist_100bins"], float)
                 h_arm = h_arm / h_arm.sum()
                 l1 = float(np.abs(h_arm - h_comp).sum())
@@ -59,6 +90,7 @@ def run_preflight(exp07_out: str, out08: str) -> tuple[bool, dict]:
 
 
 if __name__ == "__main__":
-    ok, _ = run_preflight(sys.argv[1], sys.argv[2])
+    req = True if "--require-bins" in sys.argv[3:] else None
+    ok, _ = run_preflight(sys.argv[1], sys.argv[2], require_bins=req)
     print("PREFLIGHT08", "PASS" if ok else "FAIL", flush=True)
     sys.exit(0 if ok else 1)

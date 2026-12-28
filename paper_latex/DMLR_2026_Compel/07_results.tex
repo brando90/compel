@@ -1,95 +1,145 @@
 % !TEX root = 00_dmlr_compel.tex
 \section{Results}\label{sec:results}
 
-We evaluate \textsc{Compel} across three widely-used, large-scale pretraining datasets---FineWeb, FineWeb-EDU, and DCLM---using two LLaMA-style model scales: 1.4 billion (1.4B) and 8 billion (8B) parameters.
-We measure model performance using macro-average accuracy across a suite of 13 diverse downstream benchmarks (see Section~\ref{sec:evaluation}).
-The detailed benchmark results are summarized in Table~\ref{tab:results-1p4b}, with key findings discussed below.
+\subsection{Pre-Registered Controlled Pretraining Results (Experiments 06 and 07)}\label{sec:controlled-results}
 
-\subsection{Impact of Compression-Based Filtering at 1.4B Scale}\label{sec:results-1p4b}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_forest_paired_deltas.pdf}
+\caption{\textbf{Forest plot of paired validation-loss contrasts across Experiment~07 ($n=6$ disjoint partitions/corpus at $51\text{M}$; $n=3$ pooled pairs at $124\text{M}$) and Experiment~06 ($n=4$ fixed-pool seeds at $51\text{M}$).} All differences compute $\mathcal{L}(\text{First Arm}) - \mathcal{L}(\text{Second Arm})$ in nats/token on non-EOS targets ($95\%$ paired Student-$t$ confidence intervals; negative values favour the first arm).
+\textbf{Panel A:} Every $51.5\text{M}$-parameter contrast (\texttt{compel - lenmatch}, \texttt{compel - unfiltered}, and \texttt{compel - minlen}) has a positive point estimate and a lower $95\%$ CI bound strictly above the $-0.01$ nats/token benefit threshold (green dashed line), while the underpowered $124.4\text{M}$ FineWeb sign check ($n = 3$, $+0.0072$ $[-0.0101, +0.0246]$) agrees in positive direction with its lower bound at $-0.0101$.
+\textbf{Panel B:} At matched length, \texttt{compel} strongly outperforms the repetitive \texttt{lowcr} tail by $-0.0546$ to $-0.0715$ nats/token.}
+\label{fig:forest}
+\end{figure}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_partition_delta_strip.pdf}
+\caption{\textbf{Per-partition paired loss differences $\mathcal{L}(\text{compel}) - \mathcal{L}(\text{lenmatch})$ across Experiment~07.} Each colored dot is one data-disjoint partition (\texttt{p0..p5} at $51\text{M} \times 300\text{M}$ tokens; \texttt{s0..s2} at $124\text{M} \times 1.0\text{B}$ tokens), and black diamonds with error bars denote the partition mean and $95\%$ Student-$t$ confidence interval.
+Every partition-mean point estimate is positive ($> 0$), ruling out a $\ge 0.01$ nats/token benefit across both $51.5\text{M}$ corpora and agreeing in positive point-estimate sign at $124.4\text{M}$ ($n = 3$, CI $[-0.0101, +0.0246]$).}
+\label{fig:strip}
+\end{figure}
+
+% Provenance: experiments/07_final_cr_beyond_length_test_start_13Dec2026/results.md and outputs/analysis/analysis07.json
 \begin{table}[t]
 \centering
-\caption{\textbf{Results for 1.4B-parameter models across datasets.}
-\textsc{Compel} improves on 9 out of 13 benchmarks for FineWeb, 9 out of 13 for FineWeb-EDU, and 11 out of 13 for DCLM.
-Each model is trained on 42 billion tokens (Section~\ref{sec:training}).
-Green marks improvements over the corresponding unfiltered baseline; red marks regressions.}
+\caption{\textbf{Experiment~07 pre-registered paired loss contrasts (nats/token, EOS targets excluded; lower loss is better, so negative $\Delta = \mathcal{L}(A) - \mathcal{L}(B)$ favours arm $A$).} Primary composite $= \frac{1}{2}(\mathcal{L}_{\text{Wikipedia}} + \mathcal{L}_{\text{C4-en}})$ ($5.00\text{M}$ decontaminated tokens each).
+$95\%$ Student-$t$ confidence intervals use $n=6$ disjoint partitions ($t = 2.571$) at $51\text{M}$ and $n=3$ pooled pairs ($t = 4.303$) at $124\text{M}$; corpus-stratified pooled $\Delta$ uses Welch--Satterthwaite $\mathrm{df} = 9.89$ (descriptive).}
+\label{tab:exp07-main}
+\small
+\setlength{\tabcolsep}{4.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Contrast ($A - B$) & Corpus \& Scale & $n$ & Primary $\Delta$ [95\% CI] & Wiki $\Delta$ & C4-en $\Delta$ & Partitions $\Delta < 0$ \\
+\midrule
+\texttt{compel - lenmatch} & FineWeb $51\text{M} \times 300\text{M}$ & $6$ & $+0.0102\,[+0.0007, +0.0196]$ & $+0.0163$ & $+0.0040$ & $0 / 6$ \\
+\texttt{compel - lenmatch} & DCLM $51\text{M} \times 300\text{M}$    & $6$ & $+0.0057\,[-0.0028, +0.0142]$ & $+0.0061$ & $+0.0053$ & $2 / 6$ \\
+\texttt{compel - lenmatch} & Pooled $51\text{M}$ (descriptive)       & $12$& $+0.0079\,[+0.0024, +0.0134]$ & ---       & ---       & $2 / 12$ \\
+\texttt{compel - lenmatch} & FineWeb $124\text{M} \times 1.0\text{B}$& $3$ & $+0.0072\,[-0.0101, +0.0246]$ & $+0.0073$ & $+0.0072$ & $1 / 3$ \\
+\midrule
+\texttt{compel - lowcr}    & FineWeb $51\text{M} \times 300\text{M}$ & $6$ & $-0.0546\,[-0.0644, -0.0447]$ & $-0.0576$ & $-0.0515$ & $6 / 6$ \\
+\texttt{compel - lowcr}    & DCLM $51\text{M} \times 300\text{M}$    & $6$ & $-0.0715\,[-0.0781, -0.0650]$ & $-0.0888$ & $-0.0542$ & $6 / 6$ \\
+\texttt{lowcr - lenmatch}  & FineWeb $51\text{M} \times 300\text{M}$ & $6$ & $+0.0647\,[+0.0554, +0.0741]$ & $+0.0739$ & $+0.0555$ & $0 / 6$ \\
+\texttt{lowcr - lenmatch}  & DCLM $51\text{M} \times 300\text{M}$    & $6$ & $+0.0773\,[+0.0692, +0.0853]$ & $+0.0950$ & $+0.0596$ & $0 / 6$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Experiment 07 primary verdict: beyond-length benefit $\ge 0.01$ nats/token is refuted.}
+Table~\ref{tab:exp07-main} and Figures~\ref{fig:forest}--\ref{fig:strip} report the 42-run Experiment~07 results (absolute $51\text{M}$ primary mean losses: FineWeb \texttt{compel} $4.2689$, \texttt{lenmatch} $4.2588$, \texttt{lowcr} $4.3235$; DCLM \texttt{compel} $4.2995$, \texttt{lenmatch} $4.2938$, \texttt{lowcr} $4.3710$).
+Under the frozen decision rule, the ``beyond length'' hypothesis is \textbf{REFUTED}: in both FineWeb ($95\%$ CI lower bound $+0.0007 > -0.01$) and DCLM ($95\%$ CI lower bound $-0.0028 > -0.01$), an out-of-domain loss improvement of at least $0.01$ nats/token over token-weighted length matching is ruled out.
+The $124\text{M}$-parameter, $1.0\text{B}$-token FineWeb scale check yields $\Delta = +0.0072$ $[-0.0101, +0.0246]$ ($n = 3$), which is underpowered as a standalone test but has mean $> -0.01$ and agrees in sign.
+Point estimates are slightly positive (\texttt{compel} slightly higher loss than \texttt{lenmatch}, with corpus-stratified pooled $\Delta = +0.0079$ $[+0.0024, +0.0134]$), though we do not claim systematic harm: DCLM and $124\text{M}$ confidence intervals span zero, and FineWeb's lower bound ($+0.0007$) is narrow and unadjusted across the two corpora.
+
+\paragraph{Secondary validation losses and the mechanism of \texttt{lenmatch} vs.\ \texttt{lowcr}.}
+Descriptive secondary metrics tell a consistent story.
+In-domain \texttt{val\_all} mean loss is virtually indistinguishable between \texttt{compel} and \texttt{lenmatch} (FineWeb $+0.0003$ $[-0.0080, +0.0086]$; DCLM $+0.0000$ $[-0.0090, +0.0090]$), while decontaminated FineWeb-EDU validation loss slightly favours \texttt{lenmatch} (FineWeb $+0.0081$ $[-0.0009, +0.0171]$; DCLM $+0.0177$ $[+0.0083, +0.0270]$, $0/6$ partitions favouring \texttt{compel}; $124\text{M}$ FineWeb $+0.0106$ $[+0.0069, +0.0143]$).
+Meanwhile, concentrating the lowest-CR documents at matched length (\texttt{lowcr}) degrades primary out-of-domain loss by $+0.0647$ nats/token on FineWeb and $+0.0773$ nats/token on DCLM relative to \texttt{lenmatch} ($6/6$ partitions in both corpora).
+Why does \texttt{compel} beat \texttt{lowcr} by $0.0546$--$0.0715$ nats/token yet gain nothing over \texttt{lenmatch}?
+Inspecting the realized token compositions in \texttt{data\_stats.json} reveals the mechanism: simply matching \textsc{Compel}'s 100-bin byte-length distribution (\texttt{lenmatch}) already places \textbf{$73.5\%$} of FineWeb tokens and \textbf{$71.8\%$} of DCLM tokens inside $\mathrm{CR} \in$ $[0.65, 0.80]$, naturally avoiding extreme repetitive boilerplate without discarding high-quality long $\mathrm{CR} < 0.65$ expository prose.
+
+% Provenance: experiments/06_proxy_lm_bakeoff_start_02Dec2026/results.md and experiments/07_.../HOW_TO_READ_RESULTS.md
+\paragraph{Agreement with Experiment 06 (\texttt{unfiltered} and \texttt{minlen}) and exploratory \texttt{lm-eval}.}
+Experiment~06 ($51\text{M} \times 300\text{M}$ tokens, $4$ seeds on a fixed FineWeb pool; Figure~\ref{fig:forest}A) independently corroborates Experiment~07 and supplies direct comparisons against \texttt{unfiltered} and \texttt{minlen} ($\ge 1{,}865$ bytes): \texttt{compel} has higher loss than \texttt{lenmatch} on FineWeb-EDU ($+0.0115$ $[+0.0079, +0.0151]$, $4/4$ seeds; $+0.0025$ $[-0.0010, +0.0061]$ on FineWeb), higher loss than \texttt{unfiltered} on both FineWeb-EDU ($+0.0213$ $[+0.0138, +0.0289]$, $4/4$) and FineWeb ($+0.0078$ $[+0.0018, +0.0139]$, $4/4$), and higher loss than \texttt{minlen} on FineWeb-EDU ($+0.0269$ $[+0.0220, +0.0318]$, $4/4$).
+Exploratory five-task \texttt{lm-eval} accuracies sit near chance at $51.5\text{M}$ scale: most \texttt{compel - lenmatch} contrasts span zero (e.g., Experiment~07 FineWeb HellaSwag $-0.0008$ $[-0.0028, +0.0012]$), with small unadjusted nominal drops for \textsc{Compel} on DCLM ARC-Easy ($-0.0105$ $[-0.0187, -0.0022]$) and LAMBADA accuracy ($-0.0074$ $[-0.0133, -0.0016]$).
+At $124.4\text{M} \times 1.0\text{B}$ tokens on FineWeb ($n = 3$), all five exploratory \texttt{lm-eval} accuracy and perplexity $95\%$ confidence intervals between \texttt{compel} and \texttt{lenmatch} span zero: HellaSwag $-0.0001$ $[-0.0067, +0.0065]$, PIQA $+0.0000$ $[-0.0237, +0.0237]$, ARC-Easy $-0.0022$ $[-0.0197, +0.0153]$, COPA $+0.0367$ $[-0.0392, +0.1126]$, LAMBADA accuracy $-0.0050$ $[-0.0489, +0.0388]$, and LAMBADA perplexity $-8.3$ $[-77.3, +60.7]$ ($172.6$ vs.\ $180.9$, resolving Experiment~06's unadjusted $51.5\text{M}$ LAMBADA perplexity outlier).
+
+\subsection{Audit of Uncontrolled Single-Seed \texorpdfstring{$1.4\text{B}$ and $8\text{B}$}{1.4B and 8B} Marin Tables}\label{sec:historical-marin}
+
+% Provenance: experiments/03_dmlr_232_rebuttal_experiments_start_29Nov2026/results.md (Section 1) and experiments/04_critical_hypothesis_falsification_start_29Nov2026/results.md (F5)
+\begin{table}[t]
+\centering
+\caption{\textbf{Recomputed 13-task benchmark results for historical uncontrolled single-seed $1.4\text{B}$ models ($42\text{B}$ tokens each, no length-matched baseline).} Macro averages and cross-task $95\%$ paired bootstrap CIs ($B = 10{,}000$) are recomputed directly from the 13 listed task rows; exact $2^{13}$ sign-flip $p$-values and four-comparison Holm--Bonferroni $p_{\text{Holm}}$ reflect cross-task variation only (single pretraining seed per column).
+\emph{Correction note:} An earlier submission printed \texttt{0.466 / 0.470} (\texttt{+0.4} pp) on the $1.4\text{B}$ DCLM summary row; the exact arithmetic mean of the 13 listed DCLM task scores is \texttt{0.448 / 0.450} (\texttt{0.4483 / 0.4503}, $+0.20$ pp).}
 \label{tab:results-1p4b}
 \small
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{4.3pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
  & \multicolumn{2}{c}{FineWeb} & \multicolumn{2}{c}{FineWeb-EDU} & \multicolumn{2}{c}{DCLM} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
 Benchmark & Base & +\textsc{Compel} & Base & +\textsc{Compel} & Base & +\textsc{Compel} \\
 \midrule
-WSC273             & 0.571 & \imp{0.604} & 0.571 & \reg{0.550} & 0.630 & \imp{0.637} \\
-Winogrande         & 0.528 & \imp{0.534} & 0.532 & \reg{0.525} & 0.528 & \imp{0.539} \\
-PIQA               & 0.708 & \imp{0.712} & 0.687 & \imp{0.702} & 0.705 & \imp{0.710} \\
-OpenBookQA         & 0.196 & \reg{0.192} & 0.244 & \imp{0.258} & 0.222 & \imp{0.230} \\
-LAMBADA            & 0.369 & \imp{0.379} & 0.337 & \imp{0.339} & 0.499 & \imp{0.501} \\
-HellaSwag (10-shot)& 0.362 & \imp{0.365} & 0.365 & \reg{0.364} & 0.371 & \imp{0.378} \\
-HellaSwag (0-shot) & 0.365 & \imp{0.369} & 0.378 & \imp{0.384} & 0.375 & \imp{0.379} \\
-COPA               & 0.630 & \imp{0.730} & 0.690 & \imp{0.730} & 0.690 & \imp{0.710} \\
-CommonsenseQA      & 0.201 & \reg{0.188} & 0.216 & \reg{0.197} & 0.199 & \imp{0.207} \\
-BoolQ              & 0.591 & \imp{0.593} & 0.571 & \imp{0.606} & 0.507 & \reg{0.462} \\
-ARC-Easy           & 0.537 & \reg{0.536} & 0.623 & \imp{0.634} & 0.609 & \imp{0.614} \\
-ARC-Challenge      & 0.230 & \reg{0.218} & 0.282 & \imp{0.296} & 0.276 & \reg{0.265} \\
-AGIEval LSAT-AR    & 0.230 & \imp{0.239} & 0.248 & \imp{0.257} & 0.217 & \imp{0.222} \\
+WSC273              & 0.571 & \imp{0.604} & 0.571 & \reg{0.550} & 0.630 & \imp{0.637} \\
+WinoGrande          & 0.528 & \imp{0.534} & 0.532 & \reg{0.525} & 0.528 & \imp{0.539} \\
+PIQA                & 0.708 & \imp{0.712} & 0.687 & \imp{0.702} & 0.705 & \imp{0.710} \\
+OpenBookQA          & 0.196 & \reg{0.192} & 0.244 & \imp{0.258} & 0.222 & \imp{0.230} \\
+LAMBADA             & 0.369 & \imp{0.379} & 0.337 & \imp{0.339} & 0.499 & \imp{0.501} \\
+HellaSwag (10-shot) & 0.362 & \imp{0.365} & 0.365 & \reg{0.364} & 0.371 & \imp{0.378} \\
+HellaSwag (0-shot)  & 0.365 & \imp{0.369} & 0.378 & \imp{0.384} & 0.375 & \imp{0.379} \\
+COPA                & 0.630 & \imp{0.730} & 0.690 & \imp{0.730} & 0.690 & \imp{0.710} \\
+CommonsenseQA       & 0.201 & \reg{0.188} & 0.216 & \reg{0.197} & 0.199 & \imp{0.207} \\
+BoolQ               & 0.591 & \imp{0.593} & 0.571 & \imp{0.606} & 0.507 & \reg{0.462} \\
+ARC-Easy            & 0.537 & \reg{0.536} & 0.623 & \imp{0.634} & 0.609 & \imp{0.614} \\
+ARC-Challenge       & 0.230 & \reg{0.218} & 0.282 & \imp{0.296} & 0.276 & \reg{0.265} \\
+AGIEval LSAT-AR     & 0.230 & \imp{0.239} & 0.248 & \imp{0.257} & 0.217 & \imp{0.222} \\
 \midrule
-\textbf{Macro avg.}& 0.424 & \imp{0.435} & 0.442 & \imp{0.449} & 0.466 & \imp{0.470} \\
+\textbf{Exact 13-task macro avg.} & 0.4245 & \imp{0.4353} & 0.4418 & \imp{0.4494} & 0.4483 & \imp{0.4503} \\
+\textbf{$\Delta$ (+\textsc{Compel} $-$ Base, pp)} & \multicolumn{2}{c}{$+1.08\,[-0.10, +2.78]$} & \multicolumn{2}{c}{$+0.75\,[-0.16, +1.68]$} & \multicolumn{2}{c}{$+0.20\,[-0.72, +0.85]$} \\
+\textbf{Exact $2^{13}$ sign-flip $p$ ($p_{\text{Holm}}$)} & \multicolumn{2}{c}{$0.196\;(0.636)$} & \multicolumn{2}{c}{$0.159\;(0.636)$} & \multicolumn{2}{c}{$0.735\;(0.735)$} \\
+\textbf{$\Delta$ without 100-item COPA (pp)} & \multicolumn{2}{c}{$+0.34$} & \multicolumn{2}{c}{$+0.48$} & \multicolumn{2}{c}{$+0.05$} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
-
-\paragraph{FineWeb.}
-As shown in Table~\ref{tab:results-1p4b}, \textsc{Compel}-filtered models improve accuracy on 9 out of 13 tasks compared to the heavily-filtered FineWeb baseline, yielding a notable macro-average accuracy increase of 1.1 points (from 42.4\% to 43.5\%).
-The largest improvements occur in commonsense reasoning benchmarks, notably COPA (+10\%) and WSC273 (+3.3\%), suggesting that removing documents outside the calibrated compression ratio range effectively eliminates subtle forms of noise, enhancing models' reasoning capabilities.
-
-\paragraph{FineWeb-EDU.}
-Even though FineWeb-EDU is already filtered via strong classifier-based heuristics, \textsc{Compel} further enhances model performance.
-As Table~\ref{tab:results-1p4b} indicates, \textsc{Compel} filtering leads to improved accuracy on 9 of 13 tasks, resulting in a 0.7-point increase in macro-average accuracy (from 44.2\% to 44.9\%).
-Notable gains are observed on COPA (+4\%) and BoolQ (+3.5\%).
-
-\paragraph{DCLM.}
-DCLM represents the current gold standard in dataset quality.
-Nevertheless, Table~\ref{tab:results-1p4b} reveals that \textsc{Compel} still offers improvements on 11 of 13 tasks, yielding a 0.4-point increase in macro-average accuracy (from 46.6\% to 47.0\%).
-
-\subsection{Effectiveness of \textsc{Compel} at Larger Model Scale (8B)}\label{sec:results-8b}
-
-Our 8B experiments demonstrate that \textsc{Compel}'s effectiveness persists at scale: it improves both macro and micro average accuracy despite the increased capacity and learning dynamics of larger models.
-This suggests that \textsc{Compel}'s benefits are not confined to small or medium-scale settings.
-Instead, compression-based filtering enhances training efficiency even when models have greater capacity to absorb noise, indicating that the quality improvements it introduces are fundamental rather than compensatory.
-As model sizes continue to grow, such lightweight filters can play an increasingly important role in optimizing compute budgets while preserving or improving performance.
-
-Task-level results reveal notable improvements in tasks such as BoolQ (+5.5\%) and CommonsenseQA (+2.6\%), despite minor regressions on ARC-Challenge ($-$2.4\%) and WSC273 ($-$1.1\%).
-These results highlight that \textsc{Compel} filtering scales effectively with increased model size, preserving or enhancing model capabilities and improving data efficiency without added computational complexity.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Results on 8B models trained on FineWeb} (167 billion tokens each; Section~\ref{sec:training}).
-\textsc{Compel} preserves or slightly improves downstream accuracy (macro average $0.570 \rightarrow 0.572$, micro average $0.587 \rightarrow 0.593$).}
+\caption{\textbf{Recomputed 13-task benchmark results for historical uncontrolled single-seed $8\text{B}$ models on FineWeb ($167\text{B}$ tokens each, no length-matched baseline).} \emph{Transcription audit note:} In the archived International Conference on Learning Representations (ICLR) Overleaf source (\texttt{06\_results\_old.tex}, column order \texttt{Compel | FineWeb}), \texttt{ARC-Easy} was recorded as \texttt{0.705} (+\textsc{Compel}) vs.\ \texttt{0.732} (Base), yielding exact 13-task macro averages \texttt{0.5703} (Base) $\rightarrow$ \texttt{0.5725} (+\textsc{Compel}, $+0.22$ pp, $95\%$ CI $[-0.80, +1.37]$ pp, sign-flip $p = 0.757$), matching the previously printed \texttt{0.570 / 0.572} row.
+When the columns were reordered to \texttt{FineWeb | FineWeb + Compel}, \texttt{ARC-Easy} remained \texttt{0.705 | 0.732}, whose listed rows average \texttt{0.5682} $\rightarrow$ \texttt{0.5745} ($+0.63$ pp, $95\%$ CI $[-0.35, +1.75]$ pp, sign-flip $p = 0.312$, $p_{\text{Holm}} = 0.636$).
+We report both exact arithmetic summaries below; under either assignment, the cross-task $95\%$ CI spans zero.}
 \label{tab:results-8b}
 \small
+\resizebox{0.92\textwidth}{!}{%
 \begin{tabular}{lcc}
 \toprule
-Benchmark & FineWeb & FineWeb + \textsc{Compel} \\
+Benchmark & FineWeb (Base) & FineWeb + \textsc{Compel} \\
 \midrule
-WSC273             & 0.809 & \reg{0.798} \\
-Winogrande         & 0.682 & \reg{0.679} \\
-PIQA               & 0.793 & \reg{0.791} \\
-OpenBookQA         & 0.310 & 0.310 \\
-LAMBADA            & 0.638 & \imp{0.648} \\
-HellaSwag (10-shot)& 0.556 & \imp{0.561} \\
-HellaSwag (0-shot) & 0.562 & 0.562 \\
-COPA               & 0.860 & \reg{0.850} \\
-CommonsenseQA      & 0.189 & \imp{0.215} \\
-BoolQ              & 0.683 & \imp{0.738} \\
-ARC-Easy           & 0.705 & \imp{0.732} \\
-ARC-Challenge      & 0.396 & \reg{0.372} \\
-AGIEval LSAT-AR    & 0.204 & \imp{0.213} \\
+WSC273              & 0.809 & \reg{0.798} \\
+WinoGrande          & 0.682 & \reg{0.679} \\
+PIQA                & 0.793 & \reg{0.791} \\
+OpenBookQA          & 0.310 & 0.310 \\
+LAMBADA             & 0.638 & \imp{0.648} \\
+HellaSwag (10-shot) & 0.556 & \imp{0.561} \\
+HellaSwag (0-shot)  & 0.562 & 0.562 \\
+COPA                & 0.860 & \reg{0.850} \\
+CommonsenseQA       & 0.189 & \imp{0.215} \\
+BoolQ               & 0.683 & \imp{0.738} \\
+ARC-Easy (listed / pre-swap archive) & 0.705 / 0.732 & 0.732 / 0.705 \\
+ARC-Challenge       & 0.396 & \reg{0.372} \\
+AGIEval LSAT-AR     & 0.204 & \imp{0.213} \\
 \midrule
-\textbf{Macro avg.} & 0.570 & \imp{0.572} \\
-\textbf{Micro avg.} & 0.587 & \imp{0.593} \\
+\textbf{Exact macro avg.\ (listed rows)} & 0.5682 & 0.5745 ($+0.63$ pp, $[-0.35, +1.75]$, $p=0.312$) \\
+\textbf{Exact macro avg.\ (pre-swap \texttt{ARC-Easy})} & 0.5703 & 0.5725 ($+0.22$ pp, $[-0.80, +1.37]$, $p=0.757$) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
+
+Tables~\ref{tab:results-1p4b} and~\ref{tab:results-8b} present our arithmetic and statistical audit of the original $1.4\text{B}$ and $8\text{B}$ Marin benchmark tables (Experiments~03 and~04 \texttt{F5}).
+Three facts prevent attributing those historical macro-average differences to compression-ratio quality selection beyond length:
+\begin{enumerate}[leftmargin=1.5em,topsep=2pt,itemsep=1pt]
+\item \textbf{Corrected macro averages shrink the DCLM and $8\text{B}$ shifts:} Recomputing the unweighted mean of the 13 printed task scores lowers $1.4\text{B}$ DCLM from the erroneously printed $0.466 \rightarrow 0.470$ ($+0.4$ pp) to $0.4483 \rightarrow 0.4503$ ($+0.20$ pp), and reconciles the $8\text{B}$ FineWeb \texttt{ARC-Easy} column-swap discrepancy between $0.5682 \rightarrow 0.5745$ ($+0.63$ pp) and $0.5703 \rightarrow 0.5725$ ($+0.22$ pp).
+\item \textbf{Every 13-task contrast is statistically null across benchmarks:} All four cross-task $95\%$ paired bootstrap intervals include zero, all exact $2^{13}$ sign-flip tests yield $p \ge 0.159$ ($p_{\text{Holm}} \ge 0.636$), removing the 100-example \texttt{COPA} benchmark cuts the $1.4\text{B}$ FineWeb shift from $+1.08$ pp to $+0.34$ pp, and per-task deltas do not correlate between $1.4\text{B}$ and $8\text{B}$ on FineWeb (Pearson $r = -0.290$, $p = 0.337$).
+\item \textbf{Absence of length controls and multi-seed variance:} Each column represents a single training run without a length-matched (\texttt{lenmatch}) or minimum-length (\texttt{minlen}) control, so any non-noise shift between \texttt{Base} and \texttt{+\textsc{Compel}} conflates seed variance with the induced byte-length shift documented in Section~\ref{sec:cr-signal}.
+\end{enumerate}

@@ -1,0 +1,39 @@
+%% title: Large-sample SNAP CPU retention, length-confounding diagnostics, and head-to-head throughput vs.\ official DCLM fastText (11-29-2026)
+%% result-date: 11-29-2026
+%% result-time: 21:22
+%% experiment: 05_dmlr_rebuttal_snap_diagnostics_start_29Nov2026
+%% headline: Across $N = 100{,}000$ docs/corpus, LZ4 CR correlates with byte length at Spearman $\rho = -0.868$ (FineWeb, DCLM) and $-0.832$ (FineWeb-EDU); single-thread \texttt{lz4.frame} runs $23.7\times$ faster than official DCLM fastText ($104{,}765$ vs.\ $4{,}413$ docs/s/CPU).
+
+\subsection*{Bottom line}
+Scaling streaming diagnostics to $N = 100{,}000$ documents per corpus on Linux (\texttt{skampere2}, \texttt{lz4==4.4.5}) confirmed that framed LZ4 compression ratio is strongly negatively correlated with document byte length ($\rho = -0.868$ on FineWeb and DCLM, $\rho = -0.832$ on FineWeb-EDU), keeping $47.7\%$ of FineWeb documents ($58.5\%$ of bytes; median $3{,}023$ bytes kept vs.\ $972$ bytes discarded). On $N = 20{,}000$ identical in-memory FineWeb documents on a single CPU thread (\texttt{OMP\_NUM\_THREADS=1}, I/O excluded), \texttt{lz4.frame.compress} processes $104{,}764.7$ documents/s/CPU ($326.85$~MB/s/CPU) versus $4{,}413.2$ documents/s/CPU ($13.77$~MB/s/CPU) for the official DCLM fastText quality classifier (\texttt{mlfoundations/fasttext-oh-eli5}), establishing a verified $23.7\times$ single-thread CPU speedup in place of the unsupported ``$>40{,}000$ docs/s on 500 CPUs'' draft figure.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+Corpus ($N = 100{,}000$, $0$ empty) & Median CR [IQR] & $[0.65, 0.80]$ Docs [95\% CI] & Bytes & Words & Spearman $\rho(\text{bytes}, \mathrm{CR})$ & Median Bytes In / Out Band \\ \midrule
+FineWeb & $0.790\,[0.727, 0.866]$ & $47.7\%\,[47.4, 48.0]$ & $58.5\%$ & $58.8\%$ & $-0.868$ & $3{,}023$ / $972$ \\
+FineWeb-EDU & $0.731\,[0.680, 0.789]$ & $64.3\%\,[64.0, 64.6]$ & $52.0\%$ & $52.4\%$ & $-0.832$ & $3{,}222$ / $1{,}656$ \\
+DCLM-baseline-1.0 & $0.757\,[0.701, 0.827]$ & $57.5\%\,[57.2, 57.8]$ & $54.4\%$ & $54.9\%$ & $-0.868$ & $3{,}881$ / $1{,}233$ \\
+\bottomrule
+\end{tabular}}
+
+\medskip
+\FitWidth{\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Single-Thread CPU Method (\texttt{OMP\_NUM\_THREADS=1}) & Timed Docs $N$ & Median Time (s) [IQR] & Docs / s / CPU [IQR] & MB / s / CPU & Speedup \\ \midrule
+LZ4 \texttt{lz4.frame} (default level 0) & $20{,}000$ & $0.1909\,[0.1905, 0.1919]$ & $104{,}764.7\,[104{,}203.6, 104{,}972.3]$ & $326.85$ & $23.7\times$ \\
+Official DCLM fastText (\texttt{fasttext-oh-eli5}) & $20{,}000$ & $4.5319\,[4.5304, 4.5389]$ & $4{,}413.2\,[4{,}406.3, 4{,}414.7]$ & $13.77$ & $1.0\times$ \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Streaming samples take the first $100{,}000$ training documents of each Hugging Face stream; word retention counts whitespace words (\texttt{str.split()}), whereas byte retention is tokenizer-free.
+  \item Throughput excludes disk/network I/O and measures pure single-thread in-memory scoring (\texttt{OMP\_NUM\_THREADS=1}).
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item \textbf{Hardware \& software:} SNAP \texttt{skampere2.stanford.edu} (Intel Xeon Platinum 8480+, 224 logical CPUs, CPU-only run), Python 3.12.3, \texttt{lz4==4.4.5}, \texttt{mlfoundations/fasttext-oh-eli5} (\texttt{openhermes\_reddit\_eli5\_vs\_rw\_v2\_bigram\_200k\_train.bin}); document bootstrap $B = 2{,}000$, seed $20261129$.
+  \item \textbf{Links:} Canonical ledger \path{experiments/05_dmlr_rebuttal_snap_diagnostics_start_29Nov2026/results.md}; Companion Google Doc \url{https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit}; result commit \href{https://github.com/brando90/compel/commit/97851af}{\texttt{97851af}}.
+\end{itemize}

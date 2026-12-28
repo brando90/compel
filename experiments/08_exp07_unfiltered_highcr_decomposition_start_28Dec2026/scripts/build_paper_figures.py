@@ -167,7 +167,7 @@ def build_fig1_forest() -> None:
 
     for ax, rows, title, xlim in [
         (ax1, rows_main, "A. Primary Length-Matched, Unfiltered, & Min-Length Contrasts (95% Student-t CIs)", (-0.018, 0.038)),
-        (ax2, rows_tails, "B. Extreme Compression-Ratio Tail Controls at Matched Length (95% Student-t CIs)", (-0.090, 0.025)),
+        (ax2, rows_tails, "B. Extreme Compression-Ratio Tail Controls at Matched Length (95% Student-t CIs)", (-0.105, 0.025)),
     ]:
         y_pos = np.arange(len(rows))[::-1]
         ax.axvspan(-0.01, 0.01, color="#e8e8e8", alpha=0.7, label="Pre-registered |Delta| < 0.01 nats equivalence band")
@@ -178,13 +178,22 @@ def build_fig1_forest() -> None:
                 m, y, xerr=[[m - lo], [hi - m]],
                 fmt="o", color=col, ecolor=col, elinewidth=1.8, capsize=3.5, markersize=5.5,
             )
-            ax.text(
-                hi + (xlim[1] - xlim[0]) * 0.015, y,
-                f"{m:+.4f} [{lo:+.4f}, {hi:+.4f}]",
-                va="center", ha="left", fontsize=8.0,
-            )
+            if ax is ax2:
+                ax.text(
+                    m, y + 0.16,
+                    f"{m:+.4f} [{lo:+.4f}, {hi:+.4f}]",
+                    va="bottom", ha="center", fontsize=8.0,
+                )
+            else:
+                ax.text(
+                    hi + (xlim[1] - xlim[0]) * 0.015, y,
+                    f"{m:+.4f} [{lo:+.4f}, {hi:+.4f}]",
+                    va="center", ha="left", fontsize=8.0,
+                )
         ax.set_yticks(y_pos)
         ax.set_yticklabels([r[0] for r in rows])
+        if ax is ax2:
+            ax.set_ylim(-0.65, len(rows) - 0.18)
         ax.set_xlim(xlim[0], xlim[1] + (xlim[1] - xlim[0]) * 0.34)
         ax.set_title(title, fontweight="bold", loc="left")
         ax.grid(True, linestyle=":", alpha=0.65)
@@ -240,7 +249,7 @@ def build_fig2_cr_vs_length() -> None:
     ax1.axhline(1.0, color="black", linestyle=":", linewidth=0.9)
     ax1.set_xlabel("Document UTF-8 length [bytes, log scale;\nFineWeb N=5,000]")
     ax1.set_ylabel("LZ4-frame compression ratio\n[compressed_bytes / raw_bytes]")
-    ax1.set_title("A. Full-Document LZ4 CR vs. Length (rho = -0.868)", fontweight="bold", loc="left")
+    ax1.set_title("A. Full-Document LZ4 CR vs. Length (rho=-0.876; 100k=-0.868)", fontweight="bold", loc="left")
     ax1.grid(True, which="major", linestyle=":", alpha=0.65)
     ax1.grid(True, which="minor", linestyle=":", alpha=0.22)
     ax1.legend(loc="upper right", fontsize=7.4, frameon=True)
@@ -268,7 +277,7 @@ def build_fig2_cr_vs_length() -> None:
     ax2.set_ylim(0.0, 2.25)
     ax2.set_xlabel("LZ4-frame compression-ratio stratum\n[held-out FineWeb test split, n=2,500]")
     ax2.set_ylabel("Mean FineWeb-EDU score\n[0-5 scale, higher = better; 95% CI]")
-    ax2.set_title("B. Educational Score Is Monotonic in -CR", fontweight="bold", loc="left")
+    ax2.set_title("B. Educational Score Rises as CR Decreases", fontweight="bold", loc="left")
     ax2.grid(True, linestyle=":", alpha=0.65)
 
     fig.tight_layout(w_pad=2.2)
@@ -418,7 +427,7 @@ def build_fig5_partition_strip() -> None:
         )
 
     ax.set_xticks(x_positions)
-    ax.set_xticklabels([g[0] for g in groups], rotation=18, ha="right")
+    ax.set_xticklabels([g[0] for g in groups], rotation=28, ha="right", fontsize=7.8)
     ax.set_ylim(-0.015, 0.046)
     ax.set_ylabel("Paired loss diff: loss(First) - loss(Second)\n[nats/token, no-EOS; negative favours First]")
     ax.set_xlabel("Corpus, scale, evaluation split, and contrast [dots = disjoint partitions p0..p5 or s0..s2; diamond = mean +- 95% t-CI]")

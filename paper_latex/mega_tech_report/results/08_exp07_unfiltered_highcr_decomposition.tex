@@ -1,0 +1,31 @@
+%% title: Pre-registered 24-run unfiltered and high-CR decomposition completing Experiment 07's 60-run 5-arm grid: preflight verified and GPU training live (12-28-2026)
+%% result-date: 12-28-2026
+%% result-time: 14:34
+%% experiment: 08_exp07_unfiltered_highcr_decomposition_start_28Dec2026
+%% headline: Built all 24 \texttt{unfiltered} and \texttt{highcr} $305\text{M}$-token arm bins across FineWeb and DCLM \texttt{p0..p5}, passing $95/95$ binary-verified preflight gates ($0$ val leak, $0$ cross-partition overlap, \texttt{highcr} length $L_1 \le 0.00042$); $6/24$ $51.5\text{M}$ runs actively training on \texttt{mercury2}.
+
+\subsection*{Bottom line}
+To close Item~\#7 of \path{PUBLISHABILITY.md} (a direct six-partition comparison against \texttt{unfiltered} plus an upper-tail \texttt{highcr} control mirroring \texttt{lowcr}), Experiment~08 (pre-registered at commit \texttt{8635071}) constructs $12$ \texttt{unfiltered} and $12$ within-bin descending-CR \texttt{highcr} ($305\text{M}$ GPT-2 BPE tokens each) arms on Experiment~07's exact read-only pools and disjoint partitions \texttt{p0..p5}. All $24 / 24$ arm bins built cleanly on \texttt{mercury1} in $3\text{m }23\text{s}$ and passed \textbf{$95 / 95$ hard preflight gates} (\texttt{PREFLIGHT08 PASS}, including on-disk \texttt{.bin} exact byte-size identity $\text{bytes} == 2 \times \text{tokens}$ and BLAKE2b-128 fingerprints, $\ge 305\text{M}$ tokens/arm, $0$ validation leakage, $0$ cross-partition overlap, and \texttt{highcr} 100-bin token-weighted length-histogram $L_1 \le 0.00016$ on FineWeb and $\le 0.00042$ on DCLM vs.\ \texttt{compel}, with $0.0\%$ document overlap against \texttt{lowcr}). By contrast, \texttt{unfiltered} exhibits a large length-distribution shift relative to \texttt{compel} ($L_1 = 0.449$--$0.456$ on FineWeb and $0.526$--$0.543$ on DCLM) because $13.8\%$--$15.5\%$ of unfiltered web tokens reside in the longest quantile bin (bin 100), where $\tau_{\min} = 0.65$ discards $\sim 75\%$ of token mass. Six $51.5\text{M}$ GPT-2 runs are actively training on empty \texttt{mercury2} RTX A4000 GPUs at $\sim 54\text{k}$~tokens/s with an automated completion notifier (\texttt{compel-exp08-notify}) watching for $24 / 24$ completion.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r r r r@{}}
+\toprule
+Corpus \& Arm (Partition \texttt{p0} exact) & Docs & Built Tokens (\texttt{p0}) & Median Bytes & Mean CR & $\% < 0.65$ & $\% [0.65,0.80]$ & $\%>0.80$ / Max $L_1$ \\ \midrule
+FineWeb \texttt{unfiltered} (Exp 08) & $438{,}750$ & $305{,}000{,}033$ & $1{,}808$ & $0.7100$ & $25.96\%$ & $58.31\%$ & $15.74\%$ ($L_1=0.4559$) \\
+FineWeb \texttt{highcr} (Exp 08) & $346{,}909$ & $305{,}028{,}519$ & $3{,}036$ & $0.7714$ & $0.00\%$ & $74.85\%$ & $25.15\%$ ($L_1=0.00016$) \\
+DCLM \texttt{unfiltered} (Exp 08) & $238{,}180$ & $305{,}000{,}019$ & $2{,}958$ & $0.6754$ & $40.10\%$ & $53.56\%$ & $6.35\%$ ($L_1=0.5426$) \\
+DCLM \texttt{highcr} (Exp 08) & $256{,}018$ & $305{,}088{,}417$ & $3{,}793$ & $0.7481$ & $0.00\%$ & $85.94\%$ & $14.06\%$ ($L_1=0.00042$) \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Pretraining is \textbf{IN PROGRESS} ($5 / 24$ cells actively training on \texttt{mercury2}; $0 / 24$ finished at report build time; ETA $\sim 8\text{ h}$ wall-clock at $\$0.00$ spend). No interim training losses are interpreted inferentially before all $24 / 24$ cells complete.
+  \item Because pure $\mathrm{CR} > 0.80$ tokens comprise only $15.7\%$ (FineWeb) and $6.35\%$ (DCLM) of unfiltered tokens—concentrated in short byte bins—\texttt{highcr} selects $100\%$ of $\mathrm{CR} > 0.80$ tokens in every length bin first and fills remaining long-bin quotas from the top of $[0.65, 0.80]$ ($74.9\%$ FineWeb and $85.9\%$ DCLM in-band spillover, exact upper-tail mirror of \texttt{lowcr}).
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item \textbf{Model, hardware \& automation:} Identical $51{,}475{,}968$-parameter GPT-2 trainer and 13-gram-decontaminated eval bins as Experiment~07 (\path{/dfs/scratch1/brando9/compel_exp07/} kept strictly read-only); polite empty-GPU daemons (\texttt{compel-exp08-m1}, \texttt{compel-exp08-m2}) + completion notifier (\texttt{compel-exp08-notify}) on SNAP \texttt{mercury1}/\texttt{mercury2}.
+  \item \textbf{Links:} Canonical live ledger \path{experiments/08_exp07_unfiltered_highcr_decomposition_start_28Dec2026/results.md}; Companion Google Doc \url{https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit}; pre-registration commit \href{https://github.com/brando90/compel/commit/8635071}{\texttt{8635071}}.
+\end{itemize}
