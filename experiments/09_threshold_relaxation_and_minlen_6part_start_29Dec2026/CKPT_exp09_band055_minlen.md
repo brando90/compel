@@ -1,6 +1,6 @@
 # Checkpoint — Experiment 09 (`compel-exp09-24runs`, 12-29-2026)
 
-**As of:** 12-29-2026 19:30 CST (`17:30 PST`)
+**As of:** 12-30-2026 00:46 CST (`12-29-2026 22:46 PST`) — `12 / 24` cells `100%` complete (`final.json` + `lmeval/done`), `5` Wave 2 cells completing `lm-eval`, and Wave 3 (`p5`) launching across `9` empty `mercury2` GPUs (`GPUs 0, 1, 2, 3, 4, 5, 7, 8, 9`; `ETA ~00:30 PST` / `02:30 CST`)
 **Owner / Notifier:** Antigravity (`compel` Wave 2 coordinator dispatch `1334d7c5-5985-4b47-9152-4a8af3b846fd`; backup on-cluster `tmux` watcher `compel-exp09-notify` on `mercury2` armed To `brando.science@gmail.com` only if outliving session)
 **Pre-Registration (`Scientific Rigor 12`):** [`PREREG.md`](PREREG.md) & [`PROTOCOL.md`](PROTOCOL.md)
 **Live Results Ledger:** [`results.md`](results.md)
