@@ -39,6 +39,7 @@ def run_all_checks(repo_root: Path = REPO_ROOT) -> dict:
     e09_pf = json.loads((repo_root / "experiments/09_threshold_relaxation_and_minlen_6part_start_29Dec2026/outputs/preflight09.json").read_text())
     e09_fw = json.loads((repo_root / "experiments/09_threshold_relaxation_and_minlen_6part_start_29Dec2026/outputs/data/fineweb/data_stats09.json").read_text())
     e09_dc = json.loads((repo_root / "experiments/09_threshold_relaxation_and_minlen_6part_start_29Dec2026/outputs/data/dclm/data_stats09.json").read_text())
+    e09 = json.loads((repo_root / "experiments/09_threshold_relaxation_and_minlen_6part_start_29Dec2026/outputs/analysis/analysis09.json").read_text())
 
     # 2. Verify JSON arithmetic matches paper claims
     t1 = e03_tab["table1_1p4b"]
@@ -153,7 +154,7 @@ def run_all_checks(repo_root: Path = REPO_ROOT) -> dict:
     _approx(e08["small"]["dclm"]["highcr-lenmatch"]["primary"]["mean"], 0.1002, 1e-4)
     _approx(e08["pooled"]["compel-unfiltered"]["primary"]["mean"], 0.0040, 1e-4)
 
-    # Exp 09 109/109 binary-verified preflight & structural convergence vs minlen
+    # Exp 09 109/109 binary-verified preflight, structural convergence, & COMPLETE 24/24 pretraining results
     assert e09_pf["all_hard_pass"] is True
     assert e09_pf["report"].get("binary_files_verified_on_disk") is True
     assert len(e09_pf["hard"]) == 109 and all(e09_pf["hard"].values())
@@ -163,6 +164,25 @@ def run_all_checks(repo_root: Path = REPO_ROOT) -> dict:
     _approx(e09_dc["sets"]["p0"]["pool_tok_jaccard_band055_minlen"], 0.9182, 1e-4)
     _approx(e09_fw["sets"]["p0"]["doc_overlap_frac_band_055_080|minlen"], 0.8992, 1e-4)
     _approx(e09_dc["sets"]["p0"]["doc_overlap_frac_band_055_080|minlen"], 0.9281, 1e-4)
+    assert e09["audit"]["n_exp09_runs_done"] == 24
+    assert e09["audit"]["n_exp09_lmeval_done"] == 24
+    assert e09["verdicts"]["conjunctive_two_corpus"]["H09_A_both_corpora"] == "BENEFIT_RULED_OUT"
+    assert e09["verdicts"]["fineweb"]["H09_B_compel_vs_minlen"] == "BENEFIT_RULED_OUT"
+    assert e09["verdicts"]["dclm"]["H09_B_compel_vs_minlen"] == "BENEFIT_SUPPORTED"
+    assert e09["verdicts"]["fineweb"]["H09_C_band055_vs_compel"] == "INCONCLUSIVE"
+    assert e09["verdicts"]["dclm"]["H09_C_band055_vs_compel"] == "RELAXATION_GAIN_RULED_OUT"
+    _approx(e09["small"]["fineweb"]["band_055_080-minlen"]["primary"]["mean"], 0.0037, 1e-4)
+    _approx(e09["small"]["fineweb"]["band_055_080-minlen"]["primary"]["lo"], -0.0009, 1e-4)
+    _approx(e09["small"]["fineweb"]["band_055_080-minlen"]["primary"]["hi"], 0.0083, 1e-4)
+    _approx(e09["small"]["dclm"]["band_055_080-minlen"]["primary"]["mean"], -0.0022, 1e-4)
+    _approx(e09["small"]["dclm"]["band_055_080-minlen"]["primary"]["lo"], -0.0083, 1e-4)
+    _approx(e09["small"]["dclm"]["band_055_080-minlen"]["primary"]["hi"], 0.0038, 1e-4)
+    _approx(e09["small"]["fineweb"]["compel-minlen"]["primary"]["mean"], 0.0129, 1e-4)
+    _approx(e09["small"]["dclm"]["compel-minlen"]["primary"]["mean"], -0.0119, 1e-4)
+    _approx(e09["small"]["fineweb"]["band_055_080-compel"]["primary"]["mean"], -0.0092, 1e-4)
+    _approx(e09["small"]["dclm"]["band_055_080-compel"]["primary"]["mean"], 0.0096, 1e-4)
+    _approx(e09["holm_6tests"]["fineweb:H09_B_compel-minlen"]["p_holm"], 0.0195, 1e-4)
+    _approx(e09["holm_6tests"]["dclm:H09_B_compel-minlen"]["p_holm"], 0.0034, 1e-4)
 
     # 3. Verify LaTeX manuscript files (11 body/root files + 00_arxiv_compel.tex = 12)
     tex_files = sorted((repo_root / "paper_latex/DMLR_2026_Compel").glob("*.tex"))
@@ -192,6 +212,10 @@ def run_all_checks(repo_root: Path = REPO_ROOT) -> dict:
         "-0.0944", "-0.1050", "-0.0839",
         "+0.1217", "+0.1155", "+0.1278",
         "+0.1002", "+0.0874", "+0.1129",
+        "-0.0009", "+0.0083", "-0.0022", "-0.0083", "+0.0038",
+        "+0.0129", "+0.0063", "+0.0194", "-0.0119", "-0.0158", "-0.0079",
+        "-0.0092", "-0.0174", "-0.0010", "+0.0096", "+0.0025", "+0.0168",
+        "0.0195", "0.0034", "4.2561", "4.2598", "4.3092", "4.3114",
         "-0.0546", "-0.0715", "+0.0647", "+0.0773",
         "+0.0115", "+0.0213", "+0.0269",
         "-0.0105", "-0.0074",
@@ -238,7 +262,13 @@ def run_all_checks(repo_root: Path = REPO_ROOT) -> dict:
             raise AssertionError(f"Missing verified token in mega_tech_report 08 fragment: {tok}")
 
     frag09 = (repo_root / "paper_latex/mega_tech_report/results/09_threshold_relaxation_and_minlen_6part.tex").read_text()
-    for tok in ["109 / 109", "305{,}007{,}207", "305{,}000{,}055", "305{,}000{,}104", "86.06\\%", "91.82\\%", "89.92\\%", "92.81\\%"]:
+    for tok in [
+        "109 / 109", "305{,}007{,}207", "305{,}000{,}055", "305{,}000{,}104",
+        "86.06\\%", "91.82\\%", "89.92\\%", "92.81\\%",
+        "+0.0037\\,[-0.0009, +0.0083]", "-0.0022\\,[-0.0083, +0.0038]",
+        "+0.0129\\,[+0.0063, +0.0194]", "-0.0119\\,[-0.0158, -0.0079]",
+        "-0.0092\\,[-0.0174, -0.0010]", "+0.0096\\,[+0.0025, +0.0168]",
+    ]:
         if tok not in frag09:
             raise AssertionError(f"Missing verified token in mega_tech_report 09 fragment: {tok}")
 
@@ -255,7 +285,14 @@ def run_all_checks(repo_root: Path = REPO_ROOT) -> dict:
             raise AssertionError(f"Missing verified token in Exp 08 results.md: {tok}")
 
     res09 = (repo_root / "experiments/09_threshold_relaxation_and_minlen_6part_start_29Dec2026/results.md").read_text()
-    for tok in ["109 / 109", "305,007,207", "305,000,055", "305,000,104", "86.06%", "91.82%", "89.92%", "92.81%"]:
+    for tok in [
+        "COMPLETE", "109 / 109", "305,007,207", "305,000,055", "305,000,104",
+        "86.06%", "91.82%", "89.92%", "92.81%",
+        "+0.0037 [-0.0009, +0.0083]", "-0.0022 [-0.0083, +0.0038]",
+        "+0.0129 [+0.0063, +0.0194]", "-0.0119 [-0.0158, -0.0079]",
+        "-0.0092 [-0.0174, -0.0010]", "+0.0096 [+0.0025, +0.0168]",
+        "0.0195", "0.0034",
+    ]:
         if tok not in res09:
             raise AssertionError(f"Missing verified token in Exp 09 results.md: {tok}")
 
@@ -263,20 +300,21 @@ def run_all_checks(repo_root: Path = REPO_ROOT) -> dict:
     for tok in [
         "Sorted, Ranked Experiment-Impact Guide",
         "ICML 2027 Main Track",
-        "`26` pages",
+        "`28` pages",
         "00_arxiv_compel.pdf",
         "00_dmlr_compel.pdf",
         "Figs. 6, 7, 8",
         "Fig. 7A",
         "+0.0102", "+0.0057", "+0.0139", "-0.0115", "23.7x", "104,765", "4,413",
         "95 / 95", "109 / 109", "89.92%", "92.81%",
+        "`108` completed pre-registered", "+0.0037 [-0.0009, +0.0083]", "-0.0022 [-0.0083, +0.0038]",
         "1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q",
     ]:
         if tok not in readme:
             raise AssertionError(f"Missing required token in root README.md: {tok}")
 
     pub = (repo_root / "PUBLISHABILITY.md").read_text(encoding="utf-8")
-    for tok in ["`26` pages", "00_arxiv_compel.pdf", "a Lempel-Ziv 4", "24 / 24", "109 / 109"]:
+    for tok in ["`28` pages", "00_arxiv_compel.pdf", "a Lempel-Ziv 4", "24 / 24", "109 / 109"]:
         if tok not in pub:
             raise AssertionError(f"Missing required token in PUBLISHABILITY.md: {tok}")
 
@@ -288,6 +326,7 @@ def run_all_checks(repo_root: Path = REPO_ROOT) -> dict:
         "exp08_preflight_checks": len(e08_pf["hard"]),
         "exp08_completed_runs": e08["audit"]["n_exp08_runs_done"],
         "exp09_preflight_checks": len(e09_pf["hard"]),
+        "exp09_completed_runs": e09["audit"]["n_exp09_runs_done"],
     }
 
 

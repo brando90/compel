@@ -19,7 +19,7 @@
 
 ## Headline Verdicts & Exact Additive Decomposition (`60 / 60` `51.5M` Runs Across 5 Arms $\times$ 6 Partitions $\times$ 2 Corpora)
 
-- **Primary inferential metric:** 13-gram-decontaminated out-of-domain non-end-of-sequence (no-EOS) cross-entropy loss composite $\mathcal{L}_{\text{primary}} = \frac{1}{2}(\mathcal{L}_{\text{Wikipedia}} + \mathcal{L}_{\text{C4-en}})$ in nats/token ($5.00\text{M}$ tokens each; lower is better; subtraction `A - B` means $\mathcal{L}(A) - \mathcal{L}(B)$, so negative favours `A`). Two-sided $95\%$ paired Student-$t$ confidence intervals across $n = 6$ strictly data-disjoint partitions (`df = 5`, $t_{0.975,5} = 2.571$; minimum meaningful threshold $\delta = 0.01$ nats/token).
+- **Primary inferential metric:** 13-gram-decontaminated out-of-domain (OOD) non-end-of-sequence (no-EOS) cross-entropy loss composite $\mathcal{L}_{\text{primary}} = \frac{1}{2}(\mathcal{L}_{\text{Wikipedia}} + \mathcal{L}_{\text{C4-en}})$ in nats/token ($5.00\text{M}$ tokens each; lower is better; subtraction `A - B` means $\mathcal{L}(A) - \mathcal{L}(B)$, so negative favours `A`). Two-sided $95\%$ paired Student-$t$ confidence intervals across $n = 6$ strictly data-disjoint partitions (`df = 5`, $t_{0.975,5} = 2.571$; minimum meaningful threshold $\delta = 0.01$ nats/token).
 - **`H08-A` (`compel` vs. `unfiltered`):**
   - **`FineWeb` (`n = 6`):** **`BENEFIT_RULED_OUT`** — `compel - unfiltered` = **`+0.0139 [+0.0072, +0.0206]`** nats/token (`SD = 0.0064`, `0 / 6` partitions `< 0`). `unfiltered` beats `compel` in all `6 / 6` partitions.
   - **`DCLM-baseline-1.0` (`n = 6`):** **`INCONCLUSIVE`** — `compel - unfiltered` = **`-0.0058 [-0.0162, +0.0046]`** nats/token (`SD = 0.0099`, `4 / 6` partitions `< 0`; $95\%$ CI spans both `0` and `-0.01`).

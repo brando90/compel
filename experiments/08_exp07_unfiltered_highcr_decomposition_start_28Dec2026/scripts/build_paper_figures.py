@@ -111,6 +111,7 @@ def build_fig1_forest() -> None:
         for corp_key, corp_lbl in [("fineweb", "FineWeb"), ("dclm", "DCLM")]:
             b_ml = a09["small"][corp_key]["band_055_080-minlen"]["primary"]
             c_ml = a09["small"][corp_key]["compel-minlen"]["primary"]
+            b_cp = a09["small"][corp_key]["band_055_080-compel"]["primary"]
             rows_main.append((
                 f"Exp 09 {corp_lbl} 51M (n={b_ml['n']} partitions)\nband [0.55,0.80] - minlen (>=1,865 B) [Wiki+C4]",
                 b_ml["mean"], b_ml["lo"], b_ml["hi"], "#17becf",
@@ -118,6 +119,10 @@ def build_fig1_forest() -> None:
             rows_main.append((
                 f"Exp 09 {corp_lbl} 51M (n={c_ml['n']} partitions)\nCompel [0.65,0.80] - minlen (>=1,865 B) [Wiki+C4]",
                 c_ml["mean"], c_ml["lo"], c_ml["hi"], "#bcbd22",
+            ))
+            rows_main.append((
+                f"Exp 09 {corp_lbl} 51M (n={b_cp['n']} partitions)\nband [0.55,0.80] - Compel [0.65,0.80] [Wiki+C4]",
+                b_cp["mean"], b_cp["lo"], b_cp["hi"], "#008080",
             ))
 
     rows_main.extend([
@@ -176,7 +181,7 @@ def build_fig1_forest() -> None:
                     c_hi["mean"], c_hi["lo"], c_hi["hi"], "#e377c2",
                 ))
 
-    fig_h = max(8.2, 0.50 * (len(rows_main) + len(rows_tails)) + 1.4)
+    fig_h = max(8.2, 0.43 * (len(rows_main) + len(rows_tails)) + 1.2)
     fig, (ax1, ax2) = plt.subplots(
         2, 1, figsize=(9.0, fig_h),
         gridspec_kw={"height_ratios": [len(rows_main), max(2.6, len(rows_tails) * 1.05)]},
@@ -221,7 +226,7 @@ def build_fig1_forest() -> None:
         ax.set_title(title, fontweight="bold", loc="left")
         ax.grid(True, linestyle=":", alpha=0.65)
         ax.set_xlabel("Paired loss difference: loss(First Arm) - loss(Second Arm) [nats/token, no-EOS; negative favours First Arm]")
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=2, frameon=True, fontsize=8.0)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.08), ncol=2, frameon=True, fontsize=8.0)
     fig.tight_layout()
     _save(fig, "fig_forest_paired_deltas")
 
@@ -360,6 +365,8 @@ def build_fig4_token_hist_match() -> None:
         st07 = json.loads((EXP07_OUT / "data" / corpus / "data_stats.json").read_text())
         st08_path = EXP08_OUT / "data" / corpus / "data_stats08.json"
         st08 = json.loads(st08_path.read_text()) if st08_path.exists() else None
+        st09_path = EXP09_OUT / "data" / corpus / "data_stats09.json"
+        st09 = json.loads(st09_path.read_text()) if st09_path.exists() else None
 
         bins = np.arange(1, 101)
         arm_specs = [
@@ -370,6 +377,9 @@ def build_fig4_token_hist_match() -> None:
         if st08:
             arm_specs.append(("highcr", "highcr (highest CR/bin)", "#d62728", "-.", 1.6, st08))
             arm_specs.append(("unfiltered", "unfiltered (natural mix)", "#7f7f7f", "-", 1.5, st08))
+        if st09:
+            arm_specs.append(("band_055_080", "band [0.55, 0.80]", "#008080", "-", 1.5, st09))
+            arm_specs.append(("minlen", "minlen (>=1,865 B)", "#9467bd", "--", 1.5, st09))
 
         comp_mean = np.mean(
             [
@@ -438,7 +448,9 @@ def build_fig5_partition_strip() -> None:
     if a09 and a09.get("audit", {}).get("n_exp09_runs_done", 0) == 24:
         for corp_key, corp_lbl in [("fineweb", "FineWeb"), ("dclm", "DCLM")]:
             bm = a09["small"][corp_key]["band_055_080-minlen"]["primary"]
+            bc = a09["small"][corp_key]["band_055_080-compel"]["primary"]
             groups.append((f"{corp_lbl} 51M\nPrimary (Wiki+C4)\n[band055 - minlen]", bm, "#17becf"))
+            groups.append((f"{corp_lbl} 51M\nPrimary (Wiki+C4)\n[band055 - compel]", bc, "#008080"))
 
     fig, ax = plt.subplots(figsize=(11.0, 4.8))
     ax.axhspan(-0.01, 0.01, color="#e9ecef", alpha=0.75, label="Pre-registered |Delta| < 0.01 nats equivalence band")

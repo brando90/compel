@@ -8,7 +8,7 @@
 4 & 12-03-2026 & 6 & Across 4 paired seeds ($51.5\text{M}$ GPT-2, $299.9\text{M}$ tokens), Compel loses to length-matched on FineWeb-EDU validation loss ($+0.0115\,[+0.0079, +0.0151]$ nats/tok, $4/4$ seeds) and loses to unfiltered ($+0.0213$) and min-length $\ge 1{,}865$~B ($+0.0269$). \\
 5 & 12-14-2026 & 7 & Pre-registered frozen rule REFUTED beyond-length benefit $\ge 0.01$ nats/tok across 6 disjoint partitions/corpus: FineWeb $+0.0102\,[+0.0007, +0.0196]$, DCLM $+0.0057\,[-0.0028, +0.0142]$, 124.4M FineWeb $+0.0072\,[-0.0101, +0.0246]$; \texttt{lowcr} hurts by $+0.0647$ to $+0.0773$ nats/tok and \texttt{lenmatch} is $71.8\%$--$73.5\%$ in-band. \\
 6 & 12-29-2026 & 8 & All $24/24$ \texttt{unfiltered} and \texttt{highcr} $51.5\text{M}$ runs completed ($0$ failures): \texttt{compel - unfiltered} is $+0.0139\,[+0.0072,+0.0206]$ on FineWeb (\texttt{BENEFIT\_RULED\_OUT}) and $-0.0058\,[-0.0162,+0.0046]$ on DCLM (\texttt{INCONCLUSIVE}, driven by \texttt{lenmatch - unfiltered} $= -0.0115$), while \texttt{highcr} degrades loss by $+0.1002$ to $+0.1217$ nats/tok vs.\ \texttt{lenmatch}. \\
-7 & 12-29-2026 & 9 & Built all $24/24$ \texttt{band\_055\_080} and \texttt{minlen} ($\ge 1{,}865$~B) $305\text{M}$-token bins ($109/109$ binary-verified \texttt{PREFLIGHT09 PASS}); relaxing $\tau_{\min}$ from $0.65$ to $0.55$ converges to $89.92\%$--$92.81\%$ exact shared-document overlap with zero-compression \texttt{minlen}; $9/24$ $51.5\text{M}$ runs training on \texttt{mercury2}. \\
+7 & 12-29-2026 & 9 & Completed $24/24$ $51.5\text{M}$ GPT-2 runs ($84/84$ seven-arm $51.5\text{M}$ factorial across Exps~07--09; $109/109$ \texttt{PREFLIGHT09 PASS}); \texttt{band\_055\_080 - minlen} rules out $\ge 0.01$ nats/token in both FineWeb ($+0.0037$) and DCLM ($-0.0022$), while \texttt{band\_055\_080 - compel} flips sign ($-0.0092$ FineWeb vs.\ $+0.0096$ DCLM). \\
 \bottomrule
 \end{longtable}
 
@@ -43,6 +43,6 @@
 \input{results/08_exp07_unfiltered_highcr_decomposition}
 
 \clearpage
-\section{Pre-registered 24-run threshold-relaxation ([0.55, 0.80]) vs.\ zero-compression minimum-length (>= 1,865 B) test across six disjoint partitions: 109/109 preflight passed and 9-GPU Wave 1 live (12-29-2026)}
+\section{Pre-registered 24-run threshold-relaxation ([0.55, 0.80]) vs.\ zero-compression minimum-length (>= 1,865 B) test across six disjoint partitions: [0.55, 0.80] rules out >= 0.01-nat gain over minlen in both corpora and reverses sign vs.\ [0.65, 0.80] (started 12-29-2026, completed 12-30-2026)}
 \ResultMeta{7}{9}{12-29-2026 17:38}{09_threshold_relaxation_and_minlen_6part_start_29Dec2026}
 \input{results/09_threshold_relaxation_and_minlen_6part}

@@ -363,7 +363,7 @@ def run_analysis09(O07: str, O08: str, O09: str, OUT: str) -> dict:
         lines.append("")
 
     with open(f"{OUT}/analysis09.md", "w") as fh:
-        fh.write("\n".join(lines) + "\n")
+        fh.write("\n".join(lines).rstrip() + "\n")
     print(f"ANALYZE09 DONE ({n09_done}/24 runs) -> {OUT}")
     return res
 
