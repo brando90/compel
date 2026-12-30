@@ -41,7 +41,7 @@ worker_one_gpu() {
     local used nproc_g
     used=$(nvidia-smi -i "$G" --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | tr -d ' ')
     nproc_g=$(nvidia-smi -i "$G" --query-compute-apps=pid --format=csv,noheader 2>/dev/null | sed '/^$/d' | wc -l | tr -d ' ')
-    if [ -z "$used" ] || [ "$used" -gt 500 ] || [ "$nproc_g" -gt 0 ]; then
+    if [ -z "$used" ] || [ "$used" -gt 100 ] || [ "$nproc_g" -gt 0 ]; then
       echo "WORKER09 STOP host=$(hostname -s) gpu=$G busy (used=$used MiB, procs=$nproc_g) $(date)"
       return 0
     fi
@@ -91,7 +91,7 @@ while ! all_done; do
     [ -n "${GPU_PID[$g]:-}" ] && continue
     used=$(nvidia-smi -i "$g" --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | tr -d ' ')
     nproc_g=$(nvidia-smi -i "$g" --query-compute-apps=pid --format=csv,noheader 2>/dev/null | sed '/^$/d' | wc -l | tr -d ' ')
-    if [ -n "$used" ] && [ "$used" -le 500 ] && [ "$nproc_g" -eq 0 ]; then
+    if [ -n "$used" ] && [ "$used" -le 100 ] && [ "$nproc_g" -eq 0 ]; then
       worker_one_gpu "$g" >> "$O09/logs/worker_$(hostname -s)_gpu${g}.log" 2>&1 &
       GPU_PID[$g]=$!
       active=$((active + 1))

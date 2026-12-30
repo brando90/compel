@@ -1,7 +1,7 @@
 # Results — Experiment 09: Threshold-Relaxed Band (`[0.55, 0.80]`) vs. Zero-Compression Minimum-Length (`>= 1,865 B`) Across 6 Disjoint Partitions
 
 **Status:** RUNNING (started 12-29-2026 19:30 CST / 17:30 PST)
-**Last updated:** 12-29-2026 19:42 CST (`17:42 PST`)
+**Last updated:** 12-29-2026 21:19 CST (`19:19 PST`)
 **Pre-Registration (`Scientific Rigor 12`):** [`PREREG.md`](PREREG.md) & [`PROTOCOL.md`](PROTOCOL.md) (frozen on `origin/main` at [`21447a4`](https://github.com/brando90/compel/commit/21447a4c193f3b22fa4b23c2a21d9ed8efa56695) before data prep or GPU launch)
 **Resumable Checkpoint:** [`CKPT_exp09_band055_minlen.md`](CKPT_exp09_band055_minlen.md)
 **Companion Google Doc:** <https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit>
@@ -13,7 +13,7 @@
 | 1 | Pre-registration (`PREREG.md`, `PROTOCOL.md`), scripts (`prep09.py`, `preflight09.py`, `run_queue09.sh`, `auto_gpu_daemon09.sh`, `analyze09.py`), and unit tests (`test_exp09.py`) committed before measured runs | `DONE` | Frozen at [`21447a4`](https://github.com/brando90/compel/commit/21447a4c193f3b22fa4b23c2a21d9ed8efa56695); `pytest` passing |
 | 2 | CPU arm construction (`{fineweb, dclm} x p0..p5 x {band_055_080, minlen}` = `24` bins, `>= 305M` Generative Pre-trained Transformer 2 (GPT-2) Byte-Pair Encoding (BPE) tokens each) on `mercury1` into `/dfs/scratch0/brando9/compel_exp09/` | `DONE` | Built `24 / 24` bins (`13.1 GB`) in `2m 25s` (`outputs/data/{fineweb,dclm}/data_stats09.json`) |
 | 3 | CPU preflight gate (`preflight09.py`: `109 / 109` hard checks including on-disk `.bin` exact byte-size `== 2 * tokens`, BLAKE2b-128 digests, `0` val leak, `0` cross-partition overlap, `100%` `[0.55, 0.80]` and `>= 1,865 B` filter purity) | `DONE` | **`109 / 109` hard checks `PREFLIGHT09 PASS`** (`outputs/preflight09.json`); `$O09/READY` touched at `17:35 PST` |
-| 4 | `24` $\times$ `51.5M` (`51,475,968`-param) GPT-2 $\times$ `299,892,736`-token graphics processing unit (GPU) pretraining + `lm-eval` (`12` `band_055_080` + `12` `minlen`) on empty Stanford Network Analysis Project (SNAP) NVIDIA RTX A4000 GPUs | `IN PROGRESS` | **`9 / 24` cells actively training in Wave 1** on `mercury2` (`GPUs 0..8`, `15,535 MiB`, `100%` util); `compel-exp09-notify` armed |
+| 4 | `24` $\times$ `51.5M` (`51,475,968`-param) GPT-2 $\times$ `299,892,736`-token graphics processing unit (GPU) pretraining + `lm-eval` (`12` `band_055_080` + `12` `minlen`) on empty Stanford Network Analysis Project (SNAP) NVIDIA RTX A4000 GPUs | `IN PROGRESS` | **Wave 1 (`9 / 24` cells) finished `2,288` training steps (`~53.5k tok/s`) and running `lm-eval`** (`5 / 24` `final.json` written at `19:18 PST`); Wave 2 (`cells 10..18`) launching automatically on `mercury2` GPUs `0..8` |
 | 5 | Final 84-run 7-arm (`unfiltered`, `minlen`, `band_055_080`, `lenmatch`, `compel`, `lowcr`, `highcr`) analysis (`analyze09.py`) and paper integration | `PENDING` | Locked until `24 / 24` complete |
 
 ## Verified Preflight & Structural Convergence Between `[0.55, 0.80]` and `bytes >= 1,865` (`outputs/data/*/data_stats09.json`)
