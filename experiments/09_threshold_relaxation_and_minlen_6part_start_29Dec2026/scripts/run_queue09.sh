@@ -23,6 +23,7 @@ for cell in "$@"; do
   if [ -f "$out/final.json" ]; then
     echo "SKIP train $cell"
   else
+    rm -f "$out/train_log.jsonl" "$out/meta.json"
     echo "START train $cell gpu=$G host=$(hostname -s) $(date)"
     "$VENV/bin/python" -u "$SRC07/train.py" \
       --data "$O09/data/$corpus/arm_${tag}_${arm}.bin" \
