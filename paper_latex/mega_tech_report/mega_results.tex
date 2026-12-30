@@ -7,7 +7,8 @@
 3 & 11-29-2026 & 5 & Across $N = 100{,}000$ docs/corpus, LZ4 CR correlates with byte length at Spearman $\rho = -0.868$ (FineWeb, DCLM) and $-0.832$ (FineWeb-EDU); single-thread \texttt{lz4.frame} runs $23.7\times$ faster than official DCLM fastText ($104{,}765$ vs.\ $4{,}413$ docs/s/CPU). \\
 4 & 12-03-2026 & 6 & Across 4 paired seeds ($51.5\text{M}$ GPT-2, $299.9\text{M}$ tokens), Compel loses to length-matched on FineWeb-EDU validation loss ($+0.0115\,[+0.0079, +0.0151]$ nats/tok, $4/4$ seeds) and loses to unfiltered ($+0.0213$) and min-length $\ge 1{,}865$~B ($+0.0269$). \\
 5 & 12-14-2026 & 7 & Pre-registered frozen rule REFUTED beyond-length benefit $\ge 0.01$ nats/tok across 6 disjoint partitions/corpus: FineWeb $+0.0102\,[+0.0007, +0.0196]$, DCLM $+0.0057\,[-0.0028, +0.0142]$, 124.4M FineWeb $+0.0072\,[-0.0101, +0.0246]$; \texttt{lowcr} hurts by $+0.0647$ to $+0.0773$ nats/tok and \texttt{lenmatch} is $71.8\%$--$73.5\%$ in-band. \\
-6 & 12-28-2026 & 8 & Built all 24 \texttt{unfiltered} and \texttt{highcr} $305\text{M}$-token arm bins across FineWeb and DCLM \texttt{p0..p5}, passing $95/95$ binary-verified preflight gates ($0$ val leak, $0$ cross-partition overlap, \texttt{highcr} length $L_1 \le 0.00042$); $6/24$ $51.5\text{M}$ runs actively training on \texttt{mercury2}. \\
+6 & 12-29-2026 & 8 & All $24/24$ \texttt{unfiltered} and \texttt{highcr} $51.5\text{M}$ runs completed ($0$ failures): \texttt{compel - unfiltered} is $+0.0139\,[+0.0072,+0.0206]$ on FineWeb (\texttt{BENEFIT\_RULED\_OUT}) and $-0.0058\,[-0.0162,+0.0046]$ on DCLM (\texttt{INCONCLUSIVE}, driven by \texttt{lenmatch - unfiltered} $= -0.0115$), while \texttt{highcr} degrades loss by $+0.1002$ to $+0.1217$ nats/tok vs.\ \texttt{lenmatch}. \\
+7 & 12-29-2026 & 9 & Built all $24/24$ \texttt{band\_055\_080} and \texttt{minlen} ($\ge 1{,}865$~B) $305\text{M}$-token bins ($109/109$ binary-verified \texttt{PREFLIGHT09 PASS}); relaxing $\tau_{\min}$ from $0.65$ to $0.55$ converges to $89.92\%$--$92.81\%$ exact shared-document overlap with zero-compression \texttt{minlen}; $9/24$ $51.5\text{M}$ runs training on \texttt{mercury2}. \\
 \bottomrule
 \end{longtable}
 
@@ -37,6 +38,11 @@
 \input{results/07_final_six_partition_cr_beyond_length_test}
 
 \clearpage
-\section{Pre-registered 24-run unfiltered and high-CR decomposition completing Experiment 07's 60-run 5-arm grid: preflight verified and GPU training live (12-28-2026)}
-\ResultMeta{6}{8}{12-28-2026 14:34}{08_exp07_unfiltered_highcr_decomposition_start_28Dec2026}
+\section{Pre-registered 24-run unfiltered and high-CR decomposition completing Experiment 07's 60-run 5-arm grid (12-29-2026)}
+\ResultMeta{6}{8}{12-29-2026 05:16}{08_exp07_unfiltered_highcr_decomposition_start_28Dec2026}
 \input{results/08_exp07_unfiltered_highcr_decomposition}
+
+\clearpage
+\section{Pre-registered 24-run threshold-relaxation ([0.55, 0.80]) vs.\ zero-compression minimum-length (>= 1,865 B) test across six disjoint partitions: 109/109 preflight passed and 9-GPU Wave 1 live (12-29-2026)}
+\ResultMeta{7}{9}{12-29-2026 17:38}{09_threshold_relaxation_and_minlen_6part_start_29Dec2026}
+\input{results/09_threshold_relaxation_and_minlen_6part}

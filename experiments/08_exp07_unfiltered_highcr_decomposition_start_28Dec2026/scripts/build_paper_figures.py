@@ -39,6 +39,7 @@ EXP06_OUT = REPO_ROOT / "experiments" / "06_proxy_lm_bakeoff_start_02Dec2026" / 
 EXP07_OUT = REPO_ROOT / "experiments" / "07_final_cr_beyond_length_test_start_13Dec2026" / "outputs"
 EXP08_DIR = REPO_ROOT / "experiments" / "08_exp07_unfiltered_highcr_decomposition_start_28Dec2026"
 EXP08_OUT = EXP08_DIR / "outputs"
+EXP09_OUT = REPO_ROOT / "experiments" / "09_threshold_relaxation_and_minlen_6part_start_29Dec2026" / "outputs"
 PAPER_FIGS = REPO_ROOT / "paper_latex" / "DMLR_2026_Compel" / "figures"
 EXP08_FIGS = EXP08_DIR / "figures"
 
@@ -57,6 +58,8 @@ def build_fig1_forest() -> None:
     a07 = json.loads((EXP07_OUT / "analysis" / "analysis07.json").read_text())
     a08_path = EXP08_OUT / "analysis" / "analysis08.json"
     a08 = json.loads(a08_path.read_text()) if a08_path.exists() else None
+    a09_path = EXP09_OUT / "analysis" / "analysis09.json"
+    a09 = json.loads(a09_path.read_text()) if a09_path.exists() else None
 
     rows_main = [
         (
@@ -103,6 +106,19 @@ def build_fig1_forest() -> None:
                     f"Exp 08 {corp_lbl} 51M (n={l_unf['n']} partitions)\nlenmatch - unfiltered [Wiki+C4 primary]",
                     l_unf["mean"], l_unf["lo"], l_unf["hi"], "#8c564b",
                 ))
+
+    if a09 and a09.get("audit", {}).get("n_exp09_runs_done", 0) == 24:
+        for corp_key, corp_lbl in [("fineweb", "FineWeb"), ("dclm", "DCLM")]:
+            b_ml = a09["small"][corp_key]["band_055_080-minlen"]["primary"]
+            c_ml = a09["small"][corp_key]["compel-minlen"]["primary"]
+            rows_main.append((
+                f"Exp 09 {corp_lbl} 51M (n={b_ml['n']} partitions)\nband [0.55,0.80] - minlen (>=1,865 B) [Wiki+C4]",
+                b_ml["mean"], b_ml["lo"], b_ml["hi"], "#17becf",
+            ))
+            rows_main.append((
+                f"Exp 09 {corp_lbl} 51M (n={c_ml['n']} partitions)\nCompel [0.65,0.80] - minlen (>=1,865 B) [Wiki+C4]",
+                c_ml["mean"], c_ml["lo"], c_ml["hi"], "#bcbd22",
+            ))
 
     rows_main.extend([
         (
@@ -160,14 +176,19 @@ def build_fig1_forest() -> None:
                     c_hi["mean"], c_hi["lo"], c_hi["hi"], "#e377c2",
                 ))
 
+    fig_h = max(8.2, 0.50 * (len(rows_main) + len(rows_tails)) + 1.4)
     fig, (ax1, ax2) = plt.subplots(
-        2, 1, figsize=(8.6, 6.8),
-        gridspec_kw={"height_ratios": [len(rows_main), max(2.2, len(rows_tails))]},
+        2, 1, figsize=(9.0, fig_h),
+        gridspec_kw={"height_ratios": [len(rows_main), max(2.6, len(rows_tails) * 1.05)]},
     )
 
+    min_lo_main = min(r[2] for r in rows_main)
+    max_hi_main = max(r[3] for r in rows_main)
+    xlim_main = (min(-0.022, min_lo_main - 0.004), max(0.038, max_hi_main + 0.004))
+
     for ax, rows, title, xlim in [
-        (ax1, rows_main, "A. Primary Length-Matched, Unfiltered, & Min-Length Contrasts (95% Student-t CIs)", (-0.018, 0.038)),
-        (ax2, rows_tails, "B. Extreme Compression-Ratio Tail Controls at Matched Length (95% Student-t CIs)", (-0.105, 0.025)),
+        (ax1, rows_main, "A. Primary Length-Matched, Unfiltered, & Min-Length Contrasts (95% Student-t CIs)", xlim_main),
+        (ax2, rows_tails, "B. Extreme Compression-Ratio Tail Controls at Matched Length (95% Student-t CIs)", (-0.140, 0.025)),
     ]:
         y_pos = np.arange(len(rows))[::-1]
         ax.axvspan(-0.01, 0.01, color="#e8e8e8", alpha=0.7, label="Pre-registered |Delta| < 0.01 nats equivalence band")
@@ -180,9 +201,9 @@ def build_fig1_forest() -> None:
             )
             if ax is ax2:
                 ax.text(
-                    m, y + 0.16,
+                    hi + (xlim[1] - xlim[0]) * 0.018, y,
                     f"{m:+.4f} [{lo:+.4f}, {hi:+.4f}]",
-                    va="bottom", ha="center", fontsize=8.0,
+                    va="center", ha="left", fontsize=8.0,
                 )
             else:
                 ax.text(
@@ -193,8 +214,10 @@ def build_fig1_forest() -> None:
         ax.set_yticks(y_pos)
         ax.set_yticklabels([r[0] for r in rows])
         if ax is ax2:
-            ax.set_ylim(-0.65, len(rows) - 0.18)
-        ax.set_xlim(xlim[0], xlim[1] + (xlim[1] - xlim[0]) * 0.34)
+            ax.set_ylim(-0.65, len(rows) - 0.30)
+        else:
+            ax.set_ylim(-0.65, len(rows) - 0.30)
+        ax.set_xlim(xlim[0], xlim[1] + (xlim[1] - xlim[0]) * 0.36)
         ax.set_title(title, fontweight="bold", loc="left")
         ax.grid(True, linestyle=":", alpha=0.65)
         ax.set_xlabel("Paired loss difference: loss(First Arm) - loss(Second Arm) [nats/token, no-EOS; negative favours First Arm]")
@@ -392,6 +415,8 @@ def build_fig5_partition_strip() -> None:
     a07 = json.loads((EXP07_OUT / "analysis" / "analysis07.json").read_text())
     a08_path = EXP08_OUT / "analysis" / "analysis08.json"
     a08 = json.loads(a08_path.read_text()) if a08_path.exists() else None
+    a09_path = EXP09_OUT / "analysis" / "analysis09.json"
+    a09 = json.loads(a09_path.read_text()) if a09_path.exists() else None
 
     groups = [
         ("FineWeb 51M\nPrimary (Wiki+C4)\n[compel - lenmatch]", a07["small"]["fineweb"]["compel-lenmatch"]["primary"], "#1f77b4"),
@@ -410,15 +435,24 @@ def build_fig5_partition_strip() -> None:
             if cu.get("n", 0) >= 2:
                 groups.append((f"{corp_lbl} 51M\nPrimary (Wiki+C4)\n[compel - unfiltered]", cu, "#8c564b"))
 
-    fig, ax = plt.subplots(figsize=(10.2, 4.6))
+    if a09 and a09.get("audit", {}).get("n_exp09_runs_done", 0) == 24:
+        for corp_key, corp_lbl in [("fineweb", "FineWeb"), ("dclm", "DCLM")]:
+            bm = a09["small"][corp_key]["band_055_080-minlen"]["primary"]
+            groups.append((f"{corp_lbl} 51M\nPrimary (Wiki+C4)\n[band055 - minlen]", bm, "#17becf"))
+
+    fig, ax = plt.subplots(figsize=(11.0, 4.8))
     ax.axhspan(-0.01, 0.01, color="#e9ecef", alpha=0.75, label="Pre-registered |Delta| < 0.01 nats equivalence band")
     ax.axhline(0.0, color="black", linewidth=1.0)
     ax.axhline(-0.01, color="#1a7f37", linestyle="--", linewidth=0.9, label="Delta = -0.01 nats Compel benefit threshold")
 
     rng = np.random.default_rng(20261228)
     x_positions = np.arange(len(groups))
+    all_pts_min = -0.015
+    all_pts_max = 0.044
     for x, (lbl, st, col) in zip(x_positions, groups):
         pts = np.asarray(st["per_seed"], float)
+        all_pts_min = min(all_pts_min, float(pts.min()), float(st["lo"]))
+        all_pts_max = max(all_pts_max, float(pts.max()), float(st["hi"]))
         jitter = rng.uniform(-0.14, 0.14, size=len(pts))
         ax.scatter(np.full_like(pts, x) + jitter, pts, s=34, color=col, alpha=0.78, edgecolor="black", linewidth=0.4, zorder=3)
         ax.errorbar(
@@ -427,11 +461,11 @@ def build_fig5_partition_strip() -> None:
         )
 
     ax.set_xticks(x_positions)
-    ax.set_xticklabels([g[0] for g in groups], rotation=28, ha="right", fontsize=7.8)
-    ax.set_ylim(-0.015, 0.046)
+    ax.set_xticklabels([g[0] for g in groups], rotation=30, ha="right", fontsize=7.6)
+    ax.set_ylim(all_pts_min - 0.005, all_pts_max + 0.007)
     ax.set_ylabel("Paired loss diff: loss(First) - loss(Second)\n[nats/token, no-EOS; negative favours First]")
     ax.set_xlabel("Corpus, scale, evaluation split, and contrast [dots = disjoint partitions p0..p5 or s0..s2; diamond = mean +- 95% t-CI]")
-    ax.set_title("Per-Partition Paired Loss Differences Across Corpora and Evaluation Sets (Negative Favours Compel)", fontweight="bold", loc="left")
+    ax.set_title("Per-Partition Paired Loss Differences Across Corpora and Evaluation Sets (Negative Favours First Arm)", fontweight="bold", loc="left")
     ax.grid(True, linestyle=":", alpha=0.65)
     ax.legend(loc="upper right", frameon=True)
     fig.tight_layout()

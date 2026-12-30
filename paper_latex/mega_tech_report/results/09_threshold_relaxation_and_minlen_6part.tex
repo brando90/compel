@@ -1,0 +1,30 @@
+%% title: Pre-registered 24-run threshold-relaxation ([0.55, 0.80]) vs.\ zero-compression minimum-length (>= 1,865 B) test across six disjoint partitions: 109/109 preflight passed and 9-GPU Wave 1 live (12-29-2026)
+%% result-date: 12-29-2026
+%% result-time: 17:38
+%% experiment: 09_threshold_relaxation_and_minlen_6part_start_29Dec2026
+%% headline: Built all $24/24$ \texttt{band\_055\_080} and \texttt{minlen} ($\ge 1{,}865$~B) $305\text{M}$-token bins ($109/109$ binary-verified \texttt{PREFLIGHT09 PASS}); relaxing $\tau_{\min}$ from $0.65$ to $0.55$ converges to $89.92\%$--$92.81\%$ exact shared-document overlap with zero-compression \texttt{minlen}; $9/24$ $51.5\text{M}$ runs training on \texttt{mercury2}.
+
+\subsection*{Bottom line}
+To test whether relaxing Compel's lower compression-ratio cutoff from $\tau_{\min} = 0.65$ to $0.55$ (\texttt{band\_055\_080}: $0.55 \le \mathrm{CR} \le 0.80$, restoring long $[0.55, 0.65)$ expository prose while excluding $< 0.55$ repetition and $> 0.80$ short text) rescues downstream pretraining utility over a zero-compression 1-line byte-length cutoff (\texttt{minlen}: UTF-8 bytes $\ge 1{,}865$, locked out-of-sample from Experiment~04 \texttt{F2} and running $> 120\times$ faster than \texttt{lz4.frame}), Experiment~09 (pre-registered under Scientific Rigor~12 at commit \texttt{21447a4} prior to data prep or GPU training) constructs $24$ new $305\text{M}$-token arms across Experiment~07's exact six disjoint partitions \texttt{p0..p5} on FineWeb and DCLM-baseline-1.0. All $24 / 24$ arm binaries built in $2\text{m }25\text{s}$ on \texttt{mercury1} and passed \textbf{$109 / 109$ binary-verified preflight gates} (\texttt{PREFLIGHT09 PASS}). Even before GPU completion, pool and arm statistics expose a striking structural convergence: lowering $\tau_{\min}$ from $0.65$ to $0.55$ raises pool token-weighted Jaccard overlap with $\text{bytes} \ge 1{,}865$ from $61.39\%$ to \textbf{$86.06\%$} on FineWeb and from $53.76\%$ to \textbf{$91.82\%$} on DCLM, yielding \textbf{$89.92\%$} (FineWeb \texttt{p0}) and \textbf{$92.81\%$} (DCLM \texttt{p0}) exact shared-document overlap between the selected $305\text{M}$-token \texttt{band\_055\_080} and \texttt{minlen} arms. Nine $51.5\text{M}$ GPT-2 runs are actively training in Wave~1 on empty \texttt{mercury2} RTX A4000 GPUs.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r r r r@{}}
+\toprule
+Corpus \& Arm (Partition \texttt{p0} exact) & Docs & Built Tokens (\texttt{p0}) & Min / Med Bytes & Mean CR & $\% [0.55,0.80]$ & Pool Tok Jacc & Arm Doc Overlap \\ \midrule
+FineWeb \texttt{band\_055\_080} (Exp 09) & $296{,}079$ & $305{,}007{,}207$ & $250$ / $3{,}210$ & $0.6907$ & $100.00\%$ & $86.06\%$ & $89.92\%$ \\
+FineWeb \texttt{minlen} ($\ge 1{,}865$~B, Exp 09) & $256{,}456$ & $305{,}000{,}055$ & $1{,}865$ / $3{,}544$ & $0.6843$ & $90.72\%$ & $86.06\%$ & $89.92\%$ \\
+DCLM \texttt{band\_055\_080} (Exp 09) & $184{,}378$ & $305{,}000{,}104$ & $102$ / $4{,}256$ & $0.6691$ & $100.00\%$ & $91.82\%$ & $92.81\%$ \\
+DCLM \texttt{minlen} ($\ge 1{,}865$~B, Exp 09) & $169{,}866$ & $305{,}000{,}055$ & $1{,}865$ / $4{,}480$ & $0.6648$ & $93.84\%$ & $91.82\%$ & $92.81\%$ \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Pretraining is \textbf{IN PROGRESS} ($9 / 24$ cells actively training on \texttt{mercury2} GPUs \texttt{0..8}; $0 / 24$ finished at preflight commit time; $\$0.00$ spend). Per \path{PREREG.md}, all inferential verdicts (\texttt{H09-A}, \texttt{H09-B}, \texttt{H09-C}) and 6-test Holm--Bonferroni $p$-values remain locked at \texttt{PENDING} until $24 / 24$ runs finish.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item \textbf{Model, hardware \& automation:} Identical $51{,}475{,}968$-parameter GPT-2 trainer and frozen Experiment~07 evaluation bins (\path{/dfs/scratch0/brando9/compel_exp09/}); polite empty-GPU daemons (\texttt{compel-exp09-m2}, \texttt{compel-exp09-m1}) + backup completion notifier (\texttt{compel-exp09-notify}).
+  \item \textbf{Links:} Pre-registration \path{experiments/09_threshold_relaxation_and_minlen_6part_start_29Dec2026/PREREG.md} (\href{https://github.com/brando90/compel/commit/21447a4}{\texttt{21447a4}}); live ledger \path{experiments/09_threshold_relaxation_and_minlen_6part_start_29Dec2026/results.md}.
+\end{itemize}

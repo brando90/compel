@@ -1,7 +1,7 @@
 % !TEX root = 00_dmlr_compel.tex
 \section{Experimental Design}\label{sec:experiments}
 
-To test whether $\mathrm{CR}(x) \in$ $[0.65, 0.80]$ improves pretraining data quality beyond document length, we pre-registered and executed two controlled GPT-2 pretraining studies on NVIDIA RTX A4000 graphics processing units (GPUs) (Experiments~06 and~07), pre-registered a companion 24-run decomposition extension (Experiment~08), and audited the historical single-seed $1.4\text{B}$ and $8\text{B}$ Marin LLaMA runs.
+To test whether $\mathrm{CR}(x) \in$ $[0.65, 0.80]$ improves pretraining data quality beyond document length, we pre-registered and executed three controlled GPT-2 pretraining studies on NVIDIA RTX A4000 graphics processing units (GPUs) totaling $84$ completed runs (Experiments~06, 07, and~08; plus a companion threshold-relaxation extension in Experiment~09), and audited the historical single-seed $1.4\text{B}$ and $8\text{B}$ Marin LLaMA runs.
 
 \subsection{Pre-Registered Study 1: Five-Arm Single-Pool Bake-Off (Experiment 06)}\label{sec:exp06-design}
 
@@ -37,9 +37,10 @@ The frozen rule declares the hypothesis \textbf{CONFIRMED} iff in both corpora t
 All secondary losses and \texttt{lm-eval} v0.4.5 zero-shot tasks (\texttt{hellaswag}, \texttt{piqa}, \texttt{arc\_easy}, \texttt{copa}, \texttt{lambada\_openai}) are descriptive/exploratory.
 \end{itemize}
 
-% Provenance: experiments/08_exp07_unfiltered_highcr_decomposition_start_28Dec2026/PROTOCOL.md (`8635071`)
-\paragraph{Companion decomposition extension (Experiment 08).}
-Because the frozen 42-run Experiment~07 grid omitted \texttt{unfiltered} and \texttt{highcr} arms, we also pre-registered Experiment~08 (commit \texttt{8635071}), adding \texttt{unfiltered} ($12$ runs) and within-bin descending-CR \texttt{highcr} ($12$ runs) on the identical six partitions \texttt{p0..p5} and evaluation bins to measure the exact decomposition $\mathcal{L}(\text{compel}) - \mathcal{L}(\text{unfiltered}) =$ $[\mathcal{L}(\text{compel}) - \mathcal{L}(\text{lenmatch})] + [\mathcal{L}(\text{lenmatch}) - \mathcal{L}(\text{unfiltered})]$.
+% Provenance: experiments/08_exp07_unfiltered_highcr_decomposition_start_28Dec2026/PROTOCOL.md (`8635071`) and results.md (`21447a4`)
+\paragraph{Pre-registered five-arm decomposition extension (Experiment 08).}
+Because the frozen 42-run Experiment~07 grid omitted \texttt{unfiltered} and \texttt{highcr} arms, we pre-registered and executed Experiment~08 (commit \texttt{8635071}; $95 / 95$ binary-verified preflight checks passed, $24 / 24$ runs completed with $0$ failed cells), adding \texttt{unfiltered} ($12$ runs, natural partition order) and within-bin descending-CR \texttt{highcr} ($12$ runs, prioritizing $\mathrm{CR} > 0.80$ per length bin with max 100-bin length $L_1 = 0.00016$ on FineWeb and $0.00042$ on DCLM vs.\ \texttt{compel}, Figure~\ref{fig:hist-match}) across the identical six partitions \texttt{p0..p5}, seeds \texttt{0..5}, and evaluation bins.
+Experiment~08 tests \textbf{H08-A} (\texttt{compel - unfiltered}, primary) and \textbf{H08-B} (\texttt{compel - highcr}, upper-tail control at matched length) under disjoint $\delta = 0.01$ nats/token equivalence-superiority rules locked until all $24 / 24$ runs finished, and measures the exact algebraic identity $\mathcal{L}(\text{compel}) - \mathcal{L}(\text{unfiltered}) =$ $[\mathcal{L}(\text{compel}) - \mathcal{L}(\text{lenmatch})] + [\mathcal{L}(\text{lenmatch}) - \mathcal{L}(\text{unfiltered})]$.
 
 \subsection{Historical Uncontrolled \texorpdfstring{$1.4\text{B}$ and $8\text{B}$}{1.4B and 8B} Marin Runs}\label{sec:marin-design}
 

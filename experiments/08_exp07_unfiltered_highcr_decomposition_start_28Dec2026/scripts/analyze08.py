@@ -144,7 +144,35 @@ def run_analysis08(O07: str, O08: str, OUT: str) -> dict:
         return ci(d)
 
     P = [f"p{k}" for k in range(6)]
-    res = {"meta": {"delta": DELTA}, "small": {}, "decomposition": {}, "verdicts": {}, "lmeval": {}, "audit": {}}
+    res = {"meta": {"delta": DELTA}, "small": {}, "pooled": {}, "decomposition": {}, "verdicts": {}, "lmeval": {}, "audit": {}}
+
+    def lm_contrast(corpus: str, a: str, b: str, task: str, tags: list[str]) -> dict:
+        d = []
+        for tg in tags:
+            A, B = lm(corpus, tg, a), lm(corpus, tg, b)
+            if A and B:
+                d.append(A[task] - B[task])
+        return ci(d)
+
+    def pooled_ws(d_fw: dict, d_dc: dict) -> dict:
+        if d_fw.get("n", 0) < 2 or d_dc.get("n", 0) < 2:
+            return {"n": d_fw.get("n", 0) + d_dc.get("n", 0), "mean": None, "lo": None, "hi": None, "df": None}
+        v1 = (d_fw["sd"] ** 2) / d_fw["n"]
+        v2 = (d_dc["sd"] ** 2) / d_dc["n"]
+        m = 0.5 * (d_fw["mean"] + d_dc["mean"])
+        se = 0.5 * math.sqrt(v1 + v2)
+        if v1 + v2 == 0.0:
+            return {"n": d_fw["n"] + d_dc["n"], "mean": m, "lo": m, "hi": m, "df": float(d_fw["n"] + d_dc["n"] - 2)}
+        df = ((v1 + v2) ** 2) / ((v1 ** 2) / (d_fw["n"] - 1) + (v2 ** 2) / (d_dc["n"] - 1))
+        t_c = float(stats.t.ppf(0.975, df))
+        return {
+            "n": d_fw["n"] + d_dc["n"],
+            "mean": float(m),
+            "lo": float(m - t_c * se),
+            "hi": float(m + t_c * se),
+            "df": float(df),
+            "sign_neg": int(d_fw.get("sign_neg", 0) + d_dc.get("sign_neg", 0)),
+        }
 
     for c in ["fineweb", "dclm"]:
         res["small"][c] = {}
@@ -159,6 +187,17 @@ def run_analysis08(O07: str, O08: str, OUT: str) -> dict:
                     {n: float(np.mean([metric(x[0]["final_val"], n) for x in loaded])) for n in SETS}
                     | {"n": len(loaded)}
                 )
+        res["lmeval"][c] = {"abs_means": {}}
+        for arm in ALL_ARMS:
+            lms = [lm(c, t, arm) for t in P]
+            lms = [x for x in lms if x]
+            if lms:
+                res["lmeval"][c]["abs_means"][arm] = (
+                    {tk: float(np.mean([x[tk] for x in lms])) for tk in LMEVAL_TASKS}
+                    | {"n": len(lms)}
+                )
+        for a, b in [("compel", "unfiltered"), ("lenmatch", "unfiltered"), ("compel", "highcr"), ("highcr", "lenmatch")]:
+            res["lmeval"][c][f"{a}-{b}"] = {tk: lm_contrast(c, a, b, tk, P) for tk in LMEVAL_TASKS}
 
         # Exact additive decomposition check on completed matched triples (compel, lenmatch, unfiltered)
         triples_total, triples_cr, triples_len, max_resid = [], [], [], 0.0
@@ -178,6 +217,12 @@ def run_analysis08(O07: str, O08: str, OUT: str) -> dict:
             "cr_given_length_compel_minus_lenmatch": ci(triples_cr),
             "length_shift_lenmatch_minus_unfiltered": ci(triples_len),
             "max_identity_residual_nats": max_resid,
+        }
+    for a, b in CONTRASTS:
+        ck = f"{a}-{b}"
+        res["pooled"][ck] = {
+            n: pooled_ws(res["small"]["fineweb"][ck][n], res["small"]["dclm"][ck][n])
+            for n in ["primary", "wiki", "c4", "fineweb_edu"]
         }
     n08_done = 0
     runs08 = {}
@@ -260,7 +305,7 @@ def run_analysis08(O07: str, O08: str, OUT: str) -> dict:
             )
         lines.append("")
     with open(f"{OUT}/analysis08.md", "w") as fh:
-        fh.write("\n".join(lines) + "\n")
+        fh.write("\n".join(lines).rstrip() + "\n")
     print(f"ANALYZE08 DONE ({n08_done}/24 runs) -> {OUT}")
     return res
 

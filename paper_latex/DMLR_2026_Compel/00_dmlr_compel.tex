@@ -25,6 +25,21 @@
 \newcommand{\reg}[1]{\textcolor[HTML]{B91C1C}{\textbf{#1}}}
 
 \def\openreview{\url{https://openreview.net/forum?id=STFUn1wInn}~\emph{(preprint; limits revision of DMLR submission \#232)}}
+\ifdefined\isarxivpreprint
+\makeatletter
+\def\@maketitle{\vbox{\hsize\textwidth
+ \linewidth\hsize \vskip \beforetitskip
+ {\begin{center} \Large\bf \@title \par \end{center}} \vskip \aftertitskip
+ {\def\and{\unskip\enspace{\rm and}\enspace}%
+  \def\addr{\small\it}%
+  \def\email{\hfill\small\sc}%
+  \def\name{\normalsize\bf}%
+  \def\AND{\@endauthor\rm\hss \vskip \interauthorskip \@startauthor}
+  \@startauthor \@author \@endauthor}
+  \vskip \aftermaketitskip
+}}
+\makeatother
+\fi
 
 \ShortHeadings{A Cheap Compression-Ratio Filter Is Mostly a Length Filter}{Obbad, Miranda, Hall, Schaeffer, Koyejo \& Liang}
 
@@ -60,9 +75,10 @@ A natural hypothesis---which we call \textsc{Compel}---is that retaining documen
 We test this hypothesis through multi-corpus audits and pre-registered language-model pretraining experiments and find that the $[0.65, 0.80]$ band acts primarily as a soft document-length filter rather than a length-independent quality selector.
 % CS197 move 4 — Make the mechanism concrete: framed LZ4 correlates strongly with document byte length, and length matching already captures nearly three-quarters of the band.
 Framed LZ4 compression ratio correlates strongly with log document byte length (Spearman $\rho = -0.868$ on FineWeb and DataComp for Language Models (DCLM)), and matching \textsc{Compel}'s byte-length distribution without inspecting compression ratios already places $71.8\%$--$73.5\%$ of web training tokens inside $[0.65, 0.80]$.
-% CS197 move 5 — Give the evidence: pre-registered 6-partition 51M and 3-pair 124M runs rule out >=0.01 nats/token gain over length matching, while lowcr degrades loss and LZ4 is 23.7x faster than fastText.
-% Provenance: experiments/07_final_cr_beyond_length_test_start_13Dec2026/results.md, experiments/05_dmlr_rebuttal_snap_diagnostics_start_29Nov2026/results.md
-Across six data-disjoint partitions per corpus at $51\text{M}$ parameters and $300\text{M}$ Generative Pre-trained Transformer 2 (GPT-2) tokens (plus a three-pair $124\text{M}$-parameter, $1.0\text{B}$-token check on FineWeb), \textsc{Compel} rules out an out-of-domain loss benefit of at least $0.01$ nats/token over a token-weighted length-matched control ($\Delta = +0.0102$ $[+0.0007, +0.0196]$ on FineWeb; $+0.0057$ $[-0.0028, +0.0142]$ on DCLM; positive values favour the length-matched control), whereas selecting the lowest-compression-ratio tail degrades loss by $0.0647$--$0.0773$ nats/token and single-thread LZ4 runs $23.7\times$ faster than the official DCLM fastText classifier.
+% CS197 move 5 — Give the evidence: pre-registered 60-run 5-arm 51M and 6-run 124M multi-partition tests rule out >=0.01 nats/token gain over length matching, decompose unfiltered contrasts, and show both extreme CR tails hurt while LZ4 is 23.7x faster than fastText.
+% Provenance: experiments/07_final_cr_beyond_length_test_start_13Dec2026/results.md, experiments/08_exp07_unfiltered_highcr_decomposition_start_28Dec2026/results.md, experiments/05_dmlr_rebuttal_snap_diagnostics_start_29Nov2026/results.md
+Across $84$ pre-registered Generative Pre-trained Transformer 2 (GPT-2) pretraining runs---including a five-arm, six-partition data-disjoint factorial per corpus at $51.5\text{M}$ parameters and $300\text{M}$ tokens ($60$ runs) plus a three-pair $124.4\text{M}$-parameter, $1.0\text{B}$-token check on FineWeb ($6$ runs) and an $18$-run single-pool study---\textsc{Compel} rules out an out-of-domain loss benefit of at least $0.01$ nats/token over a token-weighted length-matched control ($\Delta = +0.0102$ $[+0.0007, +0.0196]$ on FineWeb; $+0.0057$ $[-0.0028, +0.0142]$ on DCLM; positive values favour the length-matched control).
+Decomposing the total contrast against unfiltered data shows that \textsc{Compel} loses to unfiltered FineWeb ($+0.0139$ $[+0.0072, +0.0206]$) and is inconclusive against unfiltered DCLM ($-0.0058$ $[-0.0162, +0.0046]$), where length matching alone improves loss by $-0.0115$ $[-0.0194, -0.0037]$ and compression-ratio filtering gives back half that gain; meanwhile, both extreme compression-ratio tails at matched length degrade loss by $0.0647$--$0.1217$ nats/token and single-thread LZ4 runs $23.7\times$ faster than the official DCLM fastText classifier.
 % CS197 move 6 — Broader implications: evaluate compression filters against token-matched length controls and separate speed from beyond-length quality claims.
 These results establish why compression-based data filters must be tested against token-weighted length controls and delineate both the practical speed advantage and the empirical limits of raw byte-level compression bands at $51\text{M}$--$124\text{M}$ scale.
 \end{abstract}
