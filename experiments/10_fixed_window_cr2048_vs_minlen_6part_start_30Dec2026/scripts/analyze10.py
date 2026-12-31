@@ -9,12 +9,29 @@ import json
 import math
 import os
 import sys
+import tempfile
+from pathlib import Path
 
 import numpy as np
 from scipy import stats
 
 DELTA = 0.01
 PARTS = [f"p{k}" for k in range(6)]
+CORPORA = ("fineweb", "dclm")
+ARMS = ("cr2048_low", "minlen2048")
+CELLS = [(corpus, tag, arm) for corpus in CORPORA for tag in PARTS for arm in ARMS]
+CONTRAST = "cr2048_low-minlen2048"
+HYPOTHESIS = "H10_A_cr2048_vs_minlen2048"
+# PREREG.md and the frozen 51.5M Experiment 07 trainer and evaluation files.
+TRAINED = {"train_tokens": 299_892_736, "windows_used": 292_864, "n_params": 51_475_968}
+SETTINGS = {
+    **TRAINED,
+    "steps": 2288, "tok_per_step": 131_072, "tokens": 300_000_000,
+    "ctx": 1024, "micro_bs": 16, "accum": 8, "n_layer": 8, "n_embd": 512, "n_head": 8,
+    "lr": 0.001, "min_lr_frac": 0.1, "warmup_frac": 0.02, "wd": 0.1, "compile": 1,
+    "val_tokens": 5_000_000, "bench_steps": 0,
+}
+TARGETS = {"wiki": 4_990_237, "c4": 4_987_819}
 
 
 def metric(final_vals: dict, name: str) -> float:
@@ -45,7 +62,7 @@ def ci(values, alpha: float = 0.05) -> dict:
         "hi": float(mean + t_crit * se),
         "sd": sd,
         "t_crit": t_crit,
-        "t_stat": float(t_stat),
+        "t_stat": float(t_stat) if math.isfinite(t_stat) else None,
         "p_two_sided": p_val,
         "sign_neg": int((arr < 0).sum()),
         "per_seed": [float(x) for x in arr],
@@ -65,7 +82,7 @@ def holm_bonferroni(p_map: dict[str, float]) -> dict[str, float]:
 
 
 def evaluate_benefit_rule(stat_d: dict, delta: float = DELTA, all_done: bool = True) -> str:
-    if not all_done or stat_d.get("n", 0) < 6 or stat_d.get("lo") is None:
+    if not all_done or stat_d.get("n", 0) != len(PARTS) or stat_d.get("lo") is None:
         return f"PENDING (n={stat_d.get('n', 0)}/6)"
     if stat_d["hi"] < 0.0 and stat_d["mean"] <= -delta:
         return "BENEFIT_SUPPORTED"
@@ -74,94 +91,128 @@ def evaluate_benefit_rule(stat_d: dict, delta: float = DELTA, all_done: bool = T
     return "INCONCLUSIVE"
 
 
-def load_run(root: str, corpus: str, tag: str, arm: str):
-    final_path = f"{root}/runs/{corpus}_{tag}_{arm}/final.json"
-    meta_path = f"{root}/runs/{corpus}_{tag}_{arm}/meta.json"
-    if not os.path.exists(final_path):
-        return None
-    with open(final_path) as fh:
-        final_obj = json.load(fh)
-    with open(meta_path) as fh:
-        meta_obj = json.load(fh)
-    return final_obj, meta_obj
+def run_dir(root, corpus, tag, arm):
+    return Path(root) / "runs" / f"{corpus}_{tag}_{arm}"
+
+
+def load_run(root, corpus, tag, arm):
+    """Check a complete trainer artifact before letting it enter a paired series."""
+    folder = run_dir(root, corpus, tag, arm)
+    meta = json.loads((folder / "meta.json").read_text())
+    final = json.loads((folder / "final.json").read_text())
+    for obj, expected in [(meta, {**SETTINGS, "seed": int(tag[1:])}), (final, TRAINED)]:
+        for key, value in expected.items():
+            if obj[key] != value or isinstance(obj[key], bool):
+                raise ValueError(f"unexpected {key}")
+    if Path(meta["data"]).parts[-2:] != (corpus, f"arm_{tag}_{arm}.bin") or Path(meta["out"]).name != folder.name:
+        raise ValueError("incorrect data or output path for cell")
+    vals = final["final_val"]
+    for name, n in TARGETS.items():
+        loss = vals[name + "_noeos"]
+        if not any(v.startswith(name + "=") and v.endswith(f"/val_{name}.bin") for v in meta["val"]):
+            raise ValueError(f"incorrect {name} evaluation bin")
+        if vals[name + "_ntargets_noeos"] != n:
+            raise ValueError(f"incorrect {name} denominator")
+        if isinstance(loss, bool) or not math.isfinite(loss) or loss < 0:
+            raise ValueError(f"invalid {name} loss")
+    if not math.isfinite(final["elapsed_s"]) or final["elapsed_s"] <= 0:
+        raise ValueError("invalid elapsed_s")
+    return final, meta
+
+
+def _analyze(o07, o09, o10):
+    # Directory checks only. A full corpus must never trigger even a descriptive
+    # contrast while the other corpus is incomplete.
+    missing = [
+        ":".join(cell) for cell in CELLS
+        if not (run_dir(o10, *cell) / "final.json").is_file()
+    ]
+    audit = {
+        "n_exp10_runs_done": len(CELLS) - len(missing),
+        "n_exp10_target": len(CELLS),
+        "missing_finals": missing,
+        "validation": "DEFERRED_UNTIL_24_FILES",
+        "runs10": {},
+    }
+    small = {c: {CONTRAST: {"primary": {"n": 0, "status": "PENDING_UNTIL_24_OF_24"}}} for c in CORPORA}
+    verdicts = {c: {HYPOTHESIS: "PENDING (n=0/6)"} for c in CORPORA}
+    verdicts["conjunctive_two_corpus"] = {"H10_A_both_corpora": "PENDING"}
+    res = {"small": small, "verdicts": verdicts, "audit": audit}
+    if missing:
+        return res
+
+    # A partial write, mislabeled run, or nonfinite score must not produce a
+    # verdict for *either* corpus. Never include a failed value in the audit.
+    loaded = {}
+    errors = (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError)
+    for cell in CELLS:
+        try:
+            final, meta = load_run(o10, *cell)
+        except errors as exc:
+            audit.setdefault("invalid_runs", {})[":".join(cell)] = str(exc)
+            continue
+        loaded[cell] = final["final_val"]
+        audit["runs10"][":".join(cell)] = {
+            "train_tokens": final["train_tokens"], "steps": meta["steps"],
+            "n_params": final["n_params"], "seed": meta["seed"], "elapsed_s": final["elapsed_s"],
+        }
+    audit["n_exp10_runs_done"] = len(loaded)
+    if len(loaded) != len(CELLS):
+        audit["validation"] = "FAILED"
+        return res
+    audit["validation"] = "PASSED"
+
+    raw_p = {}
+    for corpus in CORPORA:
+        scores = {
+            arm: np.array([metric(loaded[corpus, tag, arm], "primary") for tag in PARTS])
+            for arm in ARMS
+        }
+        delta = ci(scores["cr2048_low"] - scores["minlen2048"])
+        small[corpus][CONTRAST] = {"primary": delta}
+        verdicts[corpus][HYPOTHESIS] = evaluate_benefit_rule(delta)
+        raw_p[f"{corpus}:H10_A"] = delta["p_two_sided"]
+
+        # A missing frozen comparator cannot change the primary verdict.
+        for arm, baseline, root in [
+            ("cr2048_low", "compel", o07),
+            ("minlen2048", "minlen", o09),
+            ("cr2048_low", "lenmatch", o07),
+        ]:
+            label = f"{arm}-{baseline}"
+            ref = []
+            for tag in PARTS:
+                try:
+                    frozen, _ = load_run(root, corpus, tag, baseline)
+                except errors as exc:
+                    audit.setdefault("invalid_baselines", {})[f"{corpus}:{tag}:{baseline}"] = str(exc)
+                    continue
+                ref.append(metric(frozen["final_val"], "primary"))
+            if len(ref) == len(PARTS):
+                small[corpus][label] = {"primary": ci(scores[arm] - ref), "descriptive": True}
+
+    adj = holm_bonferroni(raw_p)
+    res["holm_2tests"] = {k: {"p_raw": raw_p[k], "p_holm": adj[k]} for k in raw_p}
+    decisions = {verdicts[c][HYPOTHESIS] for c in CORPORA}
+    verdicts["conjunctive_two_corpus"]["H10_A_both_corpora"] = (
+        decisions.pop() if len(decisions) == 1 else "INCONCLUSIVE"
+    )
+    return res
 
 
 def run_analysis10(o07: str, o09: str, o10: str, out_dir: str) -> dict:
-    os.makedirs(out_dir, exist_ok=True)
-    res = {"small": {}, "verdicts": {}, "audit": {}}
-    n_done = 0
-    runs = {}
-
-    def series(corpus: str, arm: str, root: str, metric_name: str = "primary") -> list[float]:
-        vals = []
-        for tag in PARTS:
-            loaded = load_run(root, corpus, tag, arm)
-            if loaded is None:
-                return []
-            vals.append(metric(loaded[0], metric_name))
-        return vals
-
-    for corpus in ["fineweb", "dclm"]:
-        res["small"][corpus] = {}
-        a = series(corpus, "cr2048_low", o10)
-        b = series(corpus, "minlen2048", o10)
-        n_done += sum(load_run(o10, corpus, tag, arm) is not None for tag in PARTS for arm in ["cr2048_low", "minlen2048"])
-        for tag in PARTS:
-            for arm in ["cr2048_low", "minlen2048"]:
-                loaded = load_run(o10, corpus, tag, arm)
-                if loaded:
-                    runs[f"{corpus}:{tag}:{arm}"] = {
-                        "train_tokens": loaded[0]["train_tokens"],
-                        "steps": loaded[1]["steps"],
-                        "n_params": loaded[0]["n_params"],
-                        "seed": loaded[1]["seed"],
-                        "elapsed_s": loaded[0]["elapsed_s"],
-                    }
-        # Zero interim peeking: do not write partial deltas, CIs, or p-values.
-        if len(a) == 6 and len(b) == 6:
-            res["small"][corpus]["cr2048_low-minlen2048"] = {"primary": ci(np.asarray(a) - np.asarray(b))}
-        else:
-            res["small"][corpus]["cr2048_low-minlen2048"] = {
-                "primary": {"n": 0, "status": "PENDING_UNTIL_24_OF_24"}
-            }
-
-        # Descriptive frozen contrasts, only when both sides exist.
-        for label, arm_a, root_a, arm_b, root_b in [
-            ("cr2048_low-compel", "cr2048_low", o10, "compel", o07),
-            ("minlen2048-minlen", "minlen2048", o10, "minlen", o09),
-            ("cr2048_low-lenmatch", "cr2048_low", o10, "lenmatch", o07),
-        ]:
-            left = series(corpus, arm_a, root_a)
-            right = series(corpus, arm_b, root_b)
-            if len(left) == 6 and len(right) == 6:
-                res["small"][corpus][label] = {"primary": ci(np.asarray(left) - np.asarray(right)), "descriptive": True}
-
-    all_done = n_done == 24
-    raw_p = {}
-    for corpus in ["fineweb", "dclm"]:
-        delta = res["small"][corpus]["cr2048_low-minlen2048"]["primary"]
-        res["verdicts"][corpus] = {"H10_A_cr2048_vs_minlen2048": evaluate_benefit_rule(delta, all_done=all_done)}
-        if all_done and delta.get("p_two_sided") is not None:
-            raw_p[f"{corpus}:H10_A"] = delta["p_two_sided"]
-    if all_done and len(raw_p) == 2:
-        adj = holm_bonferroni(raw_p)
-        res["holm_2tests"] = {k: {"p_raw": raw_p[k], "p_holm": adj[k]} for k in raw_p}
-
-    if not all_done:
-        conj = "PENDING"
-    else:
-        vals = [res["verdicts"][c]["H10_A_cr2048_vs_minlen2048"] for c in ["fineweb", "dclm"]]
-        if all(v == "BENEFIT_SUPPORTED" for v in vals):
-            conj = "BENEFIT_SUPPORTED"
-        elif all(v == "BENEFIT_RULED_OUT" for v in vals):
-            conj = "BENEFIT_RULED_OUT"
-        else:
-            conj = "INCONCLUSIVE"
-    res["verdicts"]["conjunctive_two_corpus"] = {"H10_A_both_corpora": conj}
-    res["audit"] = {"n_exp10_runs_done": n_done, "n_exp10_target": 24, "runs10": runs}
-
-    with open(os.path.join(out_dir, "analysis10.json"), "w") as fh:
-        json.dump(res, fh, indent=1)
+    """Replace the previous report atomically, even if the new state is pending."""
+    res = _analyze(o07, o09, o10)
+    dest = Path(out_dir) / "analysis10.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", dir=dest.parent, delete=False) as temp:
+            json.dump(res, temp, indent=1, allow_nan=False)
+        os.replace(temp.name, dest)
+    finally:
+        if temp is not None:
+            Path(temp.name).unlink(missing_ok=True)
     return res
 
 
@@ -169,3 +220,5 @@ if __name__ == "__main__":
     payload = run_analysis10(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])
     print(json.dumps(payload["audit"]), flush=True)
     print(json.dumps(payload["verdicts"]), flush=True)
+    if "invalid_runs" in payload["audit"] or "invalid_baselines" in payload["audit"]:
+        sys.exit("Invalid run artifacts. See analysis10.json audit.")
