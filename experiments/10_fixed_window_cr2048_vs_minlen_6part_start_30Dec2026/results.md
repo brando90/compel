@@ -2,8 +2,8 @@
 
 **Doc link:** <https://github.com/brando90/compel/blob/main/experiments/10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/results.md>
 
-**Status:** RUNNING (`5` GPU cells claimed; `0 / 24` `final.json` files; confirmatory `H10-A` PENDING)
-**Last updated:** `12-30-2026 17:55 PST`
+**Status:** RUNNING (`24` GPU cells started; `13 / 24` `final.json` files; confirmatory `H10-A` PENDING)
+**Last updated:** `12-30-2026 23:27 PST`
 **PREREG freeze:** [`754720d`](https://github.com/brando90/compel/commit/754720dbab6ebd2b5f16942687f5f25f63a2b79f) on `origin/main`, before any Experiment 10 `CR_2048` score.
 
 | Phase | Status | Notes |
@@ -24,4 +24,6 @@ No Experiment 10 loss numbers are reported. Training logs showed healthy early l
 ssh brando9@mercury2.stanford.edu 'ls /dfs/scratch0/brando9/compel_exp10/runs/*/final.json 2>/dev/null | wc -l; ls /dfs/scratch0/brando9/compel_exp10/runs/*/lmeval/done 2>/dev/null | wc -l; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader'
 ```
 
-**TLDR-end:** [compel: exp10] Pre-registration, restore, scoring, preflight, and audits passed; GPU training is running; `H10-A` stays PENDING until `24/24`.
+## Wave 4 recovery · 12-30-2026 23:27 PST
+
+13/24 final files, 6/24 exploratory evaluations. Seven workers had been retrying HTTP 429 errors while four healthy jobs trained. Moving the seven unstarted cells ahead of exploratory retries preserved the exact manifest and brought all 24 cells into training. No retraining or change to the endpoint. The legacy analyzer failed on nested final values, so its intended suppression of partial output needs a stricter gate.

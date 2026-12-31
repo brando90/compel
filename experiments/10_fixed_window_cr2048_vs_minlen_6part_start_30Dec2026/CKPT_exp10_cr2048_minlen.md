@@ -50,3 +50,7 @@ none
 - 12-30-2026 17:43 PST -- GPU daemon launched on empty mercury2 GPUs; mercury1 GPU 3 added at 17:45 PST.
 - 12-30-2026 17:50 PST -- Light QA ACCEPT-WITH-FIXES; no-peek `analyze10.py` copied to the cluster source tree.
 - 12-30-2026 17:52 PST -- Harvest: `0 / 24` complete; `count_dup_ids10.py` printed DCLM `278` / `284`.
+
+## Wave 4 recovery · 12-31-2026 01:26 CST
+
+Codex (personal-codex / codexd) checked both existing SSH masters via the guarded whale route. The direct Mercury hosts have no squeue executable. At 01:25 CST 13/24 training files and 6/24 exploratory markers existed. Four active trainers stay on mercury2 devices 1, 7, 9 and mercury1 device 3. Seven mercury2 retry controllers paused after repeated HTTP 429 failures in exploratory lm-eval. Resume with untrained rows ahead of retries on empty A4000s 0, 2, 3, 4, 5, 6, 8, each about 15.6 GiB and 95–110 min given ~650 of 2,288 steps in 27 min. Same 24 cells, unchanged trainer, no new training arm or statistics. No extra spend. No result inspection before the full gate. Preserve checkpoints for offline evaluation.
