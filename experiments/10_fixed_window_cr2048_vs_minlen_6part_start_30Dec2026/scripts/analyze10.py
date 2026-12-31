@@ -109,13 +109,14 @@ def load_run(root, corpus, tag, arm):
     vals = final["final_val"]
     for name, n in TARGETS.items():
         loss = vals[name + "_noeos"]
-        if not any(v.startswith(name + "=") and v.endswith(f"/val_{name}.bin") for v in meta["val"]):
+        paths = [v.split("=", 1)[1] for v in meta["val"] if v.startswith(name + "=")]
+        if len(paths) != 1 or not paths[0].endswith(f"/val_{name}.bin"):
             raise ValueError(f"incorrect {name} evaluation bin")
         if vals[name + "_ntargets_noeos"] != n:
             raise ValueError(f"incorrect {name} denominator")
         if isinstance(loss, bool) or not math.isfinite(loss) or loss < 0:
             raise ValueError(f"invalid {name} loss")
-    if not math.isfinite(final["elapsed_s"]) or final["elapsed_s"] <= 0:
+    if isinstance(final["elapsed_s"], bool) or not math.isfinite(final["elapsed_s"]) or final["elapsed_s"] <= 0:
         raise ValueError("invalid elapsed_s")
     return final, meta
 

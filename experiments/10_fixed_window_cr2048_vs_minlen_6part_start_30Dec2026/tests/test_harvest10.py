@@ -1,5 +1,6 @@
 """Check that partial harvests expose no metrics and never overwrite evidence."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -7,6 +8,32 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import harvest10 as h
+
+
+def test_published_inventory_matches_the_locked_manifest():
+    root = Path(__file__).resolve().parents[1]
+    roster = (root / "scripts/cells10.txt").read_text().splitlines()
+    receipt = json.loads((root / "outputs/harvest10.json").read_text())
+    rows = receipt["cells"]
+    assert len(roster) == len(rows) == 24
+    assert set(rows) == set(h.EXPECTED) == {x.replace(":", "_") for x in roster}
+    assert set(receipt) == {"as_of_utc", "cells", "totals"}
+    assert receipt["totals"] == {
+        "expected": 24,
+        "started": sum("meta.json" in r["files"] for r in rows.values()),
+        "finals": sum("final.json" in r["files"] for r in rows.values()),
+        "exploratory": sum(any(p.startswith("lmeval/") for p in r["files"]) for r in rows.values()),
+        "queue_failures": sum(r["failed_queue_attempts"] for r in rows.values()),
+        "held": sum(r["held"] for r in rows.values()),
+    }
+    for row in rows.values():
+        assert set(row) <= {"files", "planned_steps", "final_present", "exploratory_done", "held",
+                            "failed_queue_attempts", "last_logged_step", "claim"}
+        assert row["planned_steps"] == 2288
+        assert row["final_present"] == ("final.json" in row["files"])
+        assert row["exploratory_done"] == any(p.startswith("lmeval/") for p in row["files"])
+        assert not row["exploratory_done"] or row["final_present"]
+        assert all(re.fullmatch("[0-9a-f]{64}", digest) for digest in row["files"].values())
 
 
 def test_opaque_harvest(tmp_path):

@@ -93,7 +93,7 @@ def test_partial_panel_reads_no_metrics(tmp_path, monkeypatch, missing):
         assert contrasts == {"cr2048_low-minlen2048": {"primary": {"n": 0, "status": "PENDING_UNTIL_24_OF_24"}}}
 
 
-@pytest.mark.parametrize("field", ["seed", "data", "steps", "n_params", "train_tokens",
+@pytest.mark.parametrize("field", ["seed", "data", "steps", "n_params", "train_tokens", "duplicate_val", "elapsed_s",
                                    "bad_json", "missing_meta", "wiki_noeos", "c4_ntargets_noeos"])
 def test_invalid_panel_cannot_emit_or_leave_stale_results(tmp_path, monkeypatch, field):
     args = make_panel(tmp_path)
@@ -104,6 +104,14 @@ def test_invalid_panel_cannot_emit_or_leave_stale_results(tmp_path, monkeypatch,
         final.write_text("{")
     elif field == "missing_meta":
         meta.unlink()
+    elif field == "duplicate_val":
+        obj = json.loads(meta.read_text())
+        obj["val"].append("wiki=/eval/wrong.bin")
+        meta.write_text(json.dumps(obj))
+    elif field == "elapsed_s":
+        obj = json.loads(final.read_text())
+        obj[field] = True
+        final.write_text(json.dumps(obj))
     elif field in ("wiki_noeos", "c4_ntargets_noeos"):
         obj = json.loads(final.read_text())
         obj["final_val"][field] = float("nan") if field == "wiki_noeos" else 3

@@ -59,10 +59,23 @@ for cell in "$@"; do
       elog="$O10/logs/lmeval_${corpus}_${tag}_${arm}.log"
     fi
     echo "START lmeval $cell $(date)"
+    # A successful exit alone, or an old file from a failed attempt, cannot
+    # certify this run. Compare names without opening any evaluation scores.
+    old_results=("$out"/lmeval/*/results_*.json)
     "$VENV/bin/lm_eval" --model hf --model_args "pretrained=$out/hf,tokenizer=gpt2,dtype=float32" \
       --tasks hellaswag,piqa,arc_easy,copa,lambada_openai --batch_size 32 --seed 1234 \
-      --output_path "$out/lmeval" > "$elog" 2>&1 && touch "$out/lmeval/done"
+      --output_path "$out/lmeval" > "$elog" 2>&1
     lrc=$?
+    if [ "$lrc" -eq 0 ]; then
+      for result in "$out"/lmeval/*/results_*.json; do
+        [ -s "$result" ] || continue
+        for prior in "${old_results[@]}"; do
+          [ "$result" != "$prior" ] || continue 2
+        done
+        touch "$out/lmeval/done"
+        break
+      done
+    fi
     echo "END lmeval $cell rc=$lrc $(date)"
     if [ $lrc -ne 0 ] || [ ! -f "$out/lmeval/done" ]; then
       FAIL=1
