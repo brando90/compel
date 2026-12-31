@@ -1,0 +1,50 @@
+%% title: Equal scoring windows leave different training lengths
+%% result-date: 12-30-2026
+%% result-time: 23:42
+%% experiment: 11_prefix_length_balance_start_30Dec2026
+%% headline: The minimum-length control met the scheduled length tolerance in $0/12$ pairs. Matching token counts within length bins met it in $12/12$. The matched control has yet to be trained.
+
+\subsection*{What the model would see}
+Prefix ranks documents by how well Lempel--Ziv~4 compresses the first 2,048 bytes.
+Eligible samples by hash from the same pool of documents at least that long.
+Both pack whole documents.
+Prefix Match uses the token count that Prefix assigned to each length bin and fills it by an independent hash.
+It never uses a candidate's own compression score to rank it.
+
+\subsection*{Length balance across scheduled targets}
+For each pair, $D$ sums absolute differences between the shares of training targets in 100 document-length bins.
+Its range is 0 (identical shares) to 2 (disjoint support).
+The tolerance $D<0.02$ comes from Experiment~7's check on prepared tokens.
+Here we apply it to the planned prediction positions, including end-of-sequence targets.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Training set & Control vs.\ Prefix & Mean $D$ [98.75\% interval] & Range & Pass \\
+\midrule
+FineWeb & Eligible & 0.08503 [0.08247, 0.08754] & 0.08165--0.08816 & 0/6 \\
+FineWeb & Prefix Match & 0.00133 [0.00125, 0.00141] & 0.00120--0.00146 & 6/6 \\
+DCLM & Eligible & 0.10124 [0.09986, 0.10233] & 0.09914--0.10262 & 0/6 \\
+DCLM & Prefix Match & 0.00164 [0.00150, 0.00173] & 0.00138--0.00176 & 6/6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+We reused the FineWeb sample-10BT and DataComp for Language Models (DCLM) baseline 1.0 training partitions.
+Intervals use 20,000 bootstrap draws over six paired partitions per corpus, with a Bonferroni adjustment for four means (nominal family coverage 95\%).
+Precision is limited with six units.
+Both universal predictions held on all twelve pairs.
+The decision checks every pair directly.
+
+\subsection*{What the control changes}
+Prefix minus Prefix Match still gives a target-weighted mean prefix compression ratio difference of $-0.07309$ on FineWeb and $-0.07577$ on DCLM.
+Negative values indicate that Prefix selects more compressible text.
+Matching the binned lengths preserves a compression contrast, while exact lengths within bins and topics may still differ.
+Training the new control would test whether that contrast improves loss.
+
+\subsection*{Replication}
+Two CPU replays on an Intel Xeon Gold 6342 with Python 3.11.13 and NumPy 1.26.4 reproduced identical histograms for 299,892,736 planned GPT-2 targets per schedule.
+Full-file hashes verified 24 original training files and 12 newly packed controls.
+No held-out scores were opened.
+See the \href{https://github.com/brando90/compel/commit/eb084e0}{registration} and \href{https://github.com/brando90/compel/blob/main/experiments/11_prefix_length_balance_start_30Dec2026/results.md}{results and checksums}.

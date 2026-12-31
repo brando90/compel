@@ -1,11 +1,12 @@
-%% title: Pre-registered 24-run fixed-window CR\_2048 vs.\ zero-compression minlen2048 test across six disjoint partitions: CPU gates passed; confirmatory H10-A pending (started 12-30-2026)
+%% title: Does prefix compression improve on a minimum length requirement?
 %% result-date: 12-30-2026
 %% result-time: 17:55
 %% experiment: 10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026
-%% headline: PREREG frozen at 754720d; $111/111$ preflight PASS and both $1{,}000/1{,}000$ original-UTF-8 audits PASS; GPU runs $0/24$ complete; confirmatory H10-A remains PENDING. CPU construction only; no Experiment 10 losses.
+%% headline: The 2,048-byte prefix comparison passed $111/111$ construction checks. Training has produced $13/24$ final files. The loss comparison remains sealed.
 
 \subsection*{Bottom line}
-Experiment~10 tests the rewritten limits paper's remaining open question: whether selecting the lowest fixed-window Lempel-Ziv~4 (LZ4) compressibility documents among texts with UTF-8 bytes $\ge 2{,}048$ (\texttt{cr2048\_low}) lowers $13$-gram-decontaminated $\frac{1}{2}(\mathcal{L}_{\text{Wikipedia}} + \mathcal{L}_{\text{C4-en}})$ non-EOS loss by at least $0.01$ nats/token relative to hash-order minimum-length selection on the same pool (\texttt{minlen2048}). The pre-registration was frozen at commit \texttt{754720d} before any Experiment~10 \texttt{CR\_2048} score. CPU construction passed $111 / 111$ hard preflight checks and both locked $1{,}000$-document original-UTF-8 audits. At the Wave~3 harvest ($12$-$30$-$2026$ $17$:$52$ PST) GPU training was running with $0 / 24$ completed \texttt{final.json} files, so confirmatory \textbf{H10-A} remains \textbf{PENDING}. No Experiment~10 loss numbers are reported.
+Experiment~10 tests the rewritten limits paper's remaining open question: whether selecting the lowest fixed-window Lempel-Ziv~4 (LZ4) compressibility documents among texts with UTF-8 bytes $\ge 2{,}048$ (\texttt{cr2048\_low}) lowers $13$-gram-decontaminated $\frac{1}{2}(\mathcal{L}_{\text{Wikipedia}} + \mathcal{L}_{\text{C4-en}})$ non-EOS loss by at least $0.01$ nats/token relative to hash-order minimum-length selection on the same pool (\texttt{minlen2048}). The pre-registration was frozen at commit \texttt{754720d} before any Experiment~10 \texttt{CR\_2048} score. CPU construction passed $111 / 111$ hard preflight checks and both locked $1{,}000$-document original-UTF-8 audits. As of 12-31-2026 (Central time), all 24 runs have started and 13 have final files.
+We withhold all comparisons until the full set passes validation.
 
 \subsection*{Results}
 \FitWidth{\begin{tabular}{@{}l l r@{}}
@@ -17,18 +18,23 @@ Gate & Scope & Result \\ \midrule
 DCLM pool-id uniqueness & \texttt{count\_dup\_ids10.py} & $278$ duplicate ids / $284$ extra rows \\
 Preflight & both corpora, $24$ bins & $111 / 111$ PASS \\
 Original-UTF-8 audit & FineWeb / DCLM & $1{,}000/1{,}000$ / $1{,}000/1{,}000$ PASS \\
-GPU runs & $51.5\text{M} \times 300\text{M}$ & $0 / 24$ complete; H10-A PENDING \\
+GPU runs & $51.5\text{M} \times 300\text{M}$ & $13 / 24$ final files, H10-A pending \\
 \bottomrule
 \end{tabular}}
 
-\subsection*{Caveats}
-\begin{itemize}
-  \item \texttt{cr2048\_low} is not length-matched to \texttt{minlen2048}: DCLM partition \texttt{p0} median selected length is $4{,}120$ vs.\ $4{,}660$ bytes. This is a descriptive caveat; the frozen \texttt{PREREG.md} is unchanged.
-  \item Zero interim peeking: partial deltas, confidence intervals, and $p$-values are withheld until $24 / 24$.
-\end{itemize}
+\subsection*{What a loss difference would mean}
+Both policies accept only documents of at least 2,048 bytes.
+Experiment~11 shows that training on the whole selected documents changes the distribution of source lengths.
+The comparison therefore measures the effect of switching policies, including changes in document length.
 
-\subsection*{Appendix: methods, harness and model}
-\begin{itemize}
-  \item \textbf{Model, hardware \& evaluation:} $51{,}475{,}968$-parameter GPT-2 decoder, $299{,}892{,}736$ tokens/run, empty SNAP \texttt{mercury1}/\texttt{mercury2} NVIDIA RTX A4000 GPUs; \texttt{lz4 4.4.5}; $\$0.00$ spend.
-  \item \textbf{Links:} Pre-registration \path{experiments/10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/PREREG.md} (\href{https://github.com/brando90/compel/commit/754720d}{\texttt{754720d}}); canonical ledger \path{experiments/10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/results.md}.
-\end{itemize}
+\subsection*{Training and analysis}
+The 51,475,968-parameter GPT-2 decoder trains for 2,288 steps on 299,892,736 targets per run using NVIDIA RTX A4000 GPUs on mercury1 and mercury2.
+We pair the six training partitions by seed within each corpus.
+Negative differences (prefix minus minimum length) favor prefix selection.
+The registered analysis uses paired 95\% Student-$t$ intervals and two-sided Holm-adjusted tests against zero across two corpora.
+The $0.01$-nat margin is a separate practical threshold.
+An exploratory benchmark download failed repeatedly during the first dispatch.
+The recovery prioritized the seven unstarted training cells and verified local benchmark caches on both hosts.
+Only $6/24$ exploratory evaluations have completion markers.
+No losses or exploratory scores enter this update.
+See the \href{https://github.com/brando90/compel/commit/754720d}{registration} and \href{https://github.com/brando90/compel/blob/main/experiments/10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/results.md}{live ledger}.

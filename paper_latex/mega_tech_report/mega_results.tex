@@ -9,7 +9,8 @@
 5 & 12-14-2026 & 7 & Pre-registered frozen rule REFUTED beyond-length benefit $\ge 0.01$ nats/tok across 6 disjoint partitions/corpus: FineWeb $+0.0102\,[+0.0007, +0.0196]$, DCLM $+0.0057\,[-0.0028, +0.0142]$, 124.4M FineWeb $+0.0072\,[-0.0101, +0.0246]$; \texttt{lowcr} hurts by $+0.0647$ to $+0.0773$ nats/tok and \texttt{lenmatch} is $71.8\%$--$73.5\%$ in-band. \\
 6 & 12-29-2026 & 8 & All $24/24$ \texttt{unfiltered} and \texttt{highcr} $51.5\text{M}$ runs completed ($0$ failures): \texttt{compel - unfiltered} is $+0.0139\,[+0.0072,+0.0206]$ on FineWeb (\texttt{BENEFIT\_RULED\_OUT}) and $-0.0058\,[-0.0162,+0.0046]$ on DCLM (\texttt{INCONCLUSIVE}, driven by \texttt{lenmatch - unfiltered} $= -0.0115$), while \texttt{highcr} degrades loss by $+0.1002$ to $+0.1217$ nats/tok vs.\ \texttt{lenmatch}. \\
 7 & 12-29-2026 & 9 & Completed $24/24$ $51.5\text{M}$ GPT-2 runs ($84/84$ seven-arm $51.5\text{M}$ factorial across Exps~07--09; $109/109$ \texttt{PREFLIGHT09 PASS}); \texttt{band\_055\_080 - minlen} rules out $\ge 0.01$ nats/token in both FineWeb ($+0.0037$) and DCLM ($-0.0022$), while \texttt{band\_055\_080 - compel} flips sign ($-0.0092$ FineWeb vs.\ $+0.0096$ DCLM). \\
-8 & 12-30-2026 & 10 & PREREG frozen at 754720d; $111/111$ preflight PASS and both $1{,}000/1{,}000$ original-UTF-8 audits PASS; GPU runs $0/24$ complete; confirmatory H10-A remains PENDING. CPU construction only; no Experiment 10 losses. \\
+8 & 12-30-2026 & 10 & The 2,048-byte prefix comparison passed $111/111$ construction checks. Training has produced $13/24$ final files. The loss comparison remains sealed. \\
+9 & 12-30-2026 & 11 & The minimum-length control met the scheduled length tolerance in $0/12$ pairs. Matching token counts within length bins met it in $12/12$. The matched control has yet to be trained. \\
 \bottomrule
 \end{longtable}
 
@@ -49,6 +50,11 @@
 \input{results/09_threshold_relaxation_and_minlen_6part}
 
 \clearpage
-\section{Pre-registered 24-run fixed-window CR\_2048 vs.\ zero-compression minlen2048 test across six disjoint partitions: CPU gates passed; confirmatory H10-A pending (started 12-30-2026)}
+\section{Does prefix compression improve on a minimum length requirement?}
 \ResultMeta{8}{10}{12-30-2026 17:55}{10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026}
 \input{results/10_fixed_window_cr2048_vs_minlen}
+
+\clearpage
+\section{Equal scoring windows leave different training lengths}
+\ResultMeta{9}{11}{12-30-2026 23:42}{11_prefix_length_balance_start_30Dec2026}
+\input{results/11_prefix_length_balance}

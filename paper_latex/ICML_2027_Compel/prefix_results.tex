@@ -1,0 +1,83 @@
+\subsection{Scoring an Equal Number of Bytes}
+\label{sec:prefix}
+% Provenance: experiment 04 F3_size_artifact and experiment 10 PREREG.md.
+A second repair changes what the compressor sees.
+For documents containing at least 2,048 bytes we compress only the first 2,048 and divide the resulting frame size by 2,048.
+On the 2,180 eligible FineWeb documents in the classifier audit, Spearman correlation with log length changes from $-0.622$ for whole-document compression to $+0.090$ for the prefix.
+Ranking documents from lowest to highest prefix ratio gives an area under the receiver operating characteristic curve of 0.644 for predicting educational labels.
+Ranking by decreasing length gives 0.551.
+The classifier and the compressor both inspect leading text, so this suggests an experiment on training utility.
+
+The \textbf{Prefix} rule takes eligible documents in ascending order of prefix ratio, breaking ties by hash.
+Its control, \textbf{Eligible}, takes documents from the same pool in hash order.
+Both contribute whole documents to training.
+This comparison holds the length requirement fixed, while the lengths of the selected documents can still differ.
+
+% Provenance: experiment 10, outputs/data/{fineweb,dclm}/data_stats10.json.
+In partition zero, median document lengths under Prefix and Eligible are 3,557 and 3,744 bytes on FineWeb, and 4,120 and 4,660 on DCLM.
+The protocol requires all 24 runs before comparing losses.
+We report no interim estimate.
+
+\subsection{Does a Fixed Prefix Balance Exposure?}
+\label{sec:exposure}
+% Provenance: experiment 11, PREREG.md, PROTOCOL.md and scripts/exposure.py.
+The fixed window addresses a property of the score.
+Even a weak rank correlation between that score and length can conceal a large distributional difference after selection.
+For example, a score could favor both the shortest and longest eligible documents while giving middle ranks to those in between.
+Selecting one end of the score distribution can then change exposure at both ends of the length distribution.
+This matters because a long selected document contributes many training windows even though only one prefix determines its selection.
+
+We therefore ask whether the training schedules for Prefix and Eligible allocate similar numbers of targets to each length bin.
+This is a separate, preregistered diagnostic using the existing selections.
+We reproduce the two ordered document lists for each corpus and partition and check them against the saved inputs.
+We then construct a third, untrained control called \textbf{Prefix Match}.
+It samples eligible documents in hash order within each bin until it fills the token quota set by Prefix there.
+The ordering within bins ignores the compression score.
+All three rules use the same document ordering when packing the selected text into windows.
+
+\paragraph{Counting targets.}
+A window can span multiple documents or start halfway through an article.
+We replay the planned window permutation for each partition and attribute every prediction target to the length bin of the document supplying that token.
+We include the end marker that a model must predict during training and skip the initial context token of each window.
+This gives 299,892,736 planned targets per rule and partition, including schedules for which training is incomplete.
+The replay uses token counts and document positions alone.
+
+Let $p_b$ and $q_b$ denote the shares of scheduled targets in bin $b$ for Prefix and a control.
+We measure the distance
+\begin{equation}
+ D=\sum_{b=1}^{100}|p_b-q_b|.
+\end{equation}
+Zero means identical exposure by bin and two corresponds to disjoint support.
+We apply the earlier construction tolerance to scheduled targets, requiring $D<0.02$ separately for each partition.
+The two predictions are that Eligible fails in every pair and Prefix Match passes in every pair.
+A single counterexample among twelve pairs would refute the corresponding prediction.
+
+\begin{table*}[t]
+\caption{\textbf{Scoring fixed prefixes leaves a length imbalance in scheduled training targets.}
+We compare Prefix with each control on six partitions per corpus.
+Built $D$ uses all prepared tokens.
+Scheduled $D$ counts only planned prediction targets, with 98.75\% percentile intervals for the means from 20,000 paired partition bootstrap draws per corpus (Bonferroni for four means).
+The last column counts distances strictly below 0.02.
+Smaller distances mean closer agreement.}
+\label{tab:exposure}
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Corpus & Control & Built $D$ & Scheduled $D$ [interval] & Range & Passing\\
+\midrule
+\exposurerows
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+Table~\ref{tab:exposure} shows that Eligible fails the balance check on all 12 partitions.
+Prefix Match passes on all 12 and still separates the documents by compressibility.
+Subtracting the control's target-weighted mean prefix ratio from that of Prefix gives $\prefixgapfineweb$ on FineWeb and $\prefixgapdclm$ on DCLM.
+The intervals describe variation across six partitions per corpus and have limited precision.
+The pass counts apply to the complete set of planned schedules.
+
+The distinction changes how we can interpret the pending training comparison.
+Prefix versus Eligible tests the practical effect of ranking eligible documents by prefix compression.
+Its effect includes the resulting shift in whole-document lengths.
+Training Prefix Match would isolate the additional value of ranking within a closely matched mixture of lengths.
+The replay establishes that we can construct such a control, while its effect on loss remains unknown.

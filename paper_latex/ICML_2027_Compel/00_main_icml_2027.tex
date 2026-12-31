@@ -1,0 +1,558 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\input{evidence}
+\input{figures}
+
+\icmltitlerunning{Does Compression Select Better Pretraining Data Beyond Document Length?}
+\begin{document}
+\twocolumn[
+\icmltitle{Does Compression Select Better Pretraining Data\texorpdfstring{\\}{ }Beyond Document Length?}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous Authors}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous Author}{anonymous@example.com}
+\icmlkeywords{pretraining, data selection, compression, document length}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+% Motivation. Compression can be cheap enough for a large web corpus.
+A fast compressor offers a way to screen web text before language model pretraining.
+% Assumption. Moderate ratios might reject both repetitive and noisy text.
+Keeping moderately compressible documents could remove both repetitive templates and incompressible noise.
+% Alternative. Length alone changes which documents pass.
+But longer documents compress better, so the filter also changes how much text the model sees at each document length.
+% Design. Contrast against a compression-blind selector with matched token quotas.
+We compare a fixed Lempel--Ziv 4 compression band with sampling that reproduces its token allocation across length bins.
+% Evidence. Provenance: experiments 07 and 08, outputs/analysis/analysis07.json and analysis08.json.
+Across six disjoint training partitions per corpus, the band raises mean held-out loss by 0.0102 nats per token on FineWeb and 0.0057 on DataComp-LM.
+Both paired 95\% intervals exclude a gain of 0.01 or more at 51.5 million parameters.
+Concentrating training on either compression extreme increases loss substantially.
+Restricting scoring to 2,048-byte prefixes still leaves different length distributions in all 12 planned training comparisons.
+% Implications. Test both absolute utility and incremental value.
+An extreme score can identify poor training mixtures even when restricting selection to the middle adds little over length matching.
+\end{abstract}
+
+\section{Introduction}
+
+% 1. Concrete failure.
+A web article can fail a compression filter when presented as an excerpt and pass when presented in full.
+A short prefix has few chances to repeat phrases, and its compressed representation must still carry a frame header.
+The same text can therefore move between categories as a crawler changes its document boundaries.
+This poses a problem when a pipeline uses compressibility as evidence of training value.
+
+% 2. Prior rationale.
+Consider a rule that retains a document when its compressed size falls between 65\% and 80\% of its original size.
+Repeated boilerplate might compress too well to pass, while random strings might barely compress at all.
+The rule needs no learned classifier or reference labels at scoring time.
+Its appeal depends on the middle of this range containing text from which a model learns more per training token.
+
+% 3. Counterfactual.
+What would a model learn from the same mixture of document lengths if we ignored compression when choosing individual documents?
+This comparison isolates a more demanding claim than improvement over unfiltered data.
+For example, a filter could boost performance by increasing the fraction of training tokens drawn from medium-length documents.
+A selector that samples those lengths directly might do just as well.
+
+% 4. Design. Provenance: experiments 07--09, README.md and PROTOCOL.md.
+We construct that control on FineWeb \citep{penedo2024fineweb} and DataComp for Language Models (DCLM) \citep{li2024datacomp}.
+We divide each training pool into six partitions and train each selection rule with the same seed within a partition.
+We match the share of training tokens in each of 100 length bins.
+This makes the comparison sensitive to the model's exposure to each length, including the influence of unusually long documents.
+
+% 5. Findings. Provenance: experiments 07 and 08, results.md.
+The choice of control matters most on DCLM (Figure~\ref{fig:comparisons}).
+Relative to the input pool, the band lowers average loss by 0.0058 nats per token, with substantial uncertainty.
+Matching its length distribution alone lowers average loss by 0.0115.
+Requiring that documents also pass the compression filter gives back about half of that point estimate.
+On FineWeb, the original band has higher mean loss than either control.
+
+% 6. Contribution.
+We make three comparisons.
+\begin{itemize}
+\item We measure how the compressor responds to document length and test whether an educational classifier favors the proposed band.
+\item We compare the band with unfiltered sampling, a matched control and both compression extremes under equal pretraining budgets.
+\item We test a wider band and check whether scoring a fixed prefix balances the lengths of whole training documents.
+\end{itemize}
+\comparisonchart
+
+\section{What Does the Filter Measure?}
+\subsection{A Document-Level Score}
+
+Let $x$ be the nonempty byte sequence of a document in the UTF-8 encoding.
+We define the compression ratio by
+\begin{equation}
+ r(x)=\frac{|\mathrm{LZ4Frame}(x)|}{|x|}.
+ \label{eq:ratio}
+\end{equation}
+Here $|\cdot|$ counts bytes.
+We use the default framed Lempel--Ziv 4 (LZ4) compressor at level zero in the Python package \texttt{lz4} version 4.4.5.
+A low ratio indicates substantial byte savings.
+A ratio above one means that encoding the document costs more bytes than keeping the original.
+The rule we call \textbf{Band} accepts $0.65 \le r(x) \le 0.80$.
+
+% Provenance: experiments 04 and 05, outputs/falsification_results.json and outputs/exp05_diagnostics.json.
+\prefixchart
+The frame contributes overhead even for a short input.
+Longer inputs also give the compressor more opportunities to find matching byte sequences.
+To see both effects together, we compress increasingly long prefixes of the same articles from the English Colossal Clean Crawled Corpus (C4-en) \citep{raffel2020exploring}.
+At 60 bytes, all 500 prefixes expand.
+At 280 bytes, the median ratio still exceeds one.
+By 2,048 bytes, it reaches 0.779 (Figure~\ref{fig:prefix}).
+The source article stays fixed, although the content available to the compressor changes with the prefix.
+
+\begin{table}[t]
+\caption{\textbf{Band retention depends on the unit counted.}
+Each row uses the first 100,000 streamed training documents.
+We report the percentage of documents retained with a 95\% document bootstrap interval (2,000 draws), the percentage of bytes retained and Spearman correlation $\rho$ between log byte length and $r$.}
+\label{tab:retention}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Corpus & Documents (\%) & Bytes (\%) & $\rho$\\
+\midrule
+\retentionrows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:retention} shows that the filter also changes exposure in natural web data.
+It retains less than half of FineWeb documents but more than half of FineWeb bytes.
+The pattern reverses on FineWeb-Edu, which selects web pages for educational content \citep{penedo2024fineweb}.
+Among documents of at least 8,192 bytes in a separate audit of 20,000 documents per corpus, Band retains 32.6\% of FineWeb-Edu and 48.1\% of FineWeb.
+A filter can favor educational text overall while discarding long educational documents.
+
+\subsection{Educational Scores and the Two Cutoffs}
+
+% Provenance: experiment 04, F1_test_n2500 and F2_test_n2500.
+An observed concentration of accepted pages inside a band can have two explanations.
+The band might be unusually rich in accepted pages, or it might simply contain many pages.
+For filtering, the relevant question is how often a page passes an independent criterion \emph{given} its compression ratio.
+
+We score 5,000 FineWeb documents with the FineWeb-Edu classifier, truncating to 512 input tokens.
+The classifier predicts educational content on a nominal zero-to-five scale.
+A rounded score of at least three counts as a positive label.
+We use a deterministic split into 2,500 calibration and 2,500 test documents.
+The model supplies a proxy for educational prose, with no independent human assessment of general pretraining value.
+
+On the test split, the positive rate is 7.58\% inside Band ($n=1{,}174$), 14.86\% below it ($n=148$) and 2.72\% above it ($n=1{,}178$).
+The mean score inside minus below the band is $-0.223$ with a 95\% document bootstrap interval of $[-0.352,-0.096]$.
+Inside minus above is $+0.453$ $[+0.402,+0.506]$.
+Both two-sided permutation comparisons give Holm-adjusted $p=0.0010$ across the two contrasts, using 2,000 permutations.
+The upper cutoff screens out low-scoring pages on average.
+The lower cutoff also excludes pages that score well.
+
+To see how much length alone can do, we fit a minimum byte count to the fraction of documents Band accepts on the calibration split.
+The resulting threshold of 1,865 bytes retains 47.24\% of test documents, close to Band's 46.96\%.
+The retained pages have a mean score of 1.413 under this length rule and 1.375 under Band.
+Section~\ref{sec:thresholds} tests the same threshold on a different outcome, loss after training.
+
+\section{A Controlled Pretraining Comparison}
+\label{sec:design}
+
+\lengthchart
+\subsection{Why Match Tokens?}
+
+A filter that keeps one long article and one short excerpt has a balanced document count.
+Nearly all of the model updates may nevertheless come from the long article.
+Counting the tokens contributed by each length range aligns the matching criterion with the budget a training run consumes.
+
+% Provenance: experiment 07, scripts/prep07.py and outputs/data/*/data_stats.json.
+We start with FineWeb's \texttt{sample-10BT} and DCLM-baseline-1.0.
+Each pool supplies more than ten billion tokens.
+We reserve documents whose identifier hash is zero modulo 200 for in-domain validation.
+A separate hash of the identifier assigns each remaining document to one of six partitions.
+The assignment keeps repeated identifiers together.
+A third hash fixes a common ordering for writing selected documents.
+Different arms can share documents within a partition, by design.
+
+Within each partition we divide log byte length into 100 quantile bins.
+Let $t_i$ be the number of tokens in document $i$, including its end marker, $b_i$ the bin and $a_i$ the indicator that it passes Band.
+We give bin $b$ the following token budget for a target pool of size $A$:
+\begin{equation}
+  q_b=A\frac{\sum_{i:b_i=b} t_i a_i}{\sum_i t_i a_i}.
+  \label{eq:quota}
+\end{equation}
+Band fills each quota in hash order from passing documents.
+The \textbf{Match} control fills the same quota in a separate hash order from all documents in the bin.
+The control requires the aggregate histogram induced by Band.
+It ignores an individual document's compression ratio when sampling within the bin.
+This makes Match a diagnostic control whose construction still depends on a calibrated target distribution.
+
+We include the last whole document needed to fill each quota.
+The resulting token shares need only agree approximately.
+The maximum observed sum of absolute differences across bins for the matched arms is 0.00045, below the prespecified tolerance of 0.02.
+Matching leaves room for differences in length within bins, token density, genre and topic.
+
+\subsection{Controls and Sequence of Experiments}
+
+% Provenance: experiments 06--09, results.md and scripts/prep*.py.
+We first ran a smaller comparison on one FineWeb pool.
+Four seeds per rule shared a single data selection, and a random subsample baseline used two seeds, for 18 runs.
+The control in this study used 40 bins and matched a document histogram.
+On held-out FineWeb-Edu, Band minus that control gave $+0.0115$ $[+0.0079,+0.0151]$ nats per token.
+On held-out FineWeb the result was $+0.0025$ $[-0.0010,+0.0061]$.
+These paired 95\% intervals measure variation across seeds on one pool.
+The subsequent experiments vary both data and seed and evaluate on external corpora.
+
+The first partitioned comparison included Band, Match and a \textbf{Low} rule that fills the same quotas with the most compressible documents first.
+We also trained larger models with Band and Match on FineWeb.
+Two later experiments extended the small-model comparison while retaining the original runs:
+\begin{itemize}
+\item \textbf{All} draws from the full training partition in hash order.
+\textbf{High} fills the matching quotas with the least compressible documents first.
+\item \textbf{Wide} accepts ratios in $[0.55,0.80]$.
+\textbf{Minimum} accepts documents of at least 1,865 bytes.
+Both use the common hash order with no per-bin quotas.
+\end{itemize}
+
+Length matching preserves short documents that a minimum-length cutoff excludes (Figure~\ref{fig:length}).
+Band reduces the contribution of very short pages and also reduces the share of tokens from the longest documents.
+The effect at the upper end matters because the last bin contains a small fraction of documents but accounts for many tokens under All.
+Although Wide recovers much of this contribution, it continues to downweight the shortest pages.
+A hard minimum goes further by excluding all text below the threshold.
+
+Each extension specified its rules and main comparisons before its new runs.
+Earlier outcomes informed the choice of later experiments.
+The seven rules give 84 small-model runs, with six partition--seed pairs per corpus and rule.
+Each new contrast with Band reuses the corresponding Band runs.
+Agreement across these contrasts does not supply additional independent replications.
+
+\subsection{Training and Evaluation}
+
+% Provenance: experiment 07, scripts/train.py, scripts/prep_evals.py, outputs/runs/*/{meta,final}.json.
+We train Generative Pre-trained Transformer 2 (GPT-2) decoders from scratch.
+The small model has 51,475,968 parameters, eight layers, eight attention heads, width 512 and tied input and output embeddings.
+We encode documents with the GPT-2 byte-pair tokenizer, append an end-of-sequence token, and concatenate them in the common order.
+Each 1,025-token window supplies 1,024 next-token targets.
+Sampling windows without replacement from a prepared pool of at least 305 million tokens gives 299,892,736 training targets per run.
+The matching diagnostics for these seven rules describe the prepared pools, before this last subsampling step.
+
+We take 2,288 AdamW steps with 131,072 targets per step, a peak learning rate of $10^{-3}$, 2\% warmup and cosine decay toward $10^{-4}$.
+Weight decay is 0.1 for matrix parameters.
+We disable dropout and use bfloat16 arithmetic with float32 loss computation.
+Each partition uses its index as the random seed across all selection rules.
+The initialization is shared within a pair.
+The number of available windows can differ between arms, so using the same seed need not produce identical permutations.
+
+The main evaluation uses the first shards of English Wikipedia (November 2023 snapshot) and the C4-en validation split.
+We exclude an evaluation document if at least 20\% of its 13-token sequences occur in either training pool.
+This removes 2.0\% of Wikipedia documents and 5.8\% of C4-en documents.
+The retained evaluation windows contain 4,990,237 Wikipedia and 4,987,819 C4-en targets after excluding end markers.
+We average final cross-entropy losses in nats per token, giving each source equal weight.
+\begin{equation}
+ L=\tfrac{1}{2}(L_{\mathrm{Wikipedia}}+L_{\mathrm{C4\text{-}en}}).
+\end{equation}
+Smaller values indicate better prediction.
+End markers remain in context.
+Excluding them as targets reduces the direct influence of how often a model saw a document boundary.
+
+\subsection{How to Read a Difference}
+\label{sec:rule}
+
+% Provenance: experiment 07 README.md, experiments 08--10 PREREG.md.
+For each corpus, we subtract the second rule's loss from the first rule's loss on the same partition and seed.
+We report the mean difference $\Delta$ and a two-sided 95\% paired Student-$t$ interval over the six differences (five degrees of freedom).
+Each pair varies the training sample and seed together.
+Millions of evaluation tokens give a precise loss on a fixed sample but supply no extra training replicates.
+
+The prespecified minimum benefit is 0.01 nats per token.
+An interval wholly above $-0.01$ rules out a benefit of at least that size under the model for paired differences.
+The rule supports a benefit when the mean is at most $-0.01$ and the upper endpoint is below zero.
+The latter criterion requires evidence of a gain and a large enough point estimate.
+It need not place the whole interval below $-0.01$.
+Other outcomes remain inconclusive.
+A joint decision requires agreement across both corpora.
+
+For Band versus Match, support also requires an in-domain upper bound below $+0.01$, no clear loss to Low and a negative mean in a larger FineWeb check.
+The original protocol treats a larger-model mean above $-0.01$ as consistent with exclusion at small scale.
+We report the larger-model uncertainty separately.
+We keep corpus-level intervals distinct from tests of zero difference and specify each adjustment family below.
+
+\section{What Does the Band Contribute?}
+\label{sec:results}
+
+\begin{table}[t]
+\caption{\textbf{Average held-out loss in nats per token.}
+Each cell averages six 51.5M-parameter models, one per partition, on the same Wikipedia and C4-en composite.
+Lower is better.
+Figure~\ref{fig:comparisons} gives paired uncertainty for the main comparisons.}
+\label{tab:means}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Selection rule & FineWeb & DCLM\\
+\midrule
+\absoluterows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Matching the Length Distribution}
+
+% Provenance: experiment 07 analysis07.json, experiment 08 analysis08.json.
+Table~\ref{tab:means} gives absolute losses for the seven rules.
+Band minus Match is $\Bandfineweb$ on FineWeb and $\Banddclm$ on DCLM.
+Band wins zero of six FineWeb comparisons and two of six DCLM comparisons.
+Both lower endpoints clear the $-0.01$ threshold.
+This rules out the prespecified gain at 51.5 million parameters.
+The DCLM interval still allows a smaller benefit.
+Only the FineWeb interval excludes zero, narrowly, and these intervals do not adjust for a search over multiple outcomes.
+
+One reason for the small differences is that the matched control already draws many tokens from documents inside Band.
+Even without checking individual ratios, 73.5\% of Match tokens come from in-band documents on FineWeb and 71.8\% on DCLM.
+These are fractions of tokens satisfying the criterion.
+Two rules can satisfy the same criterion while choosing different documents.
+The overlap in eligibility is part of what a practical length control accomplishes.
+
+\paragraph{Sensitivity to the evaluation source.}
+% Provenance: experiment 07, outputs/analysis/analysis07.md, 51M primary and secondary losses.
+Averaging the two held-out losses could hide improvements in one domain and losses in another.
+The Band minus Match estimates are positive on both evaluation sources for both training corpora.
+On FineWeb the difference is larger on Wikipedia ($+0.0163$) than on C4-en ($+0.0040$).
+On DCLM these differences are closer ($+0.0061$ and $+0.0053$).
+In-domain differences are smaller still.
+The respective 95\% intervals are $[-0.0080,+0.0086]$ on FineWeb and $[-0.0090,+0.0090]$ on DCLM.
+These exploratory comparisons help locate the differences but cannot replace the prespecified composite.
+
+\paragraph{Larger model.}
+We combine adjacent FineWeb partition pairs and repeat the comparison at 124.4 million parameters.
+Each of three paired runs uses a different seed from 100 to 102 and trains for 999,948,288 tokens.
+These models have 12 layers, width 768 and 12 attention heads, with a peak learning rate of $6\times 10^{-4}$.
+The estimated gap is $\scaleresult$ nats per token, with one of three pairs favoring Band.
+The mean agrees in sign with the small-model estimate.
+The 95\% interval with two degrees of freedom includes $-0.01$.
+This experiment reuses training documents and leaves a meaningful gain at larger scale unresolved.
+
+\subsection{Explaining the Unfiltered Comparison}
+
+% Provenance: experiment 08, outputs/analysis/analysis08.json, decomposition.
+A user considering a new filter might start with a simpler comparison against the input pool.
+Insert Match as a common reference and write the observed difference as
+\begin{equation}
+\begin{aligned}
+ L_{\rm Band}-L_{\rm All}
+ &= (L_{\rm Match}-L_{\rm All})\\
+ &\quad +(L_{\rm Band}-L_{\rm Match}).
+\end{aligned}
+\label{eq:decomposition}
+\end{equation}
+The first term measures the change under the induced length distribution.
+The second measures the additional change when selecting by the band within bins.
+Both compare complete training policies.
+This accounting does not identify a unique causal pathway through document length.
+For instance, changing length can also change how much technical text a model encounters.
+
+On DCLM, Match improves on All in every pair.
+The mean difference is $\Matchdclm$.
+Band adds $+0.0057$ to the point estimate, leaving $\Totaldclm$ against All.
+The latter interval spans both zero and the threshold for a meaningful gain.
+A comparison with All alone would leave open the possibility that the compressor had identified especially useful pages.
+The matched comparison shows that sampling by length already reproduces the favorable direction.
+
+On FineWeb both components have positive point estimates.
+Match minus All is $\Matchfineweb$ and Band minus All is $\Totalfineweb$.
+All six pairs favor All over Band.
+We calculate intervals on each paired difference directly because both components use the same Match model.
+Summing interval endpoints would discard that dependence.
+
+\subsection{Compression Extremes at Matched Length}
+
+% Provenance: experiment 08, outputs/analysis/analysis08.json, small.*.{lowcr,highcr}-lenmatch.
+If length explained every useful distinction in the score, deliberately choosing extremes within bins might leave performance unchanged.
+Table~\ref{tab:tails} shows large penalties in both directions.
+For example, training preferentially on the least compressible documents raises held-out FineWeb loss by 0.1217 nats per token relative to Match.
+Selecting the most compressible documents also raises loss.
+Both effects exceed the small differences between Band and Match.
+
+\begin{table}[t]
+\caption{\textbf{Concentrating training on either extreme raises loss.}
+Each row subtracts Match from the indicated rule on the held-out composite (nats per token, six pairs per corpus, unadjusted paired 95\% intervals).
+Positive values favor Match.}
+\centering\small
+\label{tab:tails}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Corpus & Rule & Difference [95\% interval]\\
+\midrule
+FineWeb & Low & $\Lowfineweb$\\
+         & High & $\Highfineweb$\\
+DCLM & Low & $\Lowdclm$\\
+        & High & $\Highdclm$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+% Provenance: experiment 09, outputs/analysis/analysis09.json, holm_6tests.
+\begin{table*}[t]
+\caption{\textbf{Changing the lower cutoff has different effects across corpora.}
+Each row gives first minus second in nats per token at 51.5M parameters, with six pairs per training corpus.
+The composite column shows the mean and its unadjusted paired 95\% interval.
+The next two columns separate the held-out sources.
+The last column tests zero difference in the composite with a two-sided paired $t$ test and Holm correction over all six rows.
+Negative values favor the first rule.}
+\label{tab:thresholds}
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Corpus & Comparison & Composite [95\% interval] & Wikipedia & C4-en & Adjusted $p$\\
+\midrule
+\thresholdrows
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+Low and High prioritize the extremes until each token quota fills.
+They need not select exclusively outside the band.
+For example, 53.5\% of Low tokens on FineWeb and 44.9\% on DCLM still fall inside the band.
+The penalties measure a change in the training mixture.
+They leave open whether a small amount of either extreme improves coverage of unusual content.
+In particular, evidence against concentrating on the tails provides little guidance about the best cutoff for removing them.
+
+\section{Can Changing the Filter Help?}
+\label{sec:thresholds}
+\subsection{Admitting More Compressible Documents}
+
+The classifier audit suggests a concrete revision.
+Lowering the bottom of the interval to 0.55 admits more long educational pages while retaining the original upper cutoff.
+The resulting Wide rule has substantial overlap with Minimum.
+For partition zero, we measure the number of shared document rows divided by the size of the smaller selection.
+The overlap is 89.92\% on FineWeb and 92.81\% on DCLM.
+Weighting by tokens and dividing by the union instead gives 83.01\% and 88.39\%, respectively.
+These summaries describe prepared pools in one partition per corpus.
+
+The main comparison of Wide with Minimum excludes a gain of at least 0.01 nats per token in both corpora (Table~\ref{tab:thresholds}).
+The estimates differ in sign and both intervals include zero.
+The lower bounds answer the question about the minimum gain.
+The adjusted $p$-values answer a different question about departure from zero.
+Neither comparison gives a reliable direction at a family-wise level of 0.05.
+
+\paragraph{Why report each corpus?}
+Band versus Minimum gives almost opposite results.
+On FineWeb all six pairs favor Minimum.
+On DCLM all six favor Band.
+Both differences from zero survive the adjustment in Table~\ref{tab:thresholds}.
+A single average across corpora would obscure the consequences of replacing the original band with a hard minimum.
+
+Looking at the evaluation sources separately helps locate the discrepancy.
+On FineWeb, lowering the cutoff improves Wikipedia loss by 0.0213 on average while raising C4-en loss by 0.0030.
+On DCLM, the same change raises C4-en loss by 0.0211 and has little effect on Wikipedia.
+Neither Wide versus Band comparison survives Holm correction.
+The source-specific breakdown is descriptive.
+In particular, the data do not establish that any change in genre mix caused the crossover.
+
+\input{prefix_results}
+
+\section{Practical Limits and Related Work}
+\subsection{Throughput and Selection Quality}
+
+% Provenance: experiment 05, outputs/exp05_diagnostics.json, benchmark.
+A reason to consider a byte compressor is its cost.
+We time framed LZ4 and the DCLM fastText quality classifier on the same 20,000 FineWeb documents in memory.
+After one warmup, we time three passes on one Intel Xeon Platinum 8480+ thread using Python 3.12.3.
+Median throughput is 104,765 documents per second for LZ4 (interquartile range 104,204 to 104,972) and 4,413 for fastText (4,406 to 4,415).
+The ratio of medians is $23.7$.
+This timing excludes model loading, input and output.
+It gives no direct estimate of end-to-end training savings or of the comparative quality of the two selectors.
+A minimum-length filter needs neither classifier inference nor compression.
+
+Model-based approaches include filters trained to predict educational value \citep{penedo2024fineweb}, models trained on reference distributions \citep{li2024datacomp}, and pruning by a smaller language model's perplexity \citep{marion2023less,ankner2024perplexed}.
+Such scores can depend on document length too.
+Researchers can apply the same control to a learned score by matching the token histogram of the accepted pool, keeping the scoring rule fixed.
+
+\subsection{From Coding to Data Selection}
+
+Language modeling and lossless coding are closely related \citep{shannon1951prediction,deletang2023language}.
+The code length associated with a predictive model measures how well that model predicts the sequence.
+Predicting how much a different model will learn from training on that sequence requires a further assumption.
+A byte compressor such as LZ4 rewards repeated bytes, including repeated text that may contribute few new training examples.
+
+Compression can also summarize a whole training distribution \citep{pandey2024gzip} or the contribution of an example to a growing set \citep{yin2024entropy}.
+Similarity by joint compression can condition on a reference string \citep{cilibrasi2005clustering}.
+Our filter scores documents separately.
+It cannot detect that two individually distinctive documents duplicate one another.
+Deduplication across documents \citep{lee2022deduplicating} and selection against a target distribution \citep{xie2023dsir} address different decisions.
+
+\subsection{Language Coverage}
+
+% Provenance: experiment 04, outputs/falsification_results.json, F6_multilingual_shift.
+\begin{table}[t]
+\caption{\textbf{A common byte count leaves large retention differences.}
+From 5,000 C4 documents per language, $n$ qualify for a 2,048-byte prefix.
+We show the percentage of eligible prefixes inside $[0.65,0.80]$ and the mean byte count per character.
+These are descriptive sample summaries.}
+\label{tab:language}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Language & $n$ & Kept (\%) & Bytes/character\\
+\midrule
+\languagerows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The same number of UTF-8 bytes can encode different amounts of text across writing systems.
+Table~\ref{tab:language} applies the original band to fixed prefixes from five languages.
+The acceptance rate among eligible Chinese documents is 37.5\%, compared with 68.6\% among eligible English documents.
+Arabic has a low acceptance rate too, with a median prefix ratio of 0.638, below the lower cutoff.
+The samples differ in language, script, source and content.
+This audit identifies a representation risk without attributing the difference solely to encoding.
+
+\subsection{What Remains Uncertain?}
+
+The intervals quantify variation across a small number of partition--seed pairs for two training corpora and fixed evaluation shards.
+The Student-$t$ calculation relies on an approximately normal distribution of paired differences.
+Six replicates leave little information about tail behavior.
+Because the same seeds recur across corpora, we avoid treating the two sets as twelve independent draws from one population.
+Hash partitioning keeps document identifiers separate but cannot rule out paraphrases or duplicated content under distinct identifiers.
+
+% Provenance: experiment 07 results.md, run health and failures. Experiment 10, outputs/dup_id_counts.json.
+The 42 original partitioned runs include retries after training failures.
+We retain a single completed run per planned configuration.
+Because the logs for failed attempts were overwritten, we cannot diagnose every failure retrospectively.
+The DCLM pool also contains 284 extra rows sharing an identifier with another row.
+Partitioning by identifier keeps these rows together but leaves some duplication within partitions.
+
+Training uses one tokenizer and one decoder family, with a single pass over short windows.
+Our results apply to final held-out loss on two English sources.
+They provide limited guidance for long-context generation, factual accuracy or tasks whose value depends on rare material.
+A larger experiment would need repeated, matched training comparisons at the target scale to resolve whether these small differences persist.
+
+\subsection{Choosing a Control in Practice}
+
+The cost of a control depends on what the researcher already knows.
+If a proposed filter has scored a corpus, the accepted set supplies a target length histogram directly.
+One can reuse the training tokenizer, compare the available tokens with each bin's quota, and record the effect of rounding up to whole documents.
+The same histogram may be a poor guide for a different corpus.
+An operational comparison should therefore retain the unfiltered arm, even if a matched control is available.
+On DCLM, for example, Minimum has higher mean loss than All while Match has lower mean loss.
+The two controls answer different questions even though both use byte counts to select documents.
+Only Match can preserve the original band's allocation to short pages.
+
+\section{Conclusion}
+
+A fast compressor can identify poor training mixtures.
+That observation alone does not establish the value of an interior band.
+At 51.5 million parameters, the band fails to improve held-out loss by the prespecified margin over token-weighted length matching on either corpus.
+Even holding the scored length fixed leaves unequal exposure when the model trains on whole documents.
+We recommend matching token shares by length and comparing both rules with the original pool.
+This reveals how much the extra scoring step contributes.
+
+\clearpage
+\bibliographystyle{icml2027}
+\bibliography{compel_refs}
+\section*{Impact Statement}
+Data selection changes who and what a language model can represent.
+A threshold chosen on English web pages can remove large fractions of other languages even after standardizing input byte length.
+A length control can expose this behavior, but a length filter can itself exclude brief messages and underrepresented genres.
+Auditing coverage by language and document type before deployment can reveal such losses.
+\end{document}
