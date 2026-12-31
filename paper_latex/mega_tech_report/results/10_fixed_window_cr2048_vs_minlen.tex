@@ -2,12 +2,12 @@
 %% result-date: 12-30-2026
 %% result-time: 17:55
 %% experiment: 10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026
-%% headline: The 2,048-byte prefix comparison passed $111/111$ construction checks. Training has produced $13/24$ final files. The loss comparison remains sealed.
+%% headline: Prefix ranking increased loss in all 12 pairs. The 24 runs rule out a gain of $0.01$ nats per token on both corpora.
 
 \subsection*{Bottom line}
 Among documents of at least 2,048 UTF-8 bytes, Prefix ranks by increasing Lempel-Ziv~4 compressed size of the first 2,048 bytes. Eligible selects by hash.
 We compare their mean Wikipedia and C4-en losses in nats per token, excluding end markers.
-All 24 runs started. We withhold scores until all 24 pass validation.
+All 24 runs passed validation. The 95\% intervals below describe six paired partition differences per corpus on fixed evaluation text.
 
 \subsection*{Results}
 \FitWidth{\begin{tabular}{@{}l l r@{}}
@@ -19,7 +19,8 @@ Gate & Scope & Result \\ \midrule
 DCLM pool-id uniqueness & \texttt{count\_dup\_ids10.py} & $278$ duplicate ids / $284$ extra rows \\
 Preflight & both corpora, $24$ bins & $111 / 111$ PASS \\
 Original-UTF-8 audit & FineWeb / DCLM & $1{,}000/1{,}000$ / $1{,}000/1{,}000$ PASS \\
-GPU runs & $51.5\text{M} \times 300\text{M}$ & $13 / 24$ final files, H10-A pending \\
+FineWeb & Prefix minus Eligible & $+0.04811\ [0.03798,0.05824]$, $p=0.00006521$ \\
+DCLM & Prefix minus Eligible & $+0.04349\ [0.03660,0.05039]$, $p=0.00003258$ \\
 \bottomrule
 \end{tabular}}
 
@@ -37,5 +38,5 @@ These software differences could affect training as well as evaluation.
 Negative differences (prefix minus minimum length) favor prefix selection.
 The registered analysis uses paired 95\% Student-$t$ intervals and two-sided Holm-adjusted tests against zero across two corpora.
 The $0.01$-nat margin is a separate practical threshold.
-On 12-31-2026 we recovered seven delayed starts after download failures. Exploratory evaluations have $6/24$ completion markers.
+On 12-31-2026 we verified all 24 exploratory result sets for file presence only. Both primary lower bounds exceed $-0.01$, ruling out the registered gain.
 See the \href{https://github.com/brando90/compel/commit/754720d}{registration} and \href{https://github.com/brando90/compel/blob/main/experiments/10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/results.md}{live ledger}.

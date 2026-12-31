@@ -16,3 +16,5 @@ Experiment 04 `F3` found a relationship between prefix compression and classifie
 This experiment tests the rewritten limits paper's stated open question. It does **not** rerun Experiment 07–09 arms.
 
 Wave 4 continues the original 24 runs to test whether the fixed prefix improves training beyond a length cutoff. It retains the original decision rule and all six pairs per corpus. The training schedules differ in their source lengths. Read the loss test as a comparison between two practical policies. See [recovery and current progress](results.md).
+
+**As of 12-31-2026.** The [primary analysis](results.md) covers 24/24 runs. This directory remains active because the exploratory five-task outputs await validation and the short paper reads the training inventory here.

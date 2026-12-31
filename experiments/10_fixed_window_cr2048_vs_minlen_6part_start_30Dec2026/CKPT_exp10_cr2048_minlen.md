@@ -80,3 +80,12 @@ ssh brando9@mercury2.stanford.edu 'cd /dfs/scratch0/brando9/compel_exp10 && py=/
 ```
 
 Use the saved `analysis/analysis10.json` only with 24 validated cells and all frozen comparisons intact. Check the 24 exploratory markers separately. Verify the two daemons exit and their devices are freed with nvidia-smi. Never terminate an unrelated job. No change to the training budget or preregistration. No Brando action required to keep training.
+
+## Coordinator harvest on 12-31-2026
+
+Last updated: 12-31-2026 14:52 CST. This supersedes the Wave 4 training handoff above.
+The [final receipt](outputs/harvest10_final.json) records 24 finals, 24 exploratory result sets, zero held cells and 4,961 failed queue attempts. The original files remain on the shared filesystem under `/dfs/scratch0/brando9/compel_exp10`. The new private snapshot is `recovery/coord_1231_1452`. The locked reader verified 24/24 cells and 36 frozen controls. The [loss analysis](outputs/analysis/analysis10.json) matches the earlier full cluster report byte for byte. See [results](results.md) for the paired intervals and background on the four pairs spanning hosts.
+No trainer should restart. The separate exploratory scores still need an audit. No action from Brando.
+
+## Log
+12-31-2026 14:52 CST -- Verified all 24 training outcomes, reproduced the locked comparison and preserved the original cutoff inventory.

@@ -4,7 +4,7 @@
 
 From this directory, run `make` with TeX Live (including latexmk, BibTeX, PGFPlots), Python 3 and PyMuPDF. The Makefile points BibTeX to the [shared bibliography](../DMLR_2026_Compel/compel_refs.bib). The local template files are icml2027.sty, icml2027.bst and fancyhdr.sty. Use the PDF for anonymous reading. The repository and build checks contain identifying information.
 
-The number check compares the generated exhibits in evidence.tex with the saved analyses for Experiments 04, 05, 07, 08, 09, 11 and 12. It checks the four cross-host pairs and software versions against the score-blind Experiment 10 receipt. It performs no new statistical test. After verifying any deliberate input revisions, regenerate with `python3 verify_numbers.py --write` and rebuild. The paper presents the scheduled training exposure audit in Section 5.3 and Table 5. It excludes interim training losses from Experiment 10.
+The number check compares the generated exhibits in evidence.tex with the saved analyses for Experiments 04, 05, 07, 08, 09, 11 and 12. It checks the four cross-host pairs and software versions against the score-blind Experiment 10 receipt. It performs no new statistical test. After verifying any deliberate input revisions, regenerate with `python3 verify_numbers.py --write` and rebuild. The paper presents the scheduled training exposure audit in Section 5.3 and Table 5. Section 5.2 reports the validated Experiment 10 loss differences from outputs/analysis/analysis10.json.
 
 ## Analysis disclosure for the authors
 

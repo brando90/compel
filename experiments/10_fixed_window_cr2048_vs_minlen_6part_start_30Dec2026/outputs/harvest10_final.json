@@ -1,0 +1,661 @@
+{
+  "as_of_utc": "2026-12-31T20:52:49+00:00",
+  "cells": {
+    "dclm_p0_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 647,
+      "files": {
+        "final.json": "bd8ecad1a153584f0d9390f184b8d5d84acdedfa5433bc87d73c3334570a9e68",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p0_cr2048_low__hf/results_2026-12-31T00-42-41.464284.json": "644019e20a1c7b21c2b0e5f166ebbb063cab7b0e3ea5c1a22c9195a776bbe36b",
+        "meta.json": "1d844c36e921258b9b4bec699ba15d52249467396bc7e7f103ffa4a2680633de"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 8,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 05:43:53 PM PST"
+        }
+      ]
+    },
+    "dclm_p0_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 608,
+      "files": {
+        "final.json": "6ba2a384f5532376bbba59bc3d03d3ee2e3a3ecf640cc595c566fa0577b9acb6",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p0_minlen2048__hf/results_2026-12-31T00-45-15.149259.json": "9cf6b55f937603d5685d4b9e3e846ec02dca184e6b9be22a9704f97958218d47",
+        "meta.json": "367db7e9c84dc55f0a5ef23c878909a1c53305e39b3545db2d5faefd309b053f"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 9,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 05:44:03 PM PST"
+        }
+      ]
+    },
+    "dclm_p1_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 519,
+      "files": {
+        "final.json": "5df18f5b1ac3dda1beb3d0899e69196e2823b89217b6d52289a583589ee0178a",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p1_cr2048_low__hf/results_2026-12-31T00-46-11.942584.json": "2474c6c2767f922d03a4b63190ddb89ee8d1981aa3e4d787efe3a229eae5fab9",
+        "meta.json": "2e95fbe2c83b36d02fd8e5af71c5a490c86c56f22a48a1fe5ce7b3a2f5a184e1"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 2,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:08:30 PM PST"
+        }
+      ]
+    },
+    "dclm_p1_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 420,
+      "files": {
+        "final.json": "5169456e7e5dfa80750ea309b9683f4a9de1bb993201fc7baeb4155599ec2b06",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p1_minlen2048__hf/results_2026-12-31T00-47-47.763486.json": "9c070aea70ebf365d5613bff28c74bf36151aeef34bde24492ff838e2a1be3f6",
+        "meta.json": "22364fb39e927d2888b202f84cea7e68c81b87061fa0cde9b515e4987cdd48f5"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 3,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:08:40 PM PST"
+        }
+      ]
+    },
+    "dclm_p2_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 392,
+      "files": {
+        "final.json": "af03c5532a030ea16629735a7d074e33d48ccd47f565a8ff35401b9ae03fc4a9",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p2_cr2048_low__hf/results_2026-12-31T00-50-21.554818.json": "0c3500fca95ef7befc588ad6ebb23a138378ef215a43fa8cb8bd24a3c4eaf96b",
+        "meta.json": "0deb7ec8c2748356936d0e596e027836f082a53f491d74f93f5b75fbd7c7320f"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 6,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:09:10 PM PST"
+        }
+      ]
+    },
+    "dclm_p2_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 0,
+      "files": {
+        "final.json": "00a7aafa547a1548bbf5e8643c649bbb6b64947bfb1d9e82cfb7dc9d7e1e3bc8",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p2_minlen2048__hf/results_2026-12-30T21-07-38.263186.json": "27817ebd0b025b0fa79ffd912566d14d9d55c10b39825ccc8fb0f72a144e6386",
+        "meta.json": "7e947a5cfe1958c19ebbdd64848ceeff7d018da543776e0a0787ef3211343dbd"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.5",
+            "numpy": "1.26.4",
+            "python": "3.11.13",
+            "torch": "2.5.1+cu124",
+            "transformers": "4.44.2"
+          },
+          "gpu": 3,
+          "host": "mercury1",
+          "start": "Wed 30 Dec 2026 07:26:30 PM PST"
+        }
+      ]
+    },
+    "dclm_p3_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 0,
+      "files": {
+        "final.json": "85a048f385e05904712eed14166e0aaed1688f2bde6185f416f387a52d79b1de",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p3_cr2048_low__hf/results_2026-12-31T00-43-36.611517.json": "99ccb5a4a1f70c67748a24442cd1479a5c04f3b5189374656be0bda5e07f8090",
+        "meta.json": "cdc2da5eff602e6e3864cab7cef62e84f0508c042c720b1df05a8ce412159b8f"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.5",
+            "numpy": "1.26.4",
+            "python": "3.11.13",
+            "torch": "2.5.1+cu124",
+            "transformers": "4.44.2"
+          },
+          "gpu": 3,
+          "host": "mercury1",
+          "start": "Wed 30 Dec 2026 10:56:28 PM PST"
+        }
+      ]
+    },
+    "dclm_p3_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "7f12a3fb668950f0380b3f8f216d88f73d92722678da85914cb48912d24695d2",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p3_minlen2048__hf/results_2026-12-31T00-51-31.749471.json": "7f743726f8caa331d838f3a6d40901692ef20744156f26859978cbb749ef272c",
+        "meta.json": "d01974ebee6b08ab2f9938f7ad37fab0dfcb437f9c79247a686ccc8dbaa6dce0"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 1,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 10:58:23 PM PST"
+        }
+      ]
+    },
+    "dclm_p4_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "3a325967169c5fe8d3f04e92f0134118a17345b1fc2e650a49d3e7b6816f7f18",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p4_cr2048_low__hf/results_2026-12-31T01-24-30.406015.json": "18298549a2debc3774f72ceaf0235f8f1cc758462d959d2c298dd16a34b4f2cf",
+        "meta.json": "e2ca2b8291aad77f98a4f3987cefbfbaa156d2f8c37e0928689aa146b95f941b"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 8,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:34 PM PST"
+        }
+      ]
+    },
+    "dclm_p4_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "7d29b46c9609a3295a2e1a7a1e485eb4d62dc82ac5915f5cdf9eb6eedd9f98da",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p4_minlen2048__hf/results_2026-12-31T01-28-42.431951.json": "8ea8330827978f62bbd2759b0fe2f5970ad115103054e8ad72d7edb99aecbd6e",
+        "meta.json": "5a93f39791c0e8df3f68a9f789a3352c13704c564bc5eb2cc702032ef048713a"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 3,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:34 PM PST"
+        }
+      ]
+    },
+    "dclm_p5_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "9ae17ebdec885bb9c3a9ccc3e5b2fb272b7637eb06914f443ac31f00fc8c879f",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p5_cr2048_low__hf/results_2026-12-31T01-29-29.107244.json": "8263d492a35b16432e8c08426c6e92d405265be3d42837772b8051d60568865f",
+        "meta.json": "6a81d49cbf6b09a03b92d626bb0120758a75b62906ee152dcc7597c1128df85f"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 2,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:35 PM PST"
+        }
+      ]
+    },
+    "dclm_p5_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "d4960784581a53bbc6591b8da2188195f5e0909ae0590e0fb7e3542d7246a693",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p5_minlen2048__hf/results_2026-12-31T01-28-00.265273.json": "78a968a8fdf27e401ef3460b817975a626cd5664818a9532f6d432479d6a739b",
+        "meta.json": "7f02a27c4b4272c8d7dd49bb678d04c3555421d98d6df90eb153fdbaadfa3242"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 6,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:35 PM PST"
+        }
+      ]
+    },
+    "fineweb_p0_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 570,
+      "files": {
+        "final.json": "04a17c1f5ade74bb6e0cc5679f58f162e56a9895b7c5003db44f8f93b7b7a2da",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p0_cr2048_low__hf/results_2026-12-30T22-56-24.447829.json": "e7dd9f256614b5b47cb72fb1b533765a12c4a0ca42a1616f0064ed43a0f94994",
+        "meta.json": "0a6ff160581394ed431263176a8650a09c1e1cdd93652e9218bc4b6675319010"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 0,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 05:43:32 PM PST"
+        }
+      ]
+    },
+    "fineweb_p0_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 553,
+      "files": {
+        "final.json": "55ba40c3a9606ebd4f9b453c640f32d32f995537416fae55ff0079cd6a65702a",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p0_minlen2048__hf/results_2026-12-30T22-51-28.861354.json": "a1d409d6dd2e1db29bfe08ed7cf322454e44bc5084beb3548cd81a5378a2cd9a",
+        "meta.json": "e883445c99e1c6e5e0a284a53036ae039f5f93759f04ef3d23fac3251e71850c"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 7,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 05:43:42 PM PST"
+        }
+      ]
+    },
+    "fineweb_p1_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "a0e720f2a612e3caaa1a5349695cc2f1742162b4e6199eb53c00a9fb632f11e2",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p1_cr2048_low__hf/results_2026-12-30T19-26-27.374965.json": "93cc8f3f5485503f228e1ebb671cca7f44f2e4e63347f8ff1039052c88a9dcf4",
+        "meta.json": "115cff1bfa41e8176ccdd43b538bc506aa2296ea419f05c1c5b5c5d678feffef"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.5",
+            "numpy": "1.26.4",
+            "python": "3.11.13",
+            "torch": "2.5.1+cu124",
+            "transformers": "4.44.2"
+          },
+          "gpu": 3,
+          "host": "mercury1",
+          "start": "Wed 30 Dec 2026 05:45:01 PM PST"
+        }
+      ]
+    },
+    "fineweb_p1_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 441,
+      "files": {
+        "final.json": "ce65567a683879c13e30e3f4ed8cf828e04714b4b333ce70790dd19a827487e5",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p1_minlen2048__hf/results_2026-12-30T22-53-58.772482.json": "1b32e6fe4c9824fab3587f540f9720261ed46ac602e1113fe5a8d90f78a94fab",
+        "meta.json": "11f655a89d33488f5fb81db0f8eb30157d0c7d17df2968137ad1aeb6d8005588"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 1,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:08:20 PM PST"
+        }
+      ]
+    },
+    "fineweb_p2_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 399,
+      "files": {
+        "final.json": "9e926ace109477b78c74d4ae758227cadb7cd66d4cdbaa185e5c8d0eb4521cbb",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p2_cr2048_low__hf/results_2026-12-31T00-48-51.967900.json": "af39a83b7207ef5527bd8b38b9ecf9720f8aa094468957fb194119c10d1ee9da",
+        "meta.json": "97e65120484b4795f13e0da7e9adce0a0fbb778b3a1c4235a7679f32a32e209e"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 4,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:08:50 PM PST"
+        }
+      ]
+    },
+    "fineweb_p2_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 401,
+      "files": {
+        "final.json": "dc202fc2972343b52c9556262056eb34065502a91406880fcb472a70d9cd5ffc",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p2_minlen2048__hf/results_2026-12-31T00-50-06.588568.json": "a0f9ae15dbe3e921dfa58bfe354dbb535dc9f2320ef5d3e775d47d4d2c6e0e74",
+        "meta.json": "a6a322db718b1d5c5fcfc2008d46e3909acbe502e24e03801dda1288383d6035"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 5,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:09:00 PM PST"
+        }
+      ]
+    },
+    "fineweb_p3_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 0,
+      "files": {
+        "final.json": "c55757572432d363a2283515c140682740d00ce60945c1d9581b67401dca70fd",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p3_cr2048_low__hf/results_2026-12-30T22-48-55.055077.json": "095655255f73108b76f461892ec0755995821fbbc511b58fcb09cdd590ab773f",
+        "meta.json": "4ad58c6fdc82b94b6ae517748edde8824d65df3aca4eb3790bc69086453a8119"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.5",
+            "numpy": "1.26.4",
+            "python": "3.11.13",
+            "torch": "2.5.1+cu124",
+            "transformers": "4.44.2"
+          },
+          "gpu": 3,
+          "host": "mercury1",
+          "start": "Wed 30 Dec 2026 09:07:41 PM PST"
+        }
+      ]
+    },
+    "fineweb_p3_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "0fd543f19fe616f63acfe18dd467c3ba5bb7deec91121669d3c4918fc79727f3",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p3_minlen2048__hf/results_2026-12-31T00-50-30.369585.json": "91b75d4a24b0c2ffe430fc892a0f539d9876b99d0cf1374223e4e6d022e9cc9b",
+        "meta.json": "c3e41ed539ef0bae1c0248dc73c6874648ec2c306356a7143e228523c95d8485"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 7,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 10:54:13 PM PST"
+        }
+      ]
+    },
+    "fineweb_p4_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "8b31b9b3dd6e4bd9ca1277b0447749c89bededf1e302d952a746cc6bf53a63c4",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p4_cr2048_low__hf/results_2026-12-31T00-52-46.275763.json": "50c008a9979f9eac15fa1f7a0dd1c3dd2814648ae7d74ca8619371d11ee45a09",
+        "meta.json": "bad4a7681ad040c1089ab52f5b242c0ebe70be09505a09adf10c855da880f00f"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 9,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 10:58:33 PM PST"
+        }
+      ]
+    },
+    "fineweb_p4_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "6891ccce299dd05f8afe05fdfd1c172af3ba393e82f0fbfb4f20d93ecca6d876",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p4_minlen2048__hf/results_2026-12-31T01-29-50.158653.json": "892f56d028233f7486c373d6955244a3e9851568ea85a817f3cdcea35422b210",
+        "meta.json": "7626b4656374d9212121502309cfc59cf04576b2ab4fcbc9ace6d7b057963623"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 0,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:34 PM PST"
+        }
+      ]
+    },
+    "fineweb_p5_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "473196c5abbcf8f2c689114834954aee4ab36699cbb74ccd98ec10e73957d494",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p5_cr2048_low__hf/results_2026-12-31T01-32-13.124773.json": "28e226a9a8f5e935410e7a931e693d8dec4b4555ab036860639b74c541c0fcab",
+        "meta.json": "7e1c187d14ce178b429c2ca65d644ab5b40140203b9c35c010539d87a7a2ce19"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 4,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:34 PM PST"
+        }
+      ]
+    },
+    "fineweb_p5_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "2c8763ce49c087a24ad28e8090d555a3679a0d5bb39add92916ad4ee315c6cd1",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p5_minlen2048__hf/results_2026-12-31T01-25-21.160219.json": "d71d908cbaea9845cfa2a976d000059afbb65ecfae0c0cc6d1e166ae7f7b7bc0",
+        "meta.json": "4983639f15a86f6cba23de02b9f47cde256de3a3d4db05461f90ffad32c6b14f"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 5,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:35 PM PST"
+        }
+      ]
+    }
+  },
+  "totals": {
+    "expected": 24,
+    "exploratory": 24,
+    "finals": 24,
+    "held": 0,
+    "queue_failures": 4961,
+    "started": 24
+  }
+}
