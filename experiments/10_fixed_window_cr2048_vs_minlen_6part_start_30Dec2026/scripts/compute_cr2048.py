@@ -86,7 +86,9 @@ def score_corpus(exp07_root: str, hf_root: str, out_root: str, corpus: str) -> d
     if len(nbytes) != n:
         raise RuntimeError(f"{corpus}: ids/meta length mismatch {n} vs {len(nbytes)}")
 
-    id_to_idx = {str(ids[i]): i for i in range(n)}
+    id_to_idxs: dict[str, list[int]] = {}
+    for i in range(n):
+        id_to_idxs.setdefault(str(ids[i]), []).append(i)
     cr = np.full(n, np.nan, dtype=np.float64)
     seen = np.zeros(n, dtype=np.bool_)
     n_bytes_mismatch = 0
@@ -98,17 +100,20 @@ def score_corpus(exp07_root: str, hf_root: str, out_root: str, corpus: str) -> d
             for batch in pq.ParquetFile(path).iter_batches(batch_size=1024, columns=["id", "text"]):
                 payload = batch.to_pydict()
                 for doc_id, text in zip(payload["id"], payload["text"]):
-                    idx = id_to_idx.get(str(doc_id))
-                    if idx is None:
+                    idxs = id_to_idxs.get(str(doc_id))
+                    if not idxs:
                         continue
                     raw = text.encode("utf-8")
-                    if len(raw) != int(nbytes[idx]):
-                        n_bytes_mismatch += 1
-                    if hashlib.md5(raw).hexdigest()[:16] != str(texthash[idx]):
-                        n_hash_mismatch += 1
-                    cr[idx] = cr2048_of_bytes(raw)
-                    seen[idx] = True
-                    n_matched += 1
+                    value = cr2048_of_bytes(raw)
+                    digest = hashlib.md5(raw).hexdigest()[:16]
+                    for idx in idxs:
+                        if len(raw) != int(nbytes[idx]):
+                            n_bytes_mismatch += 1
+                        if digest != str(texthash[idx]):
+                            n_hash_mismatch += 1
+                        cr[idx] = value
+                        seen[idx] = True
+                        n_matched += 1
             print(f"{corpus} scored shard {os.path.basename(path)} matched={n_matched}", flush=True)
     else:
         import zstandard
@@ -121,17 +126,20 @@ def score_corpus(exp07_root: str, hf_root: str, out_root: str, corpus: str) -> d
                     text = obj["text"]
                     url = obj.get("url", "")
                     doc_id = "dclm:" + hashlib.md5((url + "\0" + text).encode()).hexdigest()
-                    idx = id_to_idx.get(doc_id)
-                    if idx is None:
+                    idxs = id_to_idxs.get(doc_id)
+                    if not idxs:
                         continue
                     raw = text.encode("utf-8")
-                    if len(raw) != int(nbytes[idx]):
-                        n_bytes_mismatch += 1
-                    if hashlib.md5(raw).hexdigest()[:16] != str(texthash[idx]):
-                        n_hash_mismatch += 1
-                    cr[idx] = cr2048_of_bytes(raw)
-                    seen[idx] = True
-                    n_matched += 1
+                    value = cr2048_of_bytes(raw)
+                    digest = hashlib.md5(raw).hexdigest()[:16]
+                    for idx in idxs:
+                        if len(raw) != int(nbytes[idx]):
+                            n_bytes_mismatch += 1
+                        if digest != str(texthash[idx]):
+                            n_hash_mismatch += 1
+                        cr[idx] = value
+                        seen[idx] = True
+                        n_matched += 1
             print(f"{corpus} scored file {os.path.basename(path)} matched={n_matched}", flush=True)
             if int(seen.sum()) == n:
                 break

@@ -1,0 +1,13 @@
+{
+ "corpus": "dclm",
+ "n_docs": 8219519,
+ "n_eligible_ge_2048": 5241869,
+ "n_bytes_mismatch": 0,
+ "n_hash_mismatch": 0,
+ "cr2048_mean_eligible": 0.7793285904142683,
+ "cr2048_median_eligible": 0.7841796875,
+ "elapsed_s": 546.4879853725433,
+ "lz4_version": "4.4.5",
+ "window_bytes": 2048,
+ "path": "/dfs/scratch0/brando9/compel_exp10/data/dclm/cr2048.npy"
+}

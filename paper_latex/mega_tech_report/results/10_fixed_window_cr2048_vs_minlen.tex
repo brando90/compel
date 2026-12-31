@@ -1,0 +1,34 @@
+%% title: Pre-registered 24-run fixed-window CR\_2048 vs.\ zero-compression minlen2048 test across six disjoint partitions: CPU gates passed; confirmatory H10-A pending (started 12-30-2026)
+%% result-date: 12-30-2026
+%% result-time: 17:55
+%% experiment: 10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026
+%% headline: PREREG frozen at 754720d; $111/111$ preflight PASS and both $1{,}000/1{,}000$ original-UTF-8 audits PASS; GPU runs $0/24$ complete; confirmatory H10-A remains PENDING. CPU construction only; no Experiment 10 losses.
+
+\subsection*{Bottom line}
+Experiment~10 tests the rewritten limits paper's remaining open question: whether selecting the lowest fixed-window Lempel-Ziv~4 (LZ4) compressibility documents among texts with UTF-8 bytes $\ge 2{,}048$ (\texttt{cr2048\_low}) lowers $13$-gram-decontaminated $\frac{1}{2}(\mathcal{L}_{\text{Wikipedia}} + \mathcal{L}_{\text{C4-en}})$ non-EOS loss by at least $0.01$ nats/token relative to hash-order minimum-length selection on the same pool (\texttt{minlen2048}). The pre-registration was frozen at commit \texttt{754720d} before any Experiment~10 \texttt{CR\_2048} score. CPU construction passed $111 / 111$ hard preflight checks and both locked $1{,}000$-document original-UTF-8 audits. At the Wave~3 harvest ($12$-$30$-$2026$ $17$:$52$ PST) GPU training was running with $0 / 24$ completed \texttt{final.json} files, so confirmatory \textbf{H10-A} remains \textbf{PENDING}. No Experiment~10 loss numbers are reported.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l l r@{}}
+\toprule
+Gate & Scope & Result \\ \midrule
+\texttt{PREREG.md} freeze & origin/main & \texttt{754720d} \\
+\texttt{CR\_2048} scoring & FineWeb & $14{,}587{,}198 / 14{,}587{,}198$; eligible $6{,}596{,}298$; mean $0.776735$ \\
+\texttt{CR\_2048} scoring & DCLM & $8{,}219{,}519 / 8{,}219{,}519$; eligible $5{,}241{,}869$; mean $0.779329$ \\
+DCLM pool-id uniqueness & \texttt{count\_dup\_ids10.py} & $278$ duplicate ids / $284$ extra rows \\
+Preflight & both corpora, $24$ bins & $111 / 111$ PASS \\
+Original-UTF-8 audit & FineWeb / DCLM & $1{,}000/1{,}000$ / $1{,}000/1{,}000$ PASS \\
+GPU runs & $51.5\text{M} \times 300\text{M}$ & $0 / 24$ complete; H10-A PENDING \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item \texttt{cr2048\_low} is not length-matched to \texttt{minlen2048}: DCLM partition \texttt{p0} median selected length is $4{,}120$ vs.\ $4{,}660$ bytes. This is a descriptive caveat; the frozen \texttt{PREREG.md} is unchanged.
+  \item Zero interim peeking: partial deltas, confidence intervals, and $p$-values are withheld until $24 / 24$.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item \textbf{Model, hardware \& evaluation:} $51{,}475{,}968$-parameter GPT-2 decoder, $299{,}892{,}736$ tokens/run, empty SNAP \texttt{mercury1}/\texttt{mercury2} NVIDIA RTX A4000 GPUs; \texttt{lz4 4.4.5}; $\$0.00$ spend.
+  \item \textbf{Links:} Pre-registration \path{experiments/10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/PREREG.md} (\href{https://github.com/brando90/compel/commit/754720d}{\texttt{754720d}}); canonical ledger \path{experiments/10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/results.md}.
+\end{itemize}

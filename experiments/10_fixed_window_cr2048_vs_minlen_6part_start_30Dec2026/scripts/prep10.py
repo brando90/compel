@@ -85,7 +85,7 @@ def build_corpus_arms(
 
         st = {
             "parts": [pp],
-            "train_docs": int(len(idx)),
+            "train_docs": len(idx),
             "train_tokens": int(ntok.sum()),
             "pool_eligible_doc_retention": float(eligible.mean()),
             "pool_eligible_tok_retention": float(ntok[eligible].sum() / ntok.sum()),
@@ -94,15 +94,14 @@ def build_corpus_arms(
         for arm, sel in selected.items():
             bin_path = os.path.join(out10, f"arm_{tag}_{arm}.bin")
             with open(bin_path, "wb") as fh:
-                for j in sel:
-                    fh.write(pool[meta["off"][j] : meta["off"][j] + meta["ntok"][j]].tobytes())
+                fh.writelines(pool[meta["off"][j] : meta["off"][j] + meta["ntok"][j]].tobytes() for j in sel)
             sel_bytes = meta["nbytes"][sel]
             sel_tok = meta["ntok"][sel]
             sel_cr = meta["cr"][sel]
             sel_cr2048 = cr2048[sel]
             bins = np.clip(np.searchsorted(edges, np.log(sel_bytes), side="right") - 1, 0, nbins - 1)
             st["arms"][arm] = {
-                "docs": int(len(sel)),
+                "docs": len(sel),
                 "tokens": int(sel_tok.sum()),
                 "min_selected_bytes": int(sel_bytes.min()),
                 "max_selected_bytes": int(sel_bytes.max()),
@@ -131,7 +130,7 @@ def build_corpus_arms(
     for arm in ["cr2048_low", "minlen2048"]:
         for x in range(NP):
             for y in range(x + 1, NP):
-                overlap[f"{arm}:p{x}-p{y}"] = int(len(np.intersect1d(allsel[f"p{x}"][arm], allsel[f"p{y}"][arm])))
+                overlap[f"{arm}:p{x}-p{y}"] = len(np.intersect1d(allsel[f"p{x}"][arm], allsel[f"p{y}"][arm]))
     stats["cross_partition_overlap_docs"] = overlap
     stats["max_cross_partition_overlap"] = max(overlap.values())
     with open(os.path.join(out10, "data_stats10.json"), "w") as fh:

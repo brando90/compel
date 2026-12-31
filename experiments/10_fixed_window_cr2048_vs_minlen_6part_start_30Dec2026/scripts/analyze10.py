@@ -5,7 +5,6 @@ Zero interim peeking: confirmatory verdicts stay PENDING until 24/24 complete.
 """
 from __future__ import annotations
 
-import glob
 import json
 import math
 import os
@@ -28,7 +27,7 @@ def ci(values, alpha: float = 0.05) -> dict:
     arr = np.asarray(values, float)
     n = len(arr)
     if n < 2:
-        return dict(n=n, mean=float(arr.mean()) if n else None, lo=None, hi=None, sd=None, p_two_sided=None, sign_neg=int((arr < 0).sum()) if n else 0, per_seed=[float(x) for x in arr])
+        return {"n": n, "mean": float(arr.mean()) if n else None, "lo": None, "hi": None, "sd": None, "p_two_sided": None, "sign_neg": int((arr < 0).sum()) if n else 0, "per_seed": [float(x) for x in arr]}
     t_crit = float(stats.t.ppf(1 - alpha / 2, n - 1))
     sd = float(arr.std(ddof=1))
     se = sd / math.sqrt(n)
@@ -39,18 +38,18 @@ def ci(values, alpha: float = 0.05) -> dict:
     else:
         t_stat = 0.0 if mean == 0.0 else math.copysign(math.inf, mean)
         p_val = 1.0 if mean == 0.0 else 0.0
-    return dict(
-        n=n,
-        mean=mean,
-        lo=float(mean - t_crit * se),
-        hi=float(mean + t_crit * se),
-        sd=sd,
-        t_crit=t_crit,
-        t_stat=float(t_stat),
-        p_two_sided=p_val,
-        sign_neg=int((arr < 0).sum()),
-        per_seed=[float(x) for x in arr],
-    )
+    return {
+        "n": n,
+        "mean": mean,
+        "lo": float(mean - t_crit * se),
+        "hi": float(mean + t_crit * se),
+        "sd": sd,
+        "t_crit": t_crit,
+        "t_stat": float(t_stat),
+        "p_two_sided": p_val,
+        "sign_neg": int((arr < 0).sum()),
+        "per_seed": [float(x) for x in arr],
+    }
 
 
 def holm_bonferroni(p_map: dict[str, float]) -> dict[str, float]:
@@ -118,16 +117,13 @@ def run_analysis10(o07: str, o09: str, o10: str, out_dir: str) -> dict:
                         "seed": loaded[1]["seed"],
                         "elapsed_s": loaded[0]["elapsed_s"],
                     }
+        # Zero interim peeking: do not write partial deltas, CIs, or p-values.
         if len(a) == 6 and len(b) == 6:
             res["small"][corpus]["cr2048_low-minlen2048"] = {"primary": ci(np.asarray(a) - np.asarray(b))}
         else:
-            paired = []
-            for tag in PARTS:
-                left = load_run(o10, corpus, tag, "cr2048_low")
-                right = load_run(o10, corpus, tag, "minlen2048")
-                if left and right:
-                    paired.append(metric(left[0], "primary") - metric(right[0], "primary"))
-            res["small"][corpus]["cr2048_low-minlen2048"] = {"primary": ci(paired) if paired else ci([])}
+            res["small"][corpus]["cr2048_low-minlen2048"] = {
+                "primary": {"n": 0, "status": "PENDING_UNTIL_24_OF_24"}
+            }
 
         # Descriptive frozen contrasts, only when both sides exist.
         for label, arm_a, root_a, arm_b, root_b in [

@@ -54,7 +54,14 @@ worker_one_gpu() {
         echo "$(hostname -s) gpu$G $$ $(date +%s)" > "$O10/claims/$sub/owner"
         bash "$O10/src/run_queue10.sh" "$G" "$cell" < /dev/null || {
           echo "FAILED $cell host=$(hostname -s) gpu=$G $(date)" >> "$O10/logs/failed_cells10.log"
-          rm -rf "$O10/claims/$sub"
+          fails=$(grep -c "FAILED $cell " "$O10/logs/failed_cells10.log" || true)
+          if [ "${fails:-0}" -ge 2 ]; then
+            echo "GIVE UP $cell after $fails failures $(date)" >> "$O10/logs/failed_cells10.log"
+            mkdir -p "$O10/claims/$sub"
+            echo "gave_up" > "$O10/claims/$sub/owner"
+          else
+            rm -rf "$O10/claims/$sub"
+          fi
         }
         "$VENV/bin/python" "$O10/src/analyze10.py" "$O07" "$O09" "$O10" "$O10/analysis" > "$O10/logs/analyze10_latest.log" 2>&1 || true
         break

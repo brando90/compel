@@ -1,0 +1,13 @@
+{
+ "corpus": "fineweb",
+ "n_docs": 14587198,
+ "n_eligible_ge_2048": 6596298,
+ "n_bytes_mismatch": 0,
+ "n_hash_mismatch": 0,
+ "cr2048_mean_eligible": 0.7767354866782379,
+ "cr2048_median_eligible": 0.7822265625,
+ "elapsed_s": 558.3421897888184,
+ "lz4_version": "4.4.5",
+ "window_bytes": 2048,
+ "path": "/dfs/scratch0/brando9/compel_exp10/data/fineweb/cr2048.npy"
+}

@@ -1,0 +1,18 @@
+{
+ "fineweb": {
+  "corpus": "fineweb",
+  "n_docs": 14587198,
+  "n_unique_ids": 14587198,
+  "n_duplicate_ids": 0,
+  "n_extra_duplicate_rows": 0,
+  "max_id_count": 1
+ },
+ "dclm": {
+  "corpus": "dclm",
+  "n_docs": 8219519,
+  "n_unique_ids": 8219235,
+  "n_duplicate_ids": 278,
+  "n_extra_duplicate_rows": 284,
+  "max_id_count": 4
+ }
+}

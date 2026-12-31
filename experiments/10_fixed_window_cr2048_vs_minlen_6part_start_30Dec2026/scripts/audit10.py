@@ -80,7 +80,9 @@ def audit_corpus(exp07_root: str, hf_root: str, out10: str, corpus: str) -> dict
     cr2048 = np.load(os.path.join(out_dir, "cr2048.npy"))
     rng = np.random.default_rng(SEED + (0 if corpus == "fineweb" else 1))
     sample_idx = sample_selected(out10, corpus, rng)
-    wanted = {str(ids[i]): int(i) for i in sample_idx}
+    wanted: dict[str, list[int]] = {}
+    for i in sample_idx:
+        wanted.setdefault(str(ids[int(i)]), []).append(int(i))
     found = {}
 
     if corpus == "fineweb":
@@ -88,10 +90,12 @@ def audit_corpus(exp07_root: str, hf_root: str, out10: str, corpus: str) -> dict
             for batch in pq.ParquetFile(path).iter_batches(batch_size=1024, columns=["id", "text"]):
                 payload = batch.to_pydict()
                 for doc_id, text in zip(payload["id"], payload["text"]):
-                    idx = wanted.get(str(doc_id))
-                    if idx is None:
+                    idxs = wanted.get(str(doc_id))
+                    if not idxs:
                         continue
-                    found[idx] = text.encode("utf-8")
+                    raw = text.encode("utf-8")
+                    for idx in idxs:
+                        found[idx] = raw
             if len(found) == N_AUDIT:
                 break
     else:
@@ -105,10 +109,12 @@ def audit_corpus(exp07_root: str, hf_root: str, out10: str, corpus: str) -> dict
                     text = obj["text"]
                     url = obj.get("url", "")
                     doc_id = "dclm:" + hashlib.md5((url + "\0" + text).encode()).hexdigest()
-                    idx = wanted.get(doc_id)
-                    if idx is None:
+                    idxs = wanted.get(doc_id)
+                    if not idxs:
                         continue
-                    found[idx] = text.encode("utf-8")
+                    raw = text.encode("utf-8")
+                    for idx in idxs:
+                        found[idx] = raw
             if len(found) == N_AUDIT:
                 break
 

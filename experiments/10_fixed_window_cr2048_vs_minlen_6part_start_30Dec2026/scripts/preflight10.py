@@ -6,8 +6,6 @@ import json
 import os
 import sys
 
-import numpy as np
-
 ARMS = ["cr2048_low", "minlen2048"]
 A = 305_000_000
 MIN_BYTES = 2048

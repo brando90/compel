@@ -1,0 +1,10 @@
+{
+ "corpus": "dclm",
+ "n_audit": 1000,
+ "seed": 20261231,
+ "n_bytes_mismatch": 0,
+ "n_cr_mismatch": 0,
+ "n_short": 0,
+ "n_nonfinite": 0,
+ "pass": true
+}

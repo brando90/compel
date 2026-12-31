@@ -10,8 +10,8 @@ import pytest
 EXP10_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(EXP10_DIR / "scripts"))
 
-import analyze10  # noqa: E402
-import compute_cr2048  # noqa: E402
+import analyze10
+import compute_cr2048
 
 
 def test_h10_disjoint_decision_branches():

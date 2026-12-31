@@ -1,7 +1,7 @@
 # CKPT Experiment 10 — `CR_2048` vs `minlen2048`
 
 **Created:** `12-30-2026 16:50 PST`
-**Last updated:** `12-30-2026 16:55 PST`
+**Last updated:** `12-30-2026 17:55 PST`
 **Owner / Notifier:** Cursor CLI (`cursor-ultra` / agent grok-4.7-high)
 
 ## Goal
@@ -9,25 +9,34 @@ Pre-register and run the remaining open limits-paper test: monotonic fixed-windo
 
 ## What ran
 - `PREREG.md` frozen and pushed to `origin/main` at `754720d`.
-- First `CR_2048` scoring attempt failed because Experiment 07 deleted HuggingFace blobs after tokenization (`prep07.py` `os.remove(os.path.realpath(path))`). Snapshot files are broken symlinks.
-- Restore of original FineWeb (`14` shards) and DCLM (`87` shards) started on mercury1 in tmux `compel_exp10_restore_fw` and `compel_exp10_restore_dclm`.
+- Restored original FineWeb/DCLM source files deleted by Experiment 07 prep.
+- Scored `CR_2048` from original UTF-8 with nbytes + texthash identity checks.
+- Built `24` arm bins; `111 / 111` preflight PASS; both `1,000`-document audits PASS.
+- Printed pool-id uniqueness with `scripts/count_dup_ids10.py`: DCLM `278` duplicate ids / `284` extra rows.
+- Launched GPU training on empty devices only: mercury2 GPUs `0/7/8/9` and mercury1 GPU `3`. Left ZIP-FIT rejudge on mercury2 GPUs `1–6` untouched.
+- Light QA `1 model, 1 stage` (stanford-claude): ACCEPT-WITH-FIXES; no-peek analysis, retry cap, duplicate-id script, and `CUDA_DEVICE_ORDER` landed on disk.
 
 ## Results
-none yet (`0 / 24` GPU runs)
+CPU construction complete. GPU runs `0 / 24` complete at `12-30-2026 17:52 PST`. `H10-A` PENDING.
 
 ## Stuck / blocked
-Original UTF-8 cache was missing; restore is the recovery path. No GPU launch until restore, scoring, prep, preflight, and the locked 1,000-document audit pass.
+Nothing blocking. Jobs continue after this Wave 3 wrapper.
 
 ## Next steps
-1. Wait for restore logs `RESTORE DONE`.
-2. Score `CR_2048` with texthash identity checks.
-3. Build 24 arm bins, run preflight + audit, launch empty mercury2 A4000s.
-4. Harvest at Minute 45; leave healthy jobs running if incomplete.
+1. Harvest `final.json` + `lmeval/done` counts with the command in `results.md`.
+2. After `24 / 24`, run `analyze10.py` and issue the locked `H10-A` verdict.
+3. Tear down daemons and confirm GPUs released.
 
 ## Harvest command
 ```bash
 ssh brando9@mercury2.stanford.edu 'ls /dfs/scratch0/brando9/compel_exp10/runs/*/final.json 2>/dev/null | wc -l; nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader'
+ssh brando9@mercury1.stanford.edu 'tmux ls | grep compel_exp10; nvidia-smi -i 3 --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader'
 ```
+
+## Active jobs
+- mercury2 tmux `compel_exp10_daemon`
+- mercury1 tmux `compel_exp10_daemon_m1`
+- Output root `/dfs/scratch0/brando9/compel_exp10/`
 
 ## Brando to-do
 none
@@ -36,3 +45,8 @@ none
 - 12-30-2026 16:50 PST -- Wave 3 opened Experiment 10 after confirming Experiments 07–09 arms are already complete.
 - 12-30-2026 16:51 PST -- `PREREG.md` freeze pushed as `754720d`.
 - 12-30-2026 16:53 PST -- Scoring failed on deleted HuggingFace blobs; restore started.
+- 12-30-2026 17:32 PST -- DCLM `CR_2048` scoring passed after duplicate-id handling (`8,219,519 / 8,219,519`).
+- 12-30-2026 17:36 PST -- `111 / 111` preflight PASS; both audits PASS.
+- 12-30-2026 17:43 PST -- GPU daemon launched on empty mercury2 GPUs; mercury1 GPU 3 added at 17:45 PST.
+- 12-30-2026 17:50 PST -- Light QA ACCEPT-WITH-FIXES; no-peek `analyze10.py` copied to the cluster source tree.
+- 12-30-2026 17:52 PST -- Harvest: `0 / 24` complete; `count_dup_ids10.py` printed DCLM `278` / `284`.
