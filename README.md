@@ -4,6 +4,8 @@
 
 [Anonymous eight-page paper](paper_latex/ICML_2027_Compel/00_main_icml_2027.pdf) · [Technical report](paper_latex/mega_tech_report/mega_tech_report.pdf) · [Companion Google Doc](https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit) · [Experiment ledger](experiments/STATUS.md) · [Publication checklist](PUBLISHABILITY.md)
 
+[Experiment 13](experiments/13_prefix_vs_matched_length_start_31Dec2026/) tests whether prefix compression improves pretraining loss when the two policies expose the model to comparable source document lengths.
+
 ## What the evidence supports
 
 The Compel rule keeps documents whose framed Lempel-Ziv 4 (LZ4) compressed size is 65% to 80% of the original UTF-8 size. Its apparent advantage over unfiltered text depends on the training corpus. On DataComp for Language Models (DCLM), matching length alone lowered mean held-out loss by 0.0115 nats per token. Adding the band gave back about half that point estimate. Neither this estimate nor a small-scale exclusion settles the outcome at larger scales.

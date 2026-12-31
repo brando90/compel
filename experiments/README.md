@@ -18,6 +18,7 @@
 | [`10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/`](10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/results.md) | Primary complete on 12-31-2026. 24/24 validated. | Prefix ranking increased loss for 12/12 pairs. Exploratory score audit pending. |
 | [`archive/11_prefix_length_balance_start_30Dec2026_end_31Dec2026/`](archive/11_prefix_length_balance_start_30Dec2026_end_31Dec2026/) | Complete, archived 12-31-2026 | 0/12 minimum-length controls vs 12/12 untrained matched controls met the scheduled length tolerance. [Results](archive/11_prefix_length_balance_start_30Dec2026_end_31Dec2026/results.md) |
 | [`archive/12_band_training_target_balance_start_30Dec2026_end_31Dec2026/`](archive/12_band_training_target_balance_start_30Dec2026_end_31Dec2026/) | Complete, archived 12-31-2026 | All 15 scheduled training comparisons meet the historical tolerance. [Results](archive/12_band_training_target_balance_start_30Dec2026_end_31Dec2026/results.md) |
+| [`13_prefix_vs_matched_length_start_31Dec2026/`](13_prefix_vs_matched_length_start_31Dec2026/) | WIP, training eligibility blocked | 12 matched length controls. Verify live inputs, original and proposed run environments, and independent budget before training. |
 
 ## Folder Dates (Git History Authority)
 
