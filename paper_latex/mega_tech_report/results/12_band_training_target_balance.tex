@@ -1,10 +1,10 @@
 %% title: The original length control stays balanced after sampling
 %% result-date: 12-30-2026
 %% result-time: 23:52
-%% experiment: 12_band_training_target_balance_start_30Dec2026
+%% experiment: archive/12_band_training_target_balance_start_30Dec2026_end_31Dec2026
 %% headline: All 15 original Band versus Match schedules passed the same length tolerance that the minimum-length prefix control failed. The largest distance was 0.00235 against a 0.02 limit.
 
-\subsection*{A positive control for the prefix audit}
+\subsection*{Checking the original length control}
 The original band accepts texts whose full-document compression ratio is between 0.65 and 0.80.
 Match samples by hash within length bins, using the band's token allocations.
 The prepared pools match closely, but each optimizer sees a subset of the available windows.
@@ -47,4 +47,4 @@ We verified the 30 historical selections against frozen inputs, training metadat
 The smaller GPT-2 schedule used 299,892,736 targets per arm, seeds 0--5, and the larger used 999,948,288, seeds 100--102.
 Two CPU replays on an Intel Xeon Gold 6342 with Python 3.11.13 and NumPy 1.26.4 agreed byte for byte.
 We knew the original loss results when we \href{https://github.com/brando90/compel/commit/4956f77}{registered this check}.
-The \href{https://github.com/brando90/compel/blob/main/experiments/12_band_training_target_balance_start_30Dec2026/results.md}{results ledger} gives all pair distances.
+The \href{https://github.com/brando90/compel/blob/main/experiments/archive/12_band_training_target_balance_start_30Dec2026_end_31Dec2026/results.md}{results ledger} gives all pair distances.

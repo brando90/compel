@@ -11,8 +11,8 @@
 
 ## Goal
 
-Experiment 04 `F3` isolated a length-decoupled compressibility signal (`-CR_2048` area under the receiver operating characteristic curve (`AUROC`) `0.644` vs. `0.551` for `log(bytes)` on FineWeb documents `>= 2,048 B`). Experiments 07–09 never trained on that selector. Experiment 10 asks whether selecting the lowest-`CR_2048` documents among `>= 2,048 B` texts lowers 13-gram-decontaminated `0.5 * (Wikipedia + C4-en)` non-end-of-sequence (no-EOS) loss by at least `0.01` nats/token relative to `minlen2048`.
+Experiment 04 `F3` found a relationship between prefix compression and classifier labels (`-CR_2048` area under the receiver operating characteristic curve (`AUROC`) `0.644` vs. `0.551` for `log(bytes)` on FineWeb documents `>= 2,048 B`). Experiments 07–09 never trained on that selector. Experiment 10 asks whether selecting the lowest-`CR_2048` documents among `>= 2,048 B` texts lowers 13-gram-decontaminated `0.5 * (Wikipedia + C4-en)` non-end-of-sequence (no-EOS) loss by at least `0.01` nats/token relative to `minlen2048`.
 
 This experiment tests the rewritten limits paper's stated open question. It does **not** rerun Experiment 07–09 arms.
 
-Wave 4 continues the original 24 runs to test whether the fixed prefix improves training beyond a length cutoff. It retains the original decision rule and all six pairs per corpus.
+Wave 4 continues the original 24 runs to test whether the fixed prefix improves training beyond a length cutoff. It retains the original decision rule and all six pairs per corpus. The training schedules differ in their source lengths. Read the loss test as a comparison between two practical policies. See [recovery and current progress](results.md).

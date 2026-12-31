@@ -2,7 +2,7 @@
 
 **Doc link:** [Compel results on Google Docs](https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit)
 
-**Status:** Audit and packing verified, paper integration in progress. As of 12-30-2026 Pacific time.
+**Status:** COMPLETE on 12-31-2026. The replay and control packing finished on 12-30-2026 Pacific time.
 
 **The minimum-length control passed 0 of 12 balance checks. The matched control passed all 12.** Experiment 10 compares practical filtering policies. Even a clear loss difference could reflect the resulting document-length mix. We have not trained the matched control or estimated its effect on loss.
 
@@ -44,3 +44,5 @@ Compression still separates Prefix from Prefix Match. Binning leaves room for di
 ## Reproducibility
 
 The CPU replay used one Intel Xeon Gold 6342 process, Python 3.11.13, NumPy 1.26.4, the GPT-2 tokenizer outputs and the LZ4 4.4.5 scores from Experiment 10. It reproduced all 24 ordered selections and built histograms. The two [replays](outputs/exposure.json) produced identical SHA-256 digests. The [binary manifest](outputs/bins.json) covers full-byte verification of all 24 original bins against the source token pools and 12 newly packed, untrained controls. See [replication commands](README.md) and [interpretation](HOW_TO_READ_RESULTS.md). New paid spend was $0.00.
+
+[Replay logs and output checksums](outputs/replay_logs.json) include the Git registration time and cluster file modification times in UTC. The two output timestamps follow registration. These filesystem times document execution order, without an independent timestamping service.

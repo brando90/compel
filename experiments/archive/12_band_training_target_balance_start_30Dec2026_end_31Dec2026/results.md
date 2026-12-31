@@ -2,7 +2,9 @@
 
 **Doc link:** [Companion Google Doc](https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit)
 
-**As of 12-30-2026 Pacific time.** The [prespecified positive control](https://github.com/brando90/compel/commit/4956f7792604db3b9e6636a60978e0d8e3dd179f) passed in 15/15 pairs. Both the original band and its length control allocate tokens by length bin. Sampling training windows could change that balance, so we replayed the stored schedule for each of the 30 selections. The largest distance was 0.00235, below the 0.02 tolerance used for the prefix audit.
+**Status:** COMPLETE on 12-31-2026. The replay finished on 12-30-2026 Pacific time.
+
+The [prespecified balance check](https://github.com/brando90/compel/commit/4956f7792604db3b9e6636a60978e0d8e3dd179f) passed in 15/15 pairs. Both the original band and its length control allocate tokens by length bin. Sampling training windows could change that balance, so we replayed the stored schedule for each of the 30 selections. The largest distance was 0.00235, below the 0.02 tolerance used for the prefix audit.
 
 | Experiment 07 training data | Parameters | Passed | Mean L1 [98.33% interval] | Sample SD | L1 by partition, in order |
 |---|---:|---:|---:|---:|---|
@@ -14,4 +16,6 @@ L1 sums the absolute differences in shares of planned prediction targets across 
 
 Each group uses 20,000 paired partition bootstrap draws (seed 12027), linear percentile intervals with Bonferroni adjustment for three means at nominal family coverage of 95%. SD means sample standard deviation across pairs. The larger group reuses the FineWeb pool, so the pass count is a manifest check, not 15 independent replications. Three units give a particularly coarse interval. No null tests, additional training, model scores or new loss estimates enter the decision.
 
-The full selection order, training partition, validation exclusion, prepared counts, schedule metadata and frozen hashes passed verification. Two CPU replays produced byte-identical [histograms](outputs/band.json) on an Intel Xeon Gold 6342 using Python 3.11.13 and NumPy 1.26.4. The original training outcomes were known before this positive control. We reproduced the planned sampling procedure without observing a live trace of each historical optimizer step. See [replication](README.md) and [scope](HOW_TO_READ_RESULTS.md). New spend was $0.00.
+The full selection order, training partition, validation exclusion, prepared counts, schedule metadata and frozen hashes passed verification. Two CPU replays produced byte-identical [histograms](outputs/band.json) on an Intel Xeon Gold 6342 using Python 3.11.13 and NumPy 1.26.4. The original training outcomes were known before this check. We reproduced the planned sampling procedure without observing a live trace of each historical optimizer step. See [replication](README.md) and [scope](HOW_TO_READ_RESULTS.md). New spend was $0.00.
+
+[Replay logs and output checksums](outputs/replay_logs.json) include the Git registration time and cluster file modification times in UTC. The two output timestamps follow registration. These filesystem times document execution order, without an independent timestamping service.

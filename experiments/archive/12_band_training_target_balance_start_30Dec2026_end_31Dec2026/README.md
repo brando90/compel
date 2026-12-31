@@ -2,7 +2,7 @@
 
 **Doc link:** [Registration](PREREG.md)
 
-**As of 12-30-2026 Pacific time.** This positive control asks whether the same criterion that detects residual length imbalance in prefix selection still accepts the original length-matched design after sampling. Require all 15 original pairs to pass. See [input pins](PROTOCOL.md) and [results](results.md).
+**As of 12-30-2026 Pacific time.** This check of the original control asks whether the same criterion that detects residual length imbalance in prefix selection still accepts the original length-matched design after sampling. Require all 15 original pairs to pass. See [input pins](PROTOCOL.md) and [results](results.md).
 
 ## Replication
 
@@ -17,3 +17,5 @@ cmp "$OUT" outputs/band.json
 ```
 
 All historical inputs are read-only. The full replay validates their [digests](PROTOCOL.md) before measuring anything.
+
+**Complete on 12-31-2026.** See the [original registration](https://github.com/brando90/compel/blob/4956f77/experiments/12_band_training_target_balance_start_30Dec2026/PREREG.md) and the [results commit](https://github.com/brando90/compel/commit/86cfdd5). The registration and protocol retain their original paths and contents for verification.
