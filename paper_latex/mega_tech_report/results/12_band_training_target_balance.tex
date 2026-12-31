@@ -1,0 +1,50 @@
+%% title: The original length control stays balanced after sampling
+%% result-date: 12-30-2026
+%% result-time: 23:52
+%% experiment: 12_band_training_target_balance_start_30Dec2026
+%% headline: All 15 original Band versus Match schedules passed the same length tolerance that the minimum-length prefix control failed. The largest distance was 0.00235 against a 0.02 limit.
+
+\subsection*{A positive control for the prefix audit}
+The original band accepts texts whose full-document compression ratio is between 0.65 and 0.80.
+Match samples by hash within length bins, using the band's token allocations.
+The prepared pools match closely, but each optimizer sees a subset of the available windows.
+We checked whether window sampling could itself produce an apparent imbalance of the kind measured in Experiment~11.
+
+\subsection*{Results}
+Every pair met the registered criterion.
+For each pair, $D$ is the sum of absolute differences in the fractions of scheduled prediction targets from each of 100 document-length bins.
+Zero means identical binned shares and two means disjoint support.
+Smaller is better.
+The tolerance $D<0.02$ comes from the original prepared-token check in Experiment~7.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Training data & Model & Mean $D$ [98.33\% interval] & Range & Pass \\
+\midrule
+FineWeb & 51.5M & 0.00149 [0.00140, 0.00158] & 0.00131--0.00166 & 6/6 \\
+DCLM & 51.5M & 0.00201 [0.00181, 0.00225] & 0.00178--0.00235 & 6/6 \\
+FineWeb & 124.4M & 0.00069 [0.00065, 0.00074] & 0.00065--0.00074 & 3/3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Intervals use 20,000 paired partition bootstrap draws per group with Bonferroni adjustment across the three means at nominal 95\% family coverage.
+The larger schedule reuses FineWeb partitions in adjacent pairs.
+Its three units yield a coarse interval.
+The 15 passes describe the full manifest and do not constitute 15 independent replications.
+
+\subsection*{How this affects the claim}
+The original control keeps the training distribution close at the measured resolution, even after window sampling.
+This makes sampling alone a less plausible explanation for the much larger discrepancy between prefix ranking and a minimum length cutoff.
+Differences within bins, in topics and in tokenization remain possible.
+The replay checks the planned schedule, without a live trace of each historical update.
+It adds no held-out losses.
+
+\subsection*{Replication}
+We verified the 30 historical selections against frozen inputs, training metadata and prepared histograms from FineWeb sample-10BT and DataComp for Language Models (DCLM) baseline 1.0.
+The smaller GPT-2 schedule used 299,892,736 targets per arm, seeds 0--5, and the larger used 999,948,288, seeds 100--102.
+Two CPU replays on an Intel Xeon Gold 6342 with Python 3.11.13 and NumPy 1.26.4 agreed byte for byte.
+We knew the original loss results when we \href{https://github.com/brando90/compel/commit/4956f77}{registered this check}.
+The \href{https://github.com/brando90/compel/blob/main/experiments/12_band_training_target_balance_start_30Dec2026/results.md}{results ledger} gives all pair distances.

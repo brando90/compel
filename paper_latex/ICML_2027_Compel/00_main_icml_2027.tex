@@ -234,7 +234,10 @@ The small model has 51,475,968 parameters, eight layers, eight attention heads, 
 We encode documents with the GPT-2 byte-pair tokenizer, append an end-of-sequence token, and concatenate them in the common order.
 Each 1,025-token window supplies 1,024 next-token targets.
 Sampling windows without replacement from a prepared pool of at least 305 million tokens gives 299,892,736 training targets per run.
-The matching diagnostics for these seven rules describe the prepared pools, before this last subsampling step.
+% Positive control registered after the original results. See experiment 12, outputs/band.json.
+To check that subsampling preserves balance, we replay the Band and Match schedules after observing the original results.
+All 12 small-model pairs and all three larger pairs meet the same length tolerance on sampled targets (Section~\ref{sec:exposure}).
+The largest distance is $\maxbanddistance$.
 
 We take 2,288 AdamW steps with 131,072 targets per step, a peak learning rate of $10^{-3}$, 2\% warmup and cosine decay toward $10^{-4}$.
 Weight decay is 0.1 for matrix parameters.

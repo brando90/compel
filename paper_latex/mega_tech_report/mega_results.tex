@@ -11,6 +11,7 @@
 7 & 12-29-2026 & 9 & Completed $24/24$ $51.5\text{M}$ GPT-2 runs ($84/84$ seven-arm $51.5\text{M}$ factorial across Exps~07--09; $109/109$ \texttt{PREFLIGHT09 PASS}); \texttt{band\_055\_080 - minlen} rules out $\ge 0.01$ nats/token in both FineWeb ($+0.0037$) and DCLM ($-0.0022$), while \texttt{band\_055\_080 - compel} flips sign ($-0.0092$ FineWeb vs.\ $+0.0096$ DCLM). \\
 8 & 12-30-2026 & 10 & The 2,048-byte prefix comparison passed $111/111$ construction checks. Training has produced $13/24$ final files. The loss comparison remains sealed. \\
 9 & 12-30-2026 & 11 & The minimum-length control met the scheduled length tolerance in $0/12$ pairs. Matching token counts within length bins met it in $12/12$. The matched control has yet to be trained. \\
+10 & 12-30-2026 & 12 & All 15 original Band versus Match schedules passed the same length tolerance that the minimum-length prefix control failed. The largest distance was 0.00235 against a 0.02 limit. \\
 \bottomrule
 \end{longtable}
 
@@ -58,3 +59,8 @@
 \section{Equal scoring windows leave different training lengths}
 \ResultMeta{9}{11}{12-30-2026 23:42}{11_prefix_length_balance_start_30Dec2026}
 \input{results/11_prefix_length_balance}
+
+\clearpage
+\section{The original length control stays balanced after sampling}
+\ResultMeta{10}{12}{12-30-2026 23:52}{12_band_training_target_balance_start_30Dec2026}
+\input{results/12_band_training_target_balance}

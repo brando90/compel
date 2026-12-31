@@ -140,6 +140,10 @@ def exhibits():
         assert all(x["n"] == 6 for x in pair)
         absolute.append(label + " & " + " & ".join(f"{x['primary']:.4f}" for x in pair))
     rows("absoluterows", absolute)
+    positive = read(12, "band.json")
+    distances = [x for group in positive["groups"].values() for x in group["pairs"]]
+    assert positive["H12"] and len(distances) == 15 and max(distances) < 0.02
+    define("maxbanddistance", f"{max(distances):.5f}")
     replay = read(11, "exposure.json")
     assert (
         replay["H11-A"] and replay["H11-B"] and replay["targets_per_arm"] == 299892736
@@ -188,7 +192,6 @@ def main():
         raise SystemExit(
             "Evidence differs from the frozen results. Check sources before rebuilding."
         )
-    print(content)
     print("PASS. Exhibits exactly match the archived analyses.")
 
 

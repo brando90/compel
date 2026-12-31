@@ -1,9 +1,9 @@
-# Publishability of the Compel work (as of 12-30-2026)
+# Publishability of the Compel work (as of 12-31-2026)
 
 - **Clean Standalone arXiv / Stanford Digital Repository (SDR) / Transactions on Machine Learning Research (TMLR) Preprint PDF (`28` pages):** [`paper_latex/DMLR_2026_Compel/00_arxiv_compel.pdf`](paper_latex/DMLR_2026_Compel/00_arxiv_compel.pdf)
 - **Journal of Data-centric Machine Learning Research (DMLR #232) Limits Revision PDF (`28` pages):** [`paper_latex/DMLR_2026_Compel/00_dmlr_compel.pdf`](paper_latex/DMLR_2026_Compel/00_dmlr_compel.pdf)
-- **Chronological Technical Report PDF (`Exps 03–09`, `13` pages):** [`paper_latex/mega_tech_report/mega_tech_report.pdf`](paper_latex/mega_tech_report/mega_tech_report.pdf)
-- **Companion Google Doc (`Exps 03–09`):** <https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit>
+- **Chronological Technical Report PDF (`Exps 03–12`, `16` pages):** [`paper_latex/mega_tech_report/mega_tech_report.pdf`](paper_latex/mega_tech_report/mega_tech_report.pdf)
+- **Companion Google Doc:** <https://docs.google.com/document/d/1U3VNfm445h0ohorjc0zTNKPaAV532KhhjgCqb1dtw2Q/edit>
 
 ## Final verdict on the main hypothesis: REFUTED (as a "beyond length" selector)
 
@@ -21,22 +21,13 @@ H: a Lempel-Ziv 4 (LZ4)-frame compression-ratio (CR) band `[0.65, 0.80]` selects
 
 ## Is it publishable?
 
-**Yes, as a negative / limits result, not as the original positive method paper (and NOT for the International Conference on Machine Learning (ICML) 2027 main track or an award track).** It is a clean, pre-registered, replicated, appropriately powered negative result with an exact additive decomposition, a useful cheap-baseline speed benchmark, and an honest set of controls. It is not strong enough for a flagship conference main track (`ICML` / Neural Information Processing Systems (`NeurIPS`) / International Conference on Learning Representations (`ICLR`)) as a method paper, and it should not be framed as one.
+**As of 12-31-2026, hold for Experiment 10.** Transactions on Machine Learning Research (TMLR) is the strongest fit at **7.5/10**. International Conference on Machine Learning (ICML) 2027 main track **3.0/10**, Award **NO**. These are editorial judgments. At 51.5M parameters the original loss intervals exclude the specified gain beyond matching. The larger check includes only three FineWeb pairs and its interval includes a gain of 0.01. The earlier tables in the original submission cannot establish a causal benefit at scale.
 
-*(Editorial readiness ratings below are qualitative triage assessments, not empirically calibrated probabilities.)*
+The [new draft](paper_latex/ICML_2027_Compel/00_main_icml_2027.pdf) distinguishes a practical choice of filter from the effect of ranking documents within a matched length distribution. After training-window sampling, 15/15 historical band comparisons passed the 0.02 balance check. For prefix selection only 0/12 minimum-length comparisons passed, while all 12 newly constructed controls passed. Those inputs have no trained outcomes. The next decision requires the locked 24-run comparison in the [Experiment 10 ledger](experiments/10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/results.md).
 
-| Venue | Verdict | Status (12-30-2026) & Notes |
-|---|---|---|
-| **arXiv** | **Yes, READY NOW (`9.0 / 10` editorial readiness).** | **All `★` checklist items (`#1–#6`), `#7` (`24 / 24` Exp 08 runs), `#8` (`24 / 24` Exp 09 runs), `#9`, and `#10` are `DONE` and compiled in `paper_latex/DMLR_2026_Compel/00_arxiv_compel.pdf` (OpenReview header suppressed).** `cs.LG` primary, `cs.CL` cross-list; awaits human co-author / Sanmi Koyejo sign-off (#13). |
-| **Stanford SDR / SearchWorks** | **Yes, READY NOW.** | Deposit `00_arxiv_compel.pdf`, `brando90/compel` snapshot, pre-registrations (`PREREG.md`), and raw JSON outputs after co-author sign-off. Gives persistent Digital Object Identifier (DOI) / PURL citation. |
-| **TMLR** | **READY NOW / Strong Fit (`8.0 / 10` editorial readiness).** | **True peer-reviewed journal target.** Accepts rigorous, pre-registered negative results without an artificial positive-novelty threshold. Both Exp 08 (`24 / 24` `unfiltered`/`highcr`) and Exp 09 (`24 / 24` `band_055_080`/`minlen`) are complete (`108` total pre-registered GPT-2 runs across Exps 06–09) and folded into Table 3 and Figures 6–8. |
-| **DMLR** (current submission 232, OpenReview `STFUn1wInn`) | Only as a **rewritten limits revision**; original claim cannot stand. | Reviewers scored `3` and `4` (`1.4B` multi-seed length-controlled replication and 150-doc human ratings remain unrun; Exp 09 closes downstream `[0.55, 0.80]` threshold relaxation). `00_dmlr_compel.pdf` (`28` pages) is ready in `dmlr2e` format; decide with co-authors and Handling Editor Yi Liu vs. withdrawing `#232` in favour of TMLR. |
-| **ICML 2027 Main Track / Award Track** | **No (`2.5–3.5 / 10` editorial readiness; `< 0.1%` award).** | Main hypothesis refuted; controlled multi-seed pretraining covers `51.5M–124.4M` single-pass GPT-2 models (`0.3B–1.0B` tokens) without multi-seed `1B+` length-controlled pretraining. |
-| **Workshops** (data-centric ML, negative-result tracks) | **Yes.** | Fastest peer-reviewed workshop route once co-authors approve. |
+The earlier named preprint remains available for author review. No external posting or change to DMLR submission 232 is implied. The authors and editor would need to agree on the revised scope. See the [ranked evidence](README.md) for denominators and uncertainty.
 
-**Honest framing:** *"A Cheap Compression-Ratio Filter Is Mostly a Length Filter: A Pre-Registered Test of the Compel Hypothesis."* Report: `[0.65, 0.80]` ruled out `>= 0.01` nats/token beyond length matching in both corpora; loses to `unfiltered` on FineWeb (`+0.0139`) while giving back half of length matching's `-0.0115` gain on DCLM; both extreme tails (`lowcr`, `highcr`) hurt; LZ4 is `23.7x` faster than fastText per CPU thread; controlled multi-seed runs are scoped to `51.5M–124.4M` GPT-2 Byte-Pair Encoding (BPE) models (`0.3B–1.0B` tokens). Do not say "harmful"; do not say "refuted in general".
-
-## Checklist Execution Status (12-30-2026)
+## Historical checklist through 12-30-2026
 
 1. ★ **[`DONE 12-28-2026 / Updated 12-30-2026`] Rewrite the DMLR paper into the limits paper (plus clean standalone arXiv/TMLR preprint build).** Rewritten across all `.tex` files in `paper_latex/DMLR_2026_Compel/` (`00_arxiv_compel.pdf` and `00_dmlr_compel.pdf`, `28` pages each, `0` errors / `0` undefined / `0` overfull / `0` Type-3 fonts).
 2. ★ **[`DONE 12-28-2026`] Fix the wrong DCLM and 8B averages** in `07_results.tex` Tables 4 & 5 (`1.4B DCLM` corrected from `0.466 -> 0.470` to exact `0.4483 -> 0.4503`, `+0.20` percentage points (pp); `8B FineWeb` reports both exact listed-row `0.5682 -> 0.5745`, `+0.63 pp` and pre-swap Overleaf `ARC-Easy` `0.5703 -> 0.5725`, `+0.22 pp`, with `95%` cross-task bootstrap confidence intervals and exact `2^13` sign-flip Holm-Bonferroni `p_Holm >= 0.636`).
