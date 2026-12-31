@@ -31,6 +31,20 @@ all_done() {
   [ "$d" -ge 24 ]
 }
 
+can_progress() {
+  local cell sub run
+  while read -r cell; do
+    [ -z "$cell" ] && continue
+    sub="${cell//:/_}"
+    run="$O10/runs/$sub"
+    if [ -f "$run/final.json" ] && { [ -f "$run/lmeval/done" ] || [ -f "$run/lmeval/HELD" ]; }; then
+      continue
+    fi
+    grep -qs '^gave_up$' "$O10/claims/$sub/owner" || return 0
+  done < "$O10/src/cells10.txt"
+  return 1
+}
+
 worker_one_gpu() {
   local G=$1
   echo "WORKER10 START host=$(hostname -s) gpu=$G $(date)"
@@ -49,14 +63,19 @@ worker_one_gpu() {
       if [ -f "$O10/runs/$sub/final.json" ] && [ -f "$O10/runs/$sub/lmeval/done" ]; then
         continue
       fi
+      if [ -f "$O10/runs/$sub/final.json" ] && [ -f "$O10/runs/$sub/lmeval/HELD" ]; then
+        continue
+      fi
       if mkdir "$O10/claims/$sub" 2>/dev/null; then
         claimed_any=1
         echo "$(hostname -s) gpu$G $$ $(date +%s)" > "$O10/claims/$sub/owner"
         bash "$O10/src/run_queue10.sh" "$G" "$cell" < /dev/null || {
           echo "FAILED $cell host=$(hostname -s) gpu=$G $(date)" >> "$O10/logs/failed_cells10.log"
-          fails=$(grep -c "FAILED $cell " "$O10/logs/failed_cells10.log" || true)
-          if [ "${fails:-0}" -ge 2 ]; then
-            echo "GIVE UP $cell after $fails failures $(date)" >> "$O10/logs/failed_cells10.log"
+          # A failed benchmark download never counts as a failed training run.
+          phase=train
+          [ -f "$O10/runs/$sub/final.json" ] && phase=eval
+          if [ -f "$O10/runs/$sub/lmeval/HELD" ] || ! mkdir "$O10/logs/failure_${sub}_$phase" 2>/dev/null; then
+            echo "GIVE UP $cell phase=$phase $(date)" >> "$O10/logs/failed_cells10.log"
             mkdir -p "$O10/claims/$sub"
             echo "gave_up" > "$O10/claims/$sub/owner"
           else
@@ -80,8 +99,9 @@ MAX_WORKERS_HOST=${MAX_WORKERS_HOST:-10}
 
 echo "DAEMON10 START host=$(hostname -s) ngpu=$NGPU max_workers=$MAX_WORKERS_HOST venv=$VENV $(date)"
 while ! all_done; do
-  # A permanently failed cell makes all_done impossible. Let healthy jobs drain.
-  if grep -qs '^gave_up$' "$O10"/claims/*/owner || compgen -G "$O10/runs/*/lmeval/HELD" >/dev/null; then
+  # Continue dispatching unrelated training even after an evaluation failed.
+  if ! can_progress; then
+    all_done && break
     echo "Incomplete run. Inspect held cells and failure logs." >&2
     wait
     exit 1

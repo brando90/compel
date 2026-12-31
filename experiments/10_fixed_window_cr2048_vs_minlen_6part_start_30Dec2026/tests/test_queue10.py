@@ -8,6 +8,26 @@ import pytest
 QUEUE = Path(__file__).resolve().parents[1] / "scripts/run_queue10.sh"
 
 
+def test_held_evaluation_does_not_block_other_training(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "cells10.txt").write_text("fineweb:p0:minlen2048\ndclm:p1:cr2048_low\n")
+    held = tmp_path / "runs/fineweb_p0_minlen2048"
+    (held / "lmeval").mkdir(parents=True)
+    (held / "final.json").touch()
+    (held / "lmeval/HELD").touch()
+    # Source only the scheduler predicates. No worker, sleep or device query.
+    script = QUEUE.with_name("auto_gpu_daemon10.sh").read_text()
+    predicate = script[script.index("can_progress()"):script.index("worker_one_gpu()")] + "can_progress"
+    command = ["bash", "-uc", predicate]
+    env = {**os.environ, "O10": str(tmp_path)}
+    assert subprocess.run(command, env=env, check=False).returncode == 0
+    claim = tmp_path / "claims/dclm_p1_cr2048_low"
+    claim.mkdir(parents=True)
+    (claim / "owner").write_text("gave_up\n")
+    assert subprocess.run(command, env=env, check=False).returncode == 1
+
+
 @pytest.mark.parametrize("legacy, produce", [(True, False), (False, True), (False, False)])
 def test_offline_recovery(tmp_path, legacy, produce):
     hf = tmp_path / "recovery/hf"

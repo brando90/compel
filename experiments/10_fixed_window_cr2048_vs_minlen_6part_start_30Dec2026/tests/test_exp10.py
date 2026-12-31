@@ -129,7 +129,7 @@ def test_invalid_panel_cannot_emit_or_leave_stale_results(tmp_path, monkeypatch,
     assert json.loads(dest.read_text()) == res
     assert res["audit"]["n_exp10_runs_done"] == 23
     assert list(res["audit"]["invalid_runs"]) == ["dclm:p1:cr2048_low"]
-    assert res["verdicts"]["conjunctive_two_corpus"]["H10_A_both_corpora"] == "PENDING"
+    assert res["verdicts"]["conjunctive_two_corpus"]["H10_A_both_corpora"] == "INVALID_PANEL"
     assert "holm_2tests" not in res
 
 

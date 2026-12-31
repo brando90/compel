@@ -6,6 +6,7 @@ import hashlib
 import itertools
 import json
 import os
+import re
 import tempfile
 from collections import Counter
 from datetime import UTC, datetime
@@ -16,9 +17,10 @@ EXPECTED = tuple("_".join(cell) for cell in itertools.product(
 ))
 
 
-def preserve(source, destination):
+def preserve(source, destination, raw=None):
     """Byte copy only. Never parse, print or overwrite a final or an exploratory result."""
-    raw = source.read_bytes()
+    if raw is None:
+        raw = source.read_bytes()
     if not raw:
         raise ValueError(f"Empty artifact {source.name}")
     digest = hashlib.sha256(raw).hexdigest()
@@ -35,12 +37,38 @@ def preserve(source, destination):
     return digest
 
 
+def training_history(root):
+    """Attribute training using starts only. Evaluation retries may run elsewhere."""
+    history = {}
+    pattern = re.compile(r"START train (\S+) gpu=(\d+) host=(mercury[12]) (.+)")
+    for path in sorted((Path(root) / "logs").glob("worker_mercury*_gpu*.log")):
+        for line in path.read_text().splitlines():
+            match = pattern.fullmatch(line)
+            if not match:
+                continue
+            cell, device, host, date = match.groups()
+            name = cell.replace(":", "_")
+            if name not in EXPECTED:
+                continue
+            version = Path(root) / "recovery/wave4" / f"{host}.json"
+            item = {"host": host, "gpu": int(device), "start": date}
+            if version.exists():
+                env = json.loads(version.read_text())
+                if env["host"] != host:
+                    raise ValueError("Wrong host in environment record")
+                item["environment"] = {key: env[key] for key in
+                                       ("checked_utc", "python", "torch", "transformers", "numpy", "lm_eval")}
+            history.setdefault(name, []).append(item)
+    return history
+
+
 def harvest(root, private):
     failures = root / "logs" / "failed_cells10.log"
     counts = Counter()
     if failures.is_file():
         counts.update(line.split()[1].replace(":", "_") for line in failures.read_text().splitlines()
                       if line.startswith("FAILED "))
+    history = training_history(root)
     cells = {}
     for name in EXPECTED:
         folder = root / "runs" / name
@@ -50,13 +78,22 @@ def harvest(root, private):
         marker = folder / "lmeval" / "done"
         row = {"files": hashes, "final_present": final.is_file(), "exploratory_done": marker.is_file(),
                "failed_queue_attempts": counts[name], "held": (folder / "lmeval" / "HELD").exists()}
+        row["training_starts"] = history.get(name, [])
+        owner = root / "claims" / name / "owner"
+        if owner.exists() and owner.read_text().strip() == "gave_up":
+            row["gave_up"] = True
         meta_path = folder / "meta.json"
         if meta_path.exists():
-            meta = json.loads(meta_path.read_text())
+            raw = meta_path.read_bytes()
+            meta = json.loads(raw)
             if meta["seed"] != int(name.split("_")[1][1:]) or Path(meta["out"]).name != name:
                 raise ValueError(f"Unexpected identity {name}")
             row["planned_steps"] = meta["steps"]
-            hashes["meta.json"] = preserve(meta_path, snapshot / "meta.json")
+            # A restart changes the trainer's process-salted order hash. Keep
+            # each metadata version and never replace an old final artifact.
+            digest = hashlib.sha256(raw).hexdigest()
+            version = snapshot / "metadata" / f"{digest}.json"
+            hashes["meta.json"] = preserve(meta_path, version, raw)
         if final.is_file():
             if not meta_path.exists():
                 raise ValueError(f"Missing metadata {name}")
@@ -69,7 +106,6 @@ def harvest(root, private):
                 rel = item.relative_to(folder)
                 hashes[str(rel)] = preserve(item, snapshot / rel)
         if not final.is_file():
-            owner = root / "claims" / name / "owner"
             if owner.exists():
                 parts = owner.read_text().split()
                 if len(parts) == 4 and parts[0] in ("mercury1", "mercury2"):

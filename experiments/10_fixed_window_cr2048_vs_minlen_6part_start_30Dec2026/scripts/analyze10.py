@@ -13,6 +13,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from harvest10 import training_history
 from scipy import stats
 
 DELTA = 0.01
@@ -133,6 +134,7 @@ def _analyze(o07, o09, o10):
         "n_exp10_target": len(CELLS),
         "missing_finals": missing,
         "validation": "DEFERRED_UNTIL_24_FILES",
+        "training_starts": training_history(o10),
         "runs10": {},
     }
     small = {c: {CONTRAST: {"primary": {"n": 0, "status": "PENDING_UNTIL_24_OF_24"}}} for c in CORPORA}
@@ -160,6 +162,10 @@ def _analyze(o07, o09, o10):
     audit["n_exp10_runs_done"] = len(loaded)
     if len(loaded) != len(CELLS):
         audit["validation"] = "FAILED"
+        for corpus in CORPORA:
+            small[corpus][CONTRAST]["primary"]["status"] = "INVALID_PANEL"
+            verdicts[corpus][HYPOTHESIS] = "INVALID_PANEL"
+        verdicts["conjunctive_two_corpus"]["H10_A_both_corpora"] = "INVALID_PANEL"
         return res
     audit["validation"] = "PASSED"
 
@@ -221,5 +227,7 @@ if __name__ == "__main__":
     payload = run_analysis10(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])
     print(json.dumps(payload["audit"]), flush=True)
     print(json.dumps(payload["verdicts"]), flush=True)
-    if "invalid_runs" in payload["audit"] or "invalid_baselines" in payload["audit"]:
+    if "invalid_baselines" in payload["audit"]:
+        print("Incomplete descriptive comparisons. See analysis10.json audit.", file=sys.stderr)
+    if "invalid_runs" in payload["audit"]:
         sys.exit("Invalid run artifacts. See analysis10.json audit.")
