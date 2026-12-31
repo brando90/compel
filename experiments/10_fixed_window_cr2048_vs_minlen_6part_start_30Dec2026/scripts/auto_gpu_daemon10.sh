@@ -80,6 +80,12 @@ MAX_WORKERS_HOST=${MAX_WORKERS_HOST:-10}
 
 echo "DAEMON10 START host=$(hostname -s) ngpu=$NGPU max_workers=$MAX_WORKERS_HOST venv=$VENV $(date)"
 while ! all_done; do
+  # A permanently failed cell makes all_done impossible. Let healthy jobs drain.
+  if grep -qs '^gave_up$' "$O10"/claims/*/owner || compgen -G "$O10/runs/*/lmeval/HELD" >/dev/null; then
+    echo "Incomplete run. Inspect held cells and failure logs." >&2
+    wait
+    exit 1
+  fi
   active=0
   for g in $(seq 0 $((NGPU - 1))); do
     pid=${GPU_PID[$g]:-}
@@ -108,6 +114,6 @@ while ! all_done; do
 done
 
 wait
-"$VENV/bin/python" "$O10/src/analyze10.py" "$O07" "$O09" "$O10" "$O10/analysis" > "$O10/logs/analyze10_final.log" 2>&1 || true
+"$VENV/bin/python" "$O10/src/analyze10.py" "$O07" "$O09" "$O10" "$O10/analysis" > "$O10/logs/analyze10_final.log" 2>&1 || exit 1
 touch "$O10/ALL_24_DONE"
 echo "DAEMON10 COMPLETE ALL 24 CELLS host=$(hostname -s) $(date)"
