@@ -1,0 +1,338 @@
+{
+  "as_of_utc": "2026-12-31T07:45:47+00:00",
+  "cells": {
+    "dclm_p0_cr2048_low": {
+      "exploratory_done": false,
+      "failed_queue_attempts": 647,
+      "files": {
+        "final.json": "bd8ecad1a153584f0d9390f184b8d5d84acdedfa5433bc87d73c3334570a9e68",
+        "meta.json": "1d844c36e921258b9b4bec699ba15d52249467396bc7e7f103ffa4a2680633de"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "dclm_p0_minlen2048": {
+      "exploratory_done": false,
+      "failed_queue_attempts": 608,
+      "files": {
+        "final.json": "6ba2a384f5532376bbba59bc3d03d3ee2e3a3ecf640cc595c566fa0577b9acb6",
+        "meta.json": "367db7e9c84dc55f0a5ef23c878909a1c53305e39b3545db2d5faefd309b053f"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "dclm_p1_cr2048_low": {
+      "exploratory_done": false,
+      "failed_queue_attempts": 519,
+      "files": {
+        "final.json": "5df18f5b1ac3dda1beb3d0899e69196e2823b89217b6d52289a583589ee0178a",
+        "meta.json": "2e95fbe2c83b36d02fd8e5af71c5a490c86c56f22a48a1fe5ce7b3a2f5a184e1"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "dclm_p1_minlen2048": {
+      "exploratory_done": false,
+      "failed_queue_attempts": 420,
+      "files": {
+        "final.json": "5169456e7e5dfa80750ea309b9683f4a9de1bb993201fc7baeb4155599ec2b06",
+        "meta.json": "22364fb39e927d2888b202f84cea7e68c81b87061fa0cde9b515e4987cdd48f5"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "dclm_p2_cr2048_low": {
+      "exploratory_done": false,
+      "failed_queue_attempts": 392,
+      "files": {
+        "final.json": "af03c5532a030ea16629735a7d074e33d48ccd47f565a8ff35401b9ae03fc4a9",
+        "meta.json": "0deb7ec8c2748356936d0e596e027836f082a53f491d74f93f5b75fbd7c7320f"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "dclm_p2_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 0,
+      "files": {
+        "final.json": "00a7aafa547a1548bbf5e8643c649bbb6b64947bfb1d9e82cfb7dc9d7e1e3bc8",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__dclm_p2_minlen2048__hf/results_2026-12-30T21-07-38.263186.json": "27817ebd0b025b0fa79ffd912566d14d9d55c10b39825ccc8fb0f72a144e6386",
+        "meta.json": "7e947a5cfe1958c19ebbdd64848ceeff7d018da543776e0a0787ef3211343dbd"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "dclm_p3_cr2048_low": {
+      "claim": {
+        "daemon_pid": 3489211,
+        "gpu": 3,
+        "host": "mercury1"
+      },
+      "exploratory_done": false,
+      "failed_queue_attempts": 0,
+      "files": {
+        "meta.json": "cdc2da5eff602e6e3864cab7cef62e84f0508c042c720b1df05a8ce412159b8f"
+      },
+      "final_present": false,
+      "held": false,
+      "last_logged_step": 1220,
+      "planned_steps": 2288
+    },
+    "dclm_p3_minlen2048": {
+      "claim": {
+        "daemon_pid": 2490245,
+        "gpu": 1,
+        "host": "mercury2"
+      },
+      "exploratory_done": false,
+      "failed_queue_attempts": 0,
+      "files": {
+        "meta.json": "d01974ebee6b08ab2f9938f7ad37fab0dfcb437f9c79247a686ccc8dbaa6dce0"
+      },
+      "final_present": false,
+      "held": false,
+      "last_logged_step": 1140,
+      "planned_steps": 2288
+    },
+    "dclm_p4_cr2048_low": {
+      "claim": {
+        "daemon_pid": 2490245,
+        "gpu": 8,
+        "host": "mercury2"
+      },
+      "exploratory_done": false,
+      "failed_queue_attempts": 0,
+      "files": {
+        "meta.json": "e2ca2b8291aad77f98a4f3987cefbfbaa156d2f8c37e0928689aa146b95f941b"
+      },
+      "final_present": false,
+      "held": false,
+      "last_logged_step": 460,
+      "planned_steps": 2288
+    },
+    "dclm_p4_minlen2048": {
+      "claim": {
+        "daemon_pid": 2490245,
+        "gpu": 3,
+        "host": "mercury2"
+      },
+      "exploratory_done": false,
+      "failed_queue_attempts": 0,
+      "files": {
+        "meta.json": "5a93f39791c0e8df3f68a9f789a3352c13704c564bc5eb2cc702032ef048713a"
+      },
+      "final_present": false,
+      "held": false,
+      "last_logged_step": 440,
+      "planned_steps": 2288
+    },
+    "dclm_p5_cr2048_low": {
+      "claim": {
+        "daemon_pid": 2490245,
+        "gpu": 2,
+        "host": "mercury2"
+      },
+      "exploratory_done": false,
+      "failed_queue_attempts": 0,
+      "files": {
+        "meta.json": "6a81d49cbf6b09a03b92d626bb0120758a75b62906ee152dcc7597c1128df85f"
+      },
+      "final_present": false,
+      "held": false,
+      "last_logged_step": 450,
+      "planned_steps": 2288
+    },
+    "dclm_p5_minlen2048": {
+      "claim": {
+        "daemon_pid": 2490245,
+        "gpu": 6,
+        "host": "mercury2"
+      },
+      "exploratory_done": false,
+      "failed_queue_attempts": 0,
+      "files": {
+        "meta.json": "7f02a27c4b4272c8d7dd49bb678d04c3555421d98d6df90eb153fdbaadfa3242"
+      },
+      "final_present": false,
+      "held": false,
+      "last_logged_step": 450,
+      "planned_steps": 2288
+    },
+    "fineweb_p0_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 570,
+      "files": {
+        "final.json": "04a17c1f5ade74bb6e0cc5679f58f162e56a9895b7c5003db44f8f93b7b7a2da",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p0_cr2048_low__hf/results_2026-12-30T22-56-24.447829.json": "e7dd9f256614b5b47cb72fb1b533765a12c4a0ca42a1616f0064ed43a0f94994",
+        "meta.json": "0a6ff160581394ed431263176a8650a09c1e1cdd93652e9218bc4b6675319010"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "fineweb_p0_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 553,
+      "files": {
+        "final.json": "55ba40c3a9606ebd4f9b453c640f32d32f995537416fae55ff0079cd6a65702a",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p0_minlen2048__hf/results_2026-12-30T22-51-28.861354.json": "a1d409d6dd2e1db29bfe08ed7cf322454e44bc5084beb3548cd81a5378a2cd9a",
+        "meta.json": "e883445c99e1c6e5e0a284a53036ae039f5f93759f04ef3d23fac3251e71850c"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "fineweb_p1_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 1,
+      "files": {
+        "final.json": "a0e720f2a612e3caaa1a5349695cc2f1742162b4e6199eb53c00a9fb632f11e2",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p1_cr2048_low__hf/results_2026-12-30T19-26-27.374965.json": "93cc8f3f5485503f228e1ebb671cca7f44f2e4e63347f8ff1039052c88a9dcf4",
+        "meta.json": "115cff1bfa41e8176ccdd43b538bc506aa2296ea419f05c1c5b5c5d678feffef"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "fineweb_p1_minlen2048": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 441,
+      "files": {
+        "final.json": "ce65567a683879c13e30e3f4ed8cf828e04714b4b333ce70790dd19a827487e5",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p1_minlen2048__hf/results_2026-12-30T22-53-58.772482.json": "1b32e6fe4c9824fab3587f540f9720261ed46ac602e1113fe5a8d90f78a94fab",
+        "meta.json": "11f655a89d33488f5fb81db0f8eb30157d0c7d17df2968137ad1aeb6d8005588"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "fineweb_p2_cr2048_low": {
+      "exploratory_done": false,
+      "failed_queue_attempts": 399,
+      "files": {
+        "final.json": "9e926ace109477b78c74d4ae758227cadb7cd66d4cdbaa185e5c8d0eb4521cbb",
+        "meta.json": "97e65120484b4795f13e0da7e9adce0a0fbb778b3a1c4235a7679f32a32e209e"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "fineweb_p2_minlen2048": {
+      "exploratory_done": false,
+      "failed_queue_attempts": 401,
+      "files": {
+        "final.json": "dc202fc2972343b52c9556262056eb34065502a91406880fcb472a70d9cd5ffc",
+        "meta.json": "a6a322db718b1d5c5fcfc2008d46e3909acbe502e24e03801dda1288383d6035"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "fineweb_p3_cr2048_low": {
+      "exploratory_done": true,
+      "failed_queue_attempts": 0,
+      "files": {
+        "final.json": "c55757572432d363a2283515c140682740d00ce60945c1d9581b67401dca70fd",
+        "lmeval/__dfs__scratch0__brando9__compel_exp10__runs__fineweb_p3_cr2048_low__hf/results_2026-12-30T22-48-55.055077.json": "095655255f73108b76f461892ec0755995821fbbc511b58fcb09cdd590ab773f",
+        "meta.json": "4ad58c6fdc82b94b6ae517748edde8824d65df3aca4eb3790bc69086453a8119"
+      },
+      "final_present": true,
+      "held": false,
+      "planned_steps": 2288
+    },
+    "fineweb_p3_minlen2048": {
+      "claim": {
+        "daemon_pid": 2490245,
+        "gpu": 7,
+        "host": "mercury2"
+      },
+      "exploratory_done": false,
+      "failed_queue_attempts": 0,
+      "files": {
+        "meta.json": "c3e41ed539ef0bae1c0248dc73c6874648ec2c306356a7143e228523c95d8485"
+      },
+      "final_present": false,
+      "held": false,
+      "last_logged_step": 1260,
+      "planned_steps": 2288
+    },
+    "fineweb_p4_cr2048_low": {
+      "claim": {
+        "daemon_pid": 2490245,
+        "gpu": 9,
+        "host": "mercury2"
+      },
+      "exploratory_done": false,
+      "failed_queue_attempts": 0,
+      "files": {
+        "meta.json": "bad4a7681ad040c1089ab52f5b242c0ebe70be09505a09adf10c855da880f00f"
+      },
+      "final_present": false,
+      "held": false,
+      "last_logged_step": 1140,
+      "planned_steps": 2288
+    },
+    "fineweb_p4_minlen2048": {
+      "claim": {
+        "daemon_pid": 2490245,
+        "gpu": 0,
+        "host": "mercury2"
+      },
+      "exploratory_done": false,
+      "failed_queue_attempts": 0,
+      "files": {
+        "meta.json": "7626b4656374d9212121502309cfc59cf04576b2ab4fcbc9ace6d7b057963623"
+      },
+      "final_present": false,
+      "held": false,
+      "last_logged_step": 440,
+      "planned_steps": 2288
+    },
+    "fineweb_p5_cr2048_low": {
+      "claim": {
+        "daemon_pid": 2490245,
+        "gpu": 4,
+        "host": "mercury2"
+      },
+      "exploratory_done": false,
+      "failed_queue_attempts": 0,
+      "files": {
+        "meta.json": "7e1c187d14ce178b429c2ca65d644ab5b40140203b9c35c010539d87a7a2ce19"
+      },
+      "final_present": false,
+      "held": false,
+      "last_logged_step": 430,
+      "planned_steps": 2288
+    },
+    "fineweb_p5_minlen2048": {
+      "claim": {
+        "daemon_pid": 2490245,
+        "gpu": 5,
+        "host": "mercury2"
+      },
+      "exploratory_done": false,
+      "failed_queue_attempts": 0,
+      "files": {
+        "meta.json": "4983639f15a86f6cba23de02b9f47cde256de3a3d4db05461f90ffad32c6b14f"
+      },
+      "final_present": false,
+      "held": false,
+      "last_logged_step": 450,
+      "planned_steps": 2288
+    }
+  },
+  "totals": {
+    "expected": 24,
+    "exploratory": 6,
+    "finals": 13,
+    "held": 0,
+    "queue_failures": 4951,
+    "started": 24
+  }
+}

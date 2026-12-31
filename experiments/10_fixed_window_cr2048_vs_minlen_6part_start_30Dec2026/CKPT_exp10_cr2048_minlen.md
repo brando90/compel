@@ -54,3 +54,22 @@ none
 ## Wave 4 recovery · 12-31-2026 01:26 CST
 
 Codex (personal-codex / codexd) checked both existing SSH masters via the guarded whale route. The direct Mercury hosts have no squeue executable. At 01:25 CST 13/24 training files and 6/24 exploratory markers existed. Four active trainers stay on mercury2 devices 1, 7, 9 and mercury1 device 3. Seven mercury2 retry controllers paused after repeated HTTP 429 failures in exploratory lm-eval. Resume with untrained rows ahead of retries on empty A4000s 0, 2, 3, 4, 5, 6, 8, each about 15.6 GiB and 95–110 min given ~650 of 2,288 steps in 27 min. Same 24 cells, unchanged trainer, no new training arm or statistics. No extra spend. No result inspection before the full gate. Preserve checkpoints for offline evaluation.
+
+### Current handoff · 12-31-2026 01:45 CST
+
+This entry supersedes the Wave 3 host snapshot. No Slurm jobs or inference servers. The direct-node workers below are continuing useful training. At the last check, 13/24 final files and 6/24 exploratory results had been copied as opaque bytes to `/dfs/scratch0/brando9/compel_exp10/recovery/wave4/runs`. The public [receipt](outputs/harvest10.json) lists each host, device, step and checksum.
+
+| Host | tmux session | Daemon PID | Active training cells by GPU |
+|---|---|---:|---|
+| mercury1 | compel_exp10_daemon_m1 | 3489211 | 3 DCLM p3 prefix |
+| mercury2 | compel_exp10_daemon | 2490245 | 0 FineWeb p4 minimum, 1 DCLM p3 minimum, 2 DCLM p5 prefix, 3 DCLM p4 minimum, 4 FineWeb p5 prefix, 5 FineWeb p5 minimum, 6 DCLM p5 minimum, 7 FineWeb p3 minimum, 8 DCLM p4 prefix, 9 FineWeb p4 prefix |
+
+New invocations use the analyzer from 5741749 and the queue from fff6891. We restored the exact original manifest after the seven missing training jobs started. Mercury1 uses PyTorch 2.5.1+cu124, Transformers 4.44.2 and lm-eval 0.4.5. Mercury2 uses PyTorch 2.5.1, Transformers 4.48.2 and lm-eval 0.4.7. Both use NumPy 1.26.4. Treat the five benchmark tasks as exploratory and disclose the environment difference. The first training attempts of the 11 in-flight cells have their original embedded evaluation command. Follow-up evaluations use the verified offline cache. The old parent daemons keep their in-memory code. A failed offline retry can leave a retained claim with `lmeval/HELD`, without any done marker. Check for those before trusting status. Neither a held claim nor a missing cell can be excluded.
+
+**Next harvest command**
+
+```bash
+ssh brando9@mercury2.stanford.edu 'cd /dfs/scratch0/brando9/compel_exp10 && py=/lfs/mercury2/0/brando9/.virtualenvs/venv_for_poetry/bin/python && "$py" src/harvest10.py "$PWD" "$PWD/recovery/wave4" && "$py" src/analyze10.py /dfs/scratch1/brando9/compel_exp07 /dfs/scratch0/brando9/compel_exp09 "$PWD" analysis'
+```
+
+Use the saved `analysis/analysis10.json` only with 24 validated cells and all frozen comparisons intact. Check the 24 exploratory markers separately. Verify the two daemons exit and their devices are freed with nvidia-smi. Never terminate an unrelated job. No change to the training budget or preregistration. No Brando action required to keep training.
