@@ -3,7 +3,7 @@
 **Doc link:** <https://github.com/brando90/compel/blob/main/experiments/10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/results.md>
 
 **Status:** RUNNING (`24` GPU cells started; `13 / 24` `final.json` files; confirmatory `H10-A` PENDING)
-**Last updated:** `12-31-2026 01:45 CST`
+**Last updated:** `12-31-2026 02:08:28 CST`
 **PREREG freeze:** [`754720d`](https://github.com/brando90/compel/commit/754720dbab6ebd2b5f16942687f5f25f63a2b79f) on `origin/main`, before any Experiment 10 `CR_2048` score.
 
 | Phase | Status | Notes |
@@ -18,7 +18,9 @@
 
 ## Wave 4 recovery · 12-31-2026
 
-The [inventory](outputs/harvest10.json) records all 24 cells. The private cluster snapshot preserves all completed final files, metadata and exploratory results as opaque bytes. The public receipt contains hashes and progress only. A final file counts as present. Validation of its contents waits for the full panel.
+At the last check before the 45-minute cutoff, all 11 active runs had advanced since the prior snapshot. All previously preserved files still matched their checksums. The inventory showed no held cells. The two original dispatchers remain live. See the [single-stage review and fixes](qa/qa_light_stanford_claude_wave4.md).
+
+The [inventory](outputs/harvest10.json) records all 24 cells. The private cluster snapshot preserves all completed final files, metadata and exploratory results as opaque bytes. The public receipt contains checksums, training starts, environment details and progress. It contains no model scores. A final file counts as present. Validation of its contents waits for the full panel.
 
 - Wave 3 handed off five active trainers. Wave 4 found 13 final files and four active trainers. Seven workers were repeatedly retrying exploratory evaluations on mercury2, with HTTP 429 failures from the dataset host. The log contains 4,951 queue failures across attempts. Those attempts are neither additional model runs nor 4,951 distinct failed cells.
 - We paused only the seven retry controllers. Moving the seven unstarted cells to the front of the queue preserved its exact membership. They started on empty RTX A4000 GPUs. We restored the original manifest and verified its SHA-256. Training inputs, schedule, seeds and decision rules are unchanged.

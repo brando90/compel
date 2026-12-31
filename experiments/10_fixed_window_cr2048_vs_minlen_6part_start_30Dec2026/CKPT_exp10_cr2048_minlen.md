@@ -60,9 +60,9 @@ Codex (personal-codex / codexd) checked both existing SSH masters via the guarde
 
 ## Wave 4 handoff
 
-**Last checked:** 12-31-2026 01:45 CST
+**Last checked:** 12-31-2026 02:08:28 CST
 
-This entry supersedes the Wave 3 host snapshot. No Slurm jobs or inference servers. The direct-node workers below are continuing useful training. At the last check, 13/24 final files and 6/24 exploratory results had been copied as opaque bytes to `/dfs/scratch0/brando9/compel_exp10/recovery/wave4/runs`. The public [receipt](outputs/harvest10.json) lists all training starts, their environments, the last recorded step for each active trainer and checksums of preserved files.
+Snapshot before the 45-minute cutoff. This entry supersedes the Wave 3 host snapshot. No Slurm jobs or inference servers. The direct-node workers below are continuing useful training. At the last check, 13/24 final files and 6/24 exploratory results had been copied as opaque bytes to `/dfs/scratch0/brando9/compel_exp10/recovery/wave4/runs`. The public [receipt](outputs/harvest10.json) lists all training starts, their environments, the last recorded step for each active trainer and checksums of preserved files.
 
 | Host | tmux session | Daemon PID | Active training cells by GPU |
 |---|---|---:|---|

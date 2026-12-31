@@ -1,5 +1,5 @@
 {
-  "as_of_utc": "2026-12-31T07:45:47+00:00",
+  "as_of_utc": "2026-12-31T08:08:28+00:00",
   "cells": {
     "dclm_p0_cr2048_low": {
       "exploratory_done": false,
@@ -10,7 +10,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 8,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 05:43:53 PM PST"
+        }
+      ]
     },
     "dclm_p0_minlen2048": {
       "exploratory_done": false,
@@ -21,7 +36,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 9,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 05:44:03 PM PST"
+        }
+      ]
     },
     "dclm_p1_cr2048_low": {
       "exploratory_done": false,
@@ -32,7 +62,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 2,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:08:30 PM PST"
+        }
+      ]
     },
     "dclm_p1_minlen2048": {
       "exploratory_done": false,
@@ -43,7 +88,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 3,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:08:40 PM PST"
+        }
+      ]
     },
     "dclm_p2_cr2048_low": {
       "exploratory_done": false,
@@ -54,7 +114,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 6,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:09:10 PM PST"
+        }
+      ]
     },
     "dclm_p2_minlen2048": {
       "exploratory_done": true,
@@ -66,7 +141,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.5",
+            "numpy": "1.26.4",
+            "python": "3.11.13",
+            "torch": "2.5.1+cu124",
+            "transformers": "4.44.2"
+          },
+          "gpu": 3,
+          "host": "mercury1",
+          "start": "Wed 30 Dec 2026 07:26:30 PM PST"
+        }
+      ]
     },
     "dclm_p3_cr2048_low": {
       "claim": {
@@ -81,8 +171,23 @@
       },
       "final_present": false,
       "held": false,
-      "last_logged_step": 1220,
-      "planned_steps": 2288
+      "last_logged_step": 1780,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.5",
+            "numpy": "1.26.4",
+            "python": "3.11.13",
+            "torch": "2.5.1+cu124",
+            "transformers": "4.44.2"
+          },
+          "gpu": 3,
+          "host": "mercury1",
+          "start": "Wed 30 Dec 2026 10:56:28 PM PST"
+        }
+      ]
     },
     "dclm_p3_minlen2048": {
       "claim": {
@@ -97,8 +202,23 @@
       },
       "final_present": false,
       "held": false,
-      "last_logged_step": 1140,
-      "planned_steps": 2288
+      "last_logged_step": 1680,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 1,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 10:58:23 PM PST"
+        }
+      ]
     },
     "dclm_p4_cr2048_low": {
       "claim": {
@@ -113,8 +233,23 @@
       },
       "final_present": false,
       "held": false,
-      "last_logged_step": 460,
-      "planned_steps": 2288
+      "last_logged_step": 1000,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 8,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:34 PM PST"
+        }
+      ]
     },
     "dclm_p4_minlen2048": {
       "claim": {
@@ -129,8 +264,23 @@
       },
       "final_present": false,
       "held": false,
-      "last_logged_step": 440,
-      "planned_steps": 2288
+      "last_logged_step": 970,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 3,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:34 PM PST"
+        }
+      ]
     },
     "dclm_p5_cr2048_low": {
       "claim": {
@@ -145,8 +295,23 @@
       },
       "final_present": false,
       "held": false,
-      "last_logged_step": 450,
-      "planned_steps": 2288
+      "last_logged_step": 980,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 2,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:35 PM PST"
+        }
+      ]
     },
     "dclm_p5_minlen2048": {
       "claim": {
@@ -161,8 +326,23 @@
       },
       "final_present": false,
       "held": false,
-      "last_logged_step": 450,
-      "planned_steps": 2288
+      "last_logged_step": 980,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 6,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:35 PM PST"
+        }
+      ]
     },
     "fineweb_p0_cr2048_low": {
       "exploratory_done": true,
@@ -174,7 +354,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 0,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 05:43:32 PM PST"
+        }
+      ]
     },
     "fineweb_p0_minlen2048": {
       "exploratory_done": true,
@@ -186,7 +381,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 7,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 05:43:42 PM PST"
+        }
+      ]
     },
     "fineweb_p1_cr2048_low": {
       "exploratory_done": true,
@@ -198,7 +408,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.5",
+            "numpy": "1.26.4",
+            "python": "3.11.13",
+            "torch": "2.5.1+cu124",
+            "transformers": "4.44.2"
+          },
+          "gpu": 3,
+          "host": "mercury1",
+          "start": "Wed 30 Dec 2026 05:45:01 PM PST"
+        }
+      ]
     },
     "fineweb_p1_minlen2048": {
       "exploratory_done": true,
@@ -210,7 +435,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 1,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:08:20 PM PST"
+        }
+      ]
     },
     "fineweb_p2_cr2048_low": {
       "exploratory_done": false,
@@ -221,7 +461,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 4,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:08:50 PM PST"
+        }
+      ]
     },
     "fineweb_p2_minlen2048": {
       "exploratory_done": false,
@@ -232,7 +487,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 5,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 06:09:00 PM PST"
+        }
+      ]
     },
     "fineweb_p3_cr2048_low": {
       "exploratory_done": true,
@@ -244,7 +514,22 @@
       },
       "final_present": true,
       "held": false,
-      "planned_steps": 2288
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.5",
+            "numpy": "1.26.4",
+            "python": "3.11.13",
+            "torch": "2.5.1+cu124",
+            "transformers": "4.44.2"
+          },
+          "gpu": 3,
+          "host": "mercury1",
+          "start": "Wed 30 Dec 2026 09:07:41 PM PST"
+        }
+      ]
     },
     "fineweb_p3_minlen2048": {
       "claim": {
@@ -259,8 +544,23 @@
       },
       "final_present": false,
       "held": false,
-      "last_logged_step": 1260,
-      "planned_steps": 2288
+      "last_logged_step": 1810,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 7,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 10:54:13 PM PST"
+        }
+      ]
     },
     "fineweb_p4_cr2048_low": {
       "claim": {
@@ -275,8 +575,23 @@
       },
       "final_present": false,
       "held": false,
-      "last_logged_step": 1140,
-      "planned_steps": 2288
+      "last_logged_step": 1680,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 9,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 10:58:33 PM PST"
+        }
+      ]
     },
     "fineweb_p4_minlen2048": {
       "claim": {
@@ -291,8 +606,23 @@
       },
       "final_present": false,
       "held": false,
-      "last_logged_step": 440,
-      "planned_steps": 2288
+      "last_logged_step": 970,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 0,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:34 PM PST"
+        }
+      ]
     },
     "fineweb_p5_cr2048_low": {
       "claim": {
@@ -307,8 +637,23 @@
       },
       "final_present": false,
       "held": false,
-      "last_logged_step": 430,
-      "planned_steps": 2288
+      "last_logged_step": 950,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 4,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:34 PM PST"
+        }
+      ]
     },
     "fineweb_p5_minlen2048": {
       "claim": {
@@ -323,8 +668,23 @@
       },
       "final_present": false,
       "held": false,
-      "last_logged_step": 450,
-      "planned_steps": 2288
+      "last_logged_step": 990,
+      "planned_steps": 2288,
+      "training_starts": [
+        {
+          "environment": {
+            "checked_utc": "2026-12-31T08:01:36+00:00",
+            "lm_eval": "0.4.7",
+            "numpy": "1.26.4",
+            "python": "3.11.11",
+            "torch": "2.5.1",
+            "transformers": "4.48.2"
+          },
+          "gpu": 5,
+          "host": "mercury2",
+          "start": "Wed 30 Dec 2026 11:26:35 PM PST"
+        }
+      ]
     }
   },
   "totals": {

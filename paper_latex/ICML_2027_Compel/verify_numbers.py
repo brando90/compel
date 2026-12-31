@@ -25,6 +25,34 @@ def interval(row):
     return f"{row['mean']:+.4f}\\;[{row['lo']:+.4f},{row['hi']:+.4f}]"
 
 
+def verify_hosts():
+    """Check the software caveat in Section 5.2 without opening any model score."""
+    snapshot = read(10, "harvest10.json")
+    cells = snapshot["cells"]
+    assert len(cells) == 24
+    split = {}
+    for corpus in CORPORA:
+        for i in range(6):
+            key = f"{corpus}_p{i}"
+            hosts = []
+            for arm in ("cr2048_low", "minlen2048"):
+                (run,) = cells[f"{key}_{arm}"]["training_starts"]
+                hosts.append(run["host"])
+                env = run["environment"]
+                assert (env["transformers"], env["torch"]) == {
+                    "mercury1": ("4.44.2", "2.5.1+cu124"),
+                    "mercury2": ("4.48.2", "2.5.1"),
+                }[run["host"]]
+            if hosts[0] != hosts[1]:
+                split[key] = hosts[0]
+    assert split == {
+        "fineweb_p1": "mercury1", "fineweb_p3": "mercury1",
+        "dclm_p2": "mercury2", "dclm_p3": "mercury1",
+    }
+    print(snapshot["as_of_utc"], snapshot["totals"])
+    print(f"{len(split)}/12 pairs span hosts. Prefix ran on", split)
+
+
 def exhibits():
     diagnostics = read(4, "falsification_results.json")
     throughput = read(5, "exp05_diagnostics.json")
@@ -185,6 +213,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="regenerate evidence.tex")
     args = parser.parse_args()
+    verify_hosts()
     content = exhibits()
     if args.write:
         OUTPUT.write_text(content)
