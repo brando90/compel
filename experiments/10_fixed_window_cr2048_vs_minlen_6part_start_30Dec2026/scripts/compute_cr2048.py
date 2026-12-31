@@ -41,7 +41,13 @@ def fineweb_parquets(hf_root: str) -> list[str]:
     files = sorted(glob.glob(pattern))
     if len(files) < 14:
         raise FileNotFoundError(f"expected 14 FineWeb parquet shards, found {len(files)} under {hf_root}")
-    return files
+    resolved = []
+    for path in files:
+        real = os.path.realpath(path)
+        if not os.path.isfile(real):
+            raise FileNotFoundError(f"FineWeb shard is a broken cache link: {path} -> {real}")
+        resolved.append(real)
+    return resolved
 
 
 def dclm_zst_files(hf_root: str) -> list[str]:
@@ -57,7 +63,13 @@ def dclm_zst_files(hf_root: str) -> list[str]:
     files = sorted(glob.glob(pattern))
     if not files:
         raise FileNotFoundError(f"no DCLM jsonl.zst files under {hf_root}")
-    return files
+    resolved = []
+    for path in files:
+        real = os.path.realpath(path)
+        if not os.path.isfile(real):
+            raise FileNotFoundError(f"DCLM shard is a broken cache link: {path} -> {real}")
+        resolved.append(real)
+    return resolved
 
 
 def score_corpus(exp07_root: str, hf_root: str, out_root: str, corpus: str) -> dict:
@@ -67,6 +79,7 @@ def score_corpus(exp07_root: str, hf_root: str, out_root: str, corpus: str) -> d
     os.makedirs(out_dir, exist_ok=True)
 
     ids = np.load(os.path.join(data_dir, "ids.npy"), allow_pickle=False)
+    texthash = np.load(os.path.join(data_dir, "texthash.npy"), allow_pickle=False)
     meta = np.load(os.path.join(data_dir, "pool_meta.npz"))
     nbytes = meta["nbytes"]
     n = len(ids)
@@ -77,6 +90,7 @@ def score_corpus(exp07_root: str, hf_root: str, out_root: str, corpus: str) -> d
     cr = np.full(n, np.nan, dtype=np.float64)
     seen = np.zeros(n, dtype=np.bool_)
     n_bytes_mismatch = 0
+    n_hash_mismatch = 0
     n_matched = 0
 
     if corpus == "fineweb":
@@ -90,6 +104,8 @@ def score_corpus(exp07_root: str, hf_root: str, out_root: str, corpus: str) -> d
                     raw = text.encode("utf-8")
                     if len(raw) != int(nbytes[idx]):
                         n_bytes_mismatch += 1
+                    if hashlib.md5(raw).hexdigest()[:16] != str(texthash[idx]):
+                        n_hash_mismatch += 1
                     cr[idx] = cr2048_of_bytes(raw)
                     seen[idx] = True
                     n_matched += 1
@@ -111,6 +127,8 @@ def score_corpus(exp07_root: str, hf_root: str, out_root: str, corpus: str) -> d
                     raw = text.encode("utf-8")
                     if len(raw) != int(nbytes[idx]):
                         n_bytes_mismatch += 1
+                    if hashlib.md5(raw).hexdigest()[:16] != str(texthash[idx]):
+                        n_hash_mismatch += 1
                     cr[idx] = cr2048_of_bytes(raw)
                     seen[idx] = True
                     n_matched += 1
@@ -123,6 +141,8 @@ def score_corpus(exp07_root: str, hf_root: str, out_root: str, corpus: str) -> d
         raise RuntimeError(f"{corpus}: matched {n_seen}/{n} pool ids")
     if n_bytes_mismatch:
         raise RuntimeError(f"{corpus}: {n_bytes_mismatch} nbytes mismatches vs original UTF-8")
+    if n_hash_mismatch:
+        raise RuntimeError(f"{corpus}: {n_hash_mismatch} texthash mismatches vs original UTF-8")
 
     eligible = nbytes >= WINDOW
     if not np.isfinite(cr[eligible]).all():
@@ -137,6 +157,7 @@ def score_corpus(exp07_root: str, hf_root: str, out_root: str, corpus: str) -> d
         "n_docs": int(n),
         "n_eligible_ge_2048": int(eligible.sum()),
         "n_bytes_mismatch": int(n_bytes_mismatch),
+        "n_hash_mismatch": int(n_hash_mismatch),
         "cr2048_mean_eligible": float(np.mean(cr[eligible])),
         "cr2048_median_eligible": float(np.median(cr[eligible])),
         "elapsed_s": float(time.time() - t0),
