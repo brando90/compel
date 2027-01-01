@@ -1,0 +1,308 @@
+{
+  "corpora": {
+    "dclm": {
+      "full_panel": {
+        "mean": 0.04349259188701223,
+        "n": 6,
+        "published_95_ci": [
+          0.0365950880516787,
+          0.05039009572234576
+        ]
+      },
+      "leave_one_pair_out": [
+        {
+          "change_from_full_mean": -0.0013800955255186195,
+          "mean": 0.04211249636149361,
+          "n": 5,
+          "omitted_partition": "p0"
+        },
+        {
+          "change_from_full_mean": 0.002089551522611602,
+          "mean": 0.04558214340962383,
+          "n": 5,
+          "omitted_partition": "p1"
+        },
+        {
+          "change_from_full_mean": -0.0005778850242469033,
+          "mean": 0.04291470686276533,
+          "n": 5,
+          "omitted_partition": "p2"
+        },
+        {
+          "change_from_full_mean": -0.001168940366768588,
+          "mean": 0.042323651520243644,
+          "n": 5,
+          "omitted_partition": "p3"
+        },
+        {
+          "change_from_full_mean": 0.0007740691117828491,
+          "mean": 0.04426666099879508,
+          "n": 5,
+          "omitted_partition": "p4"
+        },
+        {
+          "change_from_full_mean": 0.000263300282139646,
+          "mean": 0.04375589216915188,
+          "n": 5,
+          "omitted_partition": "p5"
+        }
+      ],
+      "pairs": [
+        {
+          "cross_host": false,
+          "difference": 0.050393069514605315,
+          "eligible_host": "mercury2",
+          "partition": "p0",
+          "prefix_host": "mercury2",
+          "seed": 0
+        },
+        {
+          "cross_host": false,
+          "difference": 0.033044834273954216,
+          "eligible_host": "mercury2",
+          "partition": "p1",
+          "prefix_host": "mercury2",
+          "seed": 1
+        },
+        {
+          "cross_host": true,
+          "difference": 0.046382017008246734,
+          "eligible_host": "mercury1",
+          "partition": "p2",
+          "prefix_host": "mercury2",
+          "seed": 2
+        },
+        {
+          "cross_host": true,
+          "difference": 0.04933729372085516,
+          "eligible_host": "mercury2",
+          "partition": "p3",
+          "prefix_host": "mercury1",
+          "seed": 3
+        },
+        {
+          "cross_host": false,
+          "difference": 0.039622246328097965,
+          "eligible_host": "mercury2",
+          "partition": "p4",
+          "prefix_host": "mercury2",
+          "seed": 4
+        },
+        {
+          "cross_host": false,
+          "difference": 0.04217609047631399,
+          "eligible_host": "mercury2",
+          "partition": "p5",
+          "prefix_host": "mercury2",
+          "seed": 5
+        }
+      ],
+      "same_host": {
+        "descriptive_95_t_ci": [
+          0.029893074083963484,
+          0.05272504621252226
+        ],
+        "mean": 0.04130906014824287,
+        "n": 4,
+        "sd": 0.007174346379590958
+      },
+      "sensitivity": {
+        "mean_bound_radius_per_unit_offset_cap": 0.3333333333333333,
+        "mean_change_per_unit_mercury1_minus_mercury2_effect": 0.0,
+        "n_mismatched": 2,
+        "point_mean_thresholds": {
+          "erase_disadvantage": {
+            "common_shift_added_to_each_mismatched_pair": -0.13047777566103672,
+            "minimum_offset_cap": 0.13047777566103672,
+            "required_host_effect_mercury1_minus_mercury2": null,
+            "target_mean_at_most": 0.0
+          },
+          "gain_0_01": {
+            "common_shift_added_to_each_mismatched_pair": -0.16047777566103671,
+            "minimum_offset_cap": 0.16047777566103671,
+            "required_host_effect_mercury1_minus_mercury2": null,
+            "target_mean_at_most": -0.01
+          }
+        }
+      }
+    },
+    "fineweb": {
+      "full_panel": {
+        "mean": 0.04811109079763135,
+        "n": 6,
+        "published_95_ci": [
+          0.037980817468720604,
+          0.0582413641265421
+        ]
+      },
+      "leave_one_pair_out": [
+        {
+          "change_from_full_mean": -0.0010881121358550794,
+          "mean": 0.04702297866177627,
+          "n": 5,
+          "omitted_partition": "p0"
+        },
+        {
+          "change_from_full_mean": 6.401489896251666e-05,
+          "mean": 0.04817510569659387,
+          "n": 5,
+          "omitted_partition": "p1"
+        },
+        {
+          "change_from_full_mean": 0.0016735968789264866,
+          "mean": 0.04978468767655784,
+          "n": 5,
+          "omitted_partition": "p2"
+        },
+        {
+          "change_from_full_mean": 0.002715056454571249,
+          "mean": 0.0508261472522026,
+          "n": 5,
+          "omitted_partition": "p3"
+        },
+        {
+          "change_from_full_mean": -0.0007834787010844516,
+          "mean": 0.0473276120965469,
+          "n": 5,
+          "omitted_partition": "p4"
+        },
+        {
+          "change_from_full_mean": -0.0025810773955207075,
+          "mean": 0.045530013402110645,
+          "n": 5,
+          "omitted_partition": "p5"
+        }
+      ],
+      "pairs": [
+        {
+          "cross_host": false,
+          "difference": 0.05355165147690677,
+          "eligible_host": "mercury2",
+          "partition": "p0",
+          "prefix_host": "mercury2",
+          "seed": 0
+        },
+        {
+          "cross_host": true,
+          "difference": 0.04779101630281879,
+          "eligible_host": "mercury2",
+          "partition": "p1",
+          "prefix_host": "mercury1",
+          "seed": 1
+        },
+        {
+          "cross_host": false,
+          "difference": 0.03974310640299894,
+          "eligible_host": "mercury2",
+          "partition": "p2",
+          "prefix_host": "mercury2",
+          "seed": 2
+        },
+        {
+          "cross_host": true,
+          "difference": 0.03453580852477511,
+          "eligible_host": "mercury2",
+          "partition": "p3",
+          "prefix_host": "mercury1",
+          "seed": 3
+        },
+        {
+          "cross_host": false,
+          "difference": 0.052028484303053624,
+          "eligible_host": "mercury2",
+          "partition": "p4",
+          "prefix_host": "mercury2",
+          "seed": 4
+        },
+        {
+          "cross_host": false,
+          "difference": 0.06101647777523489,
+          "eligible_host": "mercury2",
+          "partition": "p5",
+          "prefix_host": "mercury2",
+          "seed": 5
+        }
+      ],
+      "same_host": {
+        "descriptive_95_t_ci": [
+          0.03755423879660996,
+          0.06561562118248715
+        ],
+        "mean": 0.051584929989548556,
+        "n": 4,
+        "sd": 0.008817550932213038
+      },
+      "sensitivity": {
+        "mean_bound_radius_per_unit_offset_cap": 0.3333333333333333,
+        "mean_change_per_unit_mercury1_minus_mercury2_effect": -0.3333333333333333,
+        "n_mismatched": 2,
+        "point_mean_thresholds": {
+          "erase_disadvantage": {
+            "common_shift_added_to_each_mismatched_pair": -0.14433327239289406,
+            "minimum_offset_cap": 0.14433327239289406,
+            "required_host_effect_mercury1_minus_mercury2": 0.14433327239289406,
+            "target_mean_at_most": 0.0
+          },
+          "gain_0_01": {
+            "common_shift_added_to_each_mismatched_pair": -0.17433327239289406,
+            "minimum_offset_cap": 0.17433327239289406,
+            "required_host_effect_mercury1_minus_mercury2": 0.17433327239289406,
+            "target_mean_at_most": -0.01
+          }
+        }
+      }
+    }
+  },
+  "difference": "Prefix minus Eligible, nats per token",
+  "evidence": {
+    "exploratory_completion_markers_unaudited": 24,
+    "harvest_as_of_utc": "2026-12-31T20:52:49+00:00",
+    "host_software_observed_at_recovery": {
+      "mercury1": {
+        "checked_utc": "2026-12-31T08:01:36+00:00",
+        "lm_eval": "0.4.5",
+        "numpy": "1.26.4",
+        "python": "3.11.13",
+        "torch": "2.5.1+cu124",
+        "transformers": "4.44.2"
+      },
+      "mercury2": {
+        "checked_utc": "2026-12-31T08:01:36+00:00",
+        "lm_eval": "0.4.7",
+        "numpy": "1.26.4",
+        "python": "3.11.11",
+        "torch": "2.5.1",
+        "transformers": "4.48.2"
+      }
+    },
+    "validated_primary_runs": 24
+  },
+  "interpretation": {
+    "common_host_model_null": "Opposite host assignments cancel, fixing the mean.",
+    "experiment_13": "The untrained matched-length comparison remains blocked.",
+    "offsets": "Hypothetical sensitivity thresholds. Start-time effects are unmeasured.",
+    "same_environment": "same recorded host and same recovery package observation"
+  },
+  "partition_order": [
+    "p0",
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5"
+  ],
+  "seed_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "source_blobs": {
+    "outputs/analysis/analysis10.json": "2859b9beea6fe1c0f1f7bf427c0042b8ca4d5468",
+    "outputs/harvest10_final.json": "e11351f1303104bb361fdf8ae978d26fc139c208",
+    "scripts/analyze10.py": "2c098af89c1d69aadce92e32e48256ce03de0ff0"
+  },
+  "source_commit": "800c2eb334d72c4c80666ddc6a3a837bc84f54bf"
+}
