@@ -10,7 +10,7 @@ Pin all inputs to `800c2eb334d72c4c80666ddc6a3a837bc84f54bf`. The Experiment 10 
 
 | Input | Git blob ID | Role |
 |---|---|---|
-| [`scripts/analyze10.py`](../10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/scripts/analyze10.py) | `2c098af89c1d69aadce92e48256ce03de0ff0` | Establish partition order, seed identity, endpoint and subtraction order. |
+| [`scripts/analyze10.py`](../10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/scripts/analyze10.py) | `2c098af89c1d69aadce92e32e48256ce03de0ff0` | Establish partition order, seed identity, endpoint and subtraction order. |
 | [`outputs/analysis/analysis10.json`](../10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/outputs/analysis/analysis10.json) | `2859b9beea6fe1c0f1f7bf427c0042b8ca4d5468` | Use exactly the two published primary arrays and their validation audit. |
 | [`outputs/harvest10_final.json`](../10_fixed_window_cr2048_vs_minlen_6part_start_30Dec2026/outputs/harvest10_final.json) | `e11351f1303104bb361fdf8ae978d26fc139c208` | Join the dated training-start host and recovery software observations by cell identity. |
 
